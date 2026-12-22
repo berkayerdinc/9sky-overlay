@@ -1,0 +1,17 @@
+Item Class: Rings
+Rarity: Unique
+Ventor's Gamble
+Gold Ring
+--------
+Requires: Level 32
+--------
+Item Level: 80
+--------
++79 to maximum Life
++7 to Spirit
+16% increased Rarity of Items found
+-11% to Fire Resistance
+-31% to Cold Resistance
++35% to Lightning Resistance
+--------
+Foil Unique

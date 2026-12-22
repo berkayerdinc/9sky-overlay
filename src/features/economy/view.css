@@ -1,0 +1,42 @@
+/* The dense table of Yatırım & Flip (its page still has the earlier markup) comes first, the Ekonomi page below. */
+.eco-head .eco-rate { font: 700 18px var(--sans); color: var(--gold2); display: inline-flex; align-items: center; gap: 5px; }
+.eco-head .eco-rate img.cur, .eco-head .note img.cur { margin: 0; }
+.eco-head > .note { margin-top: 4px; }
+.eco-cats { gap: 5px; margin: 0 0 8px; }
+.eco-cats .chip { padding: 3px 10px; font-size: 12.5px; }
+.eco-bar { margin-bottom: 8px; }
+.eco-bar input { flex: 1; background: var(--kuyu); border: 1px solid var(--frame2); color: var(--txt); border-radius: 4px; padding: 6px 10px; font: 13.5px var(--sans); }
+.eco-bar input:focus { outline: none; border-color: var(--frame); }
+table.eco-t td { padding: 4px 6px; white-space: nowrap; }
+table.eco-t th.r, table.eco-t td.r { text-align: right; }
+table.eco-t td.r { font-variant-numeric: tabular-nums; }
+table.eco-t td.eco-s, table.eco-t td.eco-a { width: 1px; padding-right: 2px; }
+table.eco-t td.eco-n { width: 99%; white-space: normal; }
+table.eco-t .nm { font-family: var(--game); font-size: 14px; color: var(--txt); }
+table.eco-t tr.fav td { background: rgba(200,169,106,.05); }
+table.eco-t tr:hover td { background: rgba(255,255,255,.025); }
+table.eco-t img.cur { vertical-align: -3px; margin-left: 1px; }
+.eco-star { background: none; border: 0; cursor: pointer; color: var(--faint); font-size: 15px; line-height: 1; padding: 0 2px; }
+.eco-star:hover, .eco-star.on { color: var(--gold2); }
+.eco-noart { display: inline-block; width: 22px; height: 22px; }
+svg.eco-sp { display: block; }
+table.eco-t th { white-space: nowrap; }
+
+/* Ekonomi */
+.dolu .kur1 { margin-top: 10px; min-height: 32px; } .dolu .kur1 .y2 { font-size: 18px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; margin-left: 6px; }
+.ecz { line-height: 40px; white-space: nowrap; } .ecr { width: 40px; height: 40px; border-radius: 20px; background: var(--kat); } .ecr[aria-busy] .ic { animation: ecd 1s linear infinite; } @keyframes ecd { to { rotate: 360deg; } }
+.dolu .ecg > * { overflow: visible; } .dolu .ecg > .det { overflow: hidden auto; }
+.ecs { display: flex; flex-direction: column; min-width: 0; padding-left: 28px; }
+.ecu1 { flex: none; display: grid; gap: 12px; padding: 18px 12px 8px; } .ecu1 .aln { height: 42px; font-size: 15px; font-weight: 500; } .ecu1 .maq { flex: none; } .ecu1 .maq .yv { top: 2px; } .ecu1 .cps { align-items: center; }
+.ecs .eck > button { height: 36px; background: color-mix(in oklab, var(--kat) 88%, transparent); font-weight: 550; } .ecs .eck.sec1 > button { background: var(--isik); color: var(--murekkep); font-weight: 700; }
+.ecl { flex: 1; min-height: 0; overflow: hidden auto; padding: 0 12px 24px 0; }
+.ecl[data-ustk] { mask-image: none; } .ecl[data-ustk][data-altk], .ecl[data-altk] { mask-image: linear-gradient(to top, transparent, #000 36px); }
+.ect th, .ect td { padding-inline: 10px; } .etb.ect th:first-child { padding-left: 50px; } .etb.ect td:first-child { padding-left: 6px; } .etb.ect td:last-child, .etb.ect th:last-child { width: 44px; padding: 0 6px 0 0; }
+.etb.ect td { height: 46px; padding-block: 5px; } .eca { display: flex; align-items: center; gap: 2px; min-width: 0; } .etb.ect .yv { display: inline-grid; width: 32px; height: 32px; min-height: 0; } .ect .yv:not([aria-pressed=true]) { color: var(--yazi3); } .ect tr:hover .yv { color: var(--yazi2); } .ect .hy[aria-pressed=true] { background: none; color: var(--idare); }
+.ecn span { white-space: normal; line-height: 19px; min-width: 0; } .ecn small { display: block; font-size: 13px; line-height: 16px; font-weight: 450; color: var(--yazi2); } .ecn .gyok { flex: none; }
+.ecy { display: inline-flex; align-items: center; gap: 14px; justify-content: flex-end; } .ecy .yn1 { min-width: 68px; } .ecy .eco-sp { --good: var(--iyi); --bad: var(--zayif); opacity: .85; }
+.ecb { padding: 28px 12px; display: grid; gap: 14px; justify-items: start; } .ecb .gs { width: min(420px, 100%); } .ecu { display: flex; align-items: center; gap: 10px; } .ecu .ic { color: var(--idare); }
+.det .bas1 p { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; } .det .bas1 .gyok { width: 84px; height: 84px; } .det .fyt { font-size: 56px; line-height: 60px; margin-top: 20px; } .det .fyt + p { margin-top: 4px; } .ecg0 { margin-top: 22px; } .egri svg { overflow: visible; }
+.det .bas1 .t26 { overflow-wrap: anywhere; }
+@media (max-width: 1100px) { .ecs { padding-left: 14px; } .ecy .eco-sp { display: none; } .dolu .det .bas1 img { width: 64px; height: 64px; } }
+@media (max-width: 900px) { .ecz { display: none; } .ecs { padding-left: 8px; } .dolu .det .fyt { font-size: 40px; line-height: 44px; } .ecl { padding-right: 4px; } .dolu .kur1 { font-size: 21px; } }

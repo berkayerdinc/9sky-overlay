@@ -1,0 +1,2896 @@
+{
+ "amu": {
+  "item": {
+   "class": "Amulets",
+   "rarity": "Rare",
+   "name": "Fate Torc",
+   "base": "Lapis Amulet",
+   "ilvl": 60,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "x +57% total Elemental Resistance >=51 | total elemental resistance (from 2 lines)",
+    "  +12 total to Intelligence >=10 | total Intelligence · one low-tier line: kept out of the search",
+    "  +62 total maximum Mana >=55 | total Mana · one low-tier line: kept out of the search",
+    "  +12 to Intelligence (implicit) >=10 | inside a total filter",
+    "x +2 to Level of all Spell Skills >=2 | skill levels: among the most valuable lines",
+    "  +38 to Spirit >=34 | T3 (best here T1): kept out of the search",
+    "  +26% to Fire Resistance >=23 | inside a total filter",
+    "  +31% to Cold Resistance >=27 | inside a total filter",
+    "  +62 to maximum Mana >=55 | inside a total filter",
+    "  1 Empty Prefix Modifier >=1 | 1 free prefix: tick to search only items still open to crafting"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=accessory.amulet",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "2p 3s"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "x +57% total Elemental Resistance >=51 | total elemental resistance (from 2 lines)",
+    "  +12 total to Intelligence >=10 | total Intelligence · one low-tier line: kept out of the search",
+    "  +62 total maximum Mana >=55 | total Mana · one low-tier line: kept out of the search",
+    "  +12 to Intelligence (implicit) >=10 | inside a total filter",
+    "x +2 to Level of all Spell Skills >=2 | skill levels: among the most valuable lines",
+    "  +38 to Spirit >=34 | T3 (best here T1): kept out of the search",
+    "  +26% to Fire Resistance >=23 | inside a total filter",
+    "  +31% to Cold Resistance >=27 | inside a total filter",
+    "  +62 to maximum Mana >=55 | inside a total filter",
+    "  1 Empty Prefix Modifier >=1 | 1 free prefix: tick to search only items still open to crafting"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=accessory.amulet",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "2p 3s"
+  },
+  "verdict": {
+   "tone": "ok",
+   "title": "Amulets: PARTLY FITS · 4/6",
+   "lines": [
+    "✓ +12 to Intelligence",
+    "✗ +2 to Level of all Spell Skills (no Spell skill in the build)",
+    "✓ +38 to Spirit",
+    "✗ +26% to Fire Resistance (the build deals no Fire damage)",
+    "✓ +31% to Cold Resistance",
+    "✓ +62 to maximum Mana",
+    "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
+   ]
+  }
+ },
+ "ee2-AllRes": {
+  "item": {
+   "class": "Amulets",
+   "rarity": "Rare",
+   "name": "Grim Charm",
+   "base": "Gold Amulet",
+   "ilvl": 81,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "x +40 total to Strength >=36 | total Strength (from 2 lines)",
+    "x +40 total to Dexterity >=36 | total Dexterity (from 2 lines)",
+    "x +40 total to Intelligence >=36 | total Intelligence (from 2 lines)",
+    "  +20 to Strength >=18 | inside a total filter",
+    "  +20 to Dexterity >=18 | inside a total filter",
+    "  +20 to Intelligence >=18 | inside a total filter",
+    "  +20 to all Attributes >=18 | inside a total filter"
+   ],
+   "missing": [
+    "+12% to All Resistances"
+   ],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=accessory.amulet",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "0p 4s (unsure)"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "x +40 total to Strength >=36 | total Strength (from 2 lines)",
+    "x +40 total to Dexterity >=36 | total Dexterity (from 2 lines)",
+    "x +40 total to Intelligence >=36 | total Intelligence (from 2 lines)",
+    "  +20 to Strength >=18 | inside a total filter",
+    "  +20 to Dexterity >=18 | inside a total filter",
+    "  +20 to Intelligence >=18 | inside a total filter",
+    "  +20 to all Attributes >=18 | inside a total filter"
+   ],
+   "missing": [
+    "+12% to All Resistances"
+   ],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=accessory.amulet",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "0p 4s (unsure)"
+  },
+  "verdict": {
+   "tone": "take",
+   "title": "Amulets: GOOD FIT · 5/5",
+   "lines": [
+    "✓ +12% to All Resistances",
+    "✓ +20 to Strength",
+    "✓ +20 to Dexterity",
+    "✓ +20 to Intelligence",
+    "✓ +20 to all Attributes",
+    "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
+   ]
+  }
+ },
+ "ee2-ArmourHighValueRareItem": {
+  "item": {
+   "class": "Body Armours",
+   "rarity": "Rare",
+   "name": "Hate Pelt",
+   "base": "Soldier Cuirass",
+   "ilvl": 80,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "x +32 total to Strength >=28 | total Strength",
+    "  54% increased Armour, Evasion and Energy Shield (rune) >=48 | rune / enchant: replaceable",
+    "  103% increased Armour >=92 | inside the defence filter",
+    "  +70 to Armour >=63 | inside the defence filter",
+    "  41% increased Armour >=36 | inside the defence filter",
+    "  +256 to Armour (desecrated) >=230 | inside the defence filter",
+    "  +32 to Strength >=28 | inside a total filter",
+    "  48% reduced Duration of Bleeding on You <=-43 | T3 (best here T1): kept out of the search",
+    "x Hits against you have 44% reduced Critical Damage Bonus >=39 | tier unknown: searched"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=armour.chest",
+    "equipment_filters.ar=2767",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "4p 2s (unsure)"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "x +32 total to Strength >=28 | total Strength",
+    "  54% increased Armour, Evasion and Energy Shield (rune) >=48 | rune / enchant: replaceable",
+    "  103% increased Armour >=92 | inside the defence filter",
+    "  +70 to Armour >=63 | inside the defence filter",
+    "  41% increased Armour >=36 | inside the defence filter",
+    "  +256 to Armour (desecrated) >=230 | inside the defence filter",
+    "  +32 to Strength >=28 | inside a total filter",
+    "  48% reduced Duration of Bleeding on You <=-43 | T3 (best here T1): kept out of the search",
+    "x Hits against you have 44% reduced Critical Damage Bonus >=39 | tier unknown: searched"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=armour.chest",
+    "equipment_filters.ar=2767",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "4p 2s (unsure)"
+  },
+  "verdict": {
+   "tone": "ok",
+   "title": "Body Armours: PARTLY FITS · 7/8",
+   "lines": [
+    "✓ 54% increased Armour, Evasion and Energy Shield",
+    "✓ 103% increased Armour",
+    "✓ +70 to Armour",
+    "✓ 41% increased Armour",
+    "✓ +256 to Armour",
+    "✓ +32 to Strength",
+    "✗ 48% reduced Duration of Bleeding on You (no Duration skill in the build)",
+    "✓ Hits against you have 44% reduced Critical Damage Bonus",
+    "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
+   ]
+  }
+ },
+ "ee2-BloodMagicHelmet": {
+  "item": {
+   "class": "Helmets",
+   "rarity": "Unique",
+   "name": "Mask of the Sanguimancer",
+   "base": "Face Mask",
+   "ilvl": 82,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": "Face Mask",
+   "rows": [
+    "  18% increased Armour, Evasion and Energy Shield (rune) >=16 | rune: doesn't set the price",
+    "  +13 to Strength >=11 | average roll (%30): kept out of the search",
+    "x +17 to Intelligence >=15 | good roll (%70)",
+    "  21% increased Critical Hit Chance for Spells >=18 | average roll (%5): kept out of the search",
+    "x Blood Magic  | ",
+    "  +21 to Evasion Rating >=18 | average roll (%20): kept out of the search",
+    "  +11 to maximum Energy Shield >=9 | average roll (%20): kept out of the search"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=unique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Face Mask",
+   "rows": [
+    "  18% increased Armour, Evasion and Energy Shield (rune) >=16 | rune: doesn't set the price",
+    "  +13 to Strength >=11 | average roll (%30): kept out of the search",
+    "x +17 to Intelligence >=15 | good roll (%70)",
+    "  21% increased Critical Hit Chance for Spells >=18 | average roll (%5): kept out of the search",
+    "x Blood Magic  | ",
+    "  +21 to Evasion Rating >=18 | average roll (%20): kept out of the search",
+    "  +11 to maximum Energy Shield >=9 | average roll (%20): kept out of the search"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=unique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Mask of the Sanguimancer",
+   "lines": [
+    "Not in this build's guide."
+   ]
+  }
+ },
+ "ee2-BowThreeAugments": {
+  "item": {
+   "class": "Bows",
+   "rarity": "Rare",
+   "name": "Oblivion Branch",
+   "base": "Obliterator Bow",
+   "ilvl": 80,
+   "corrupted": true,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "  38% increased Physical Damage (rune) >=34 | inside the DPS filter",
+    "  Bow Attacks fire an additional Arrow (rune)  | rune / enchant: replaceable",
+    "  50% reduced Projectile Range (implicit) <=-45 | base implicit: on every item of this base",
+    "  151% increased Physical Damage >=135 | inside the DPS filter",
+    "  Adds 21 to 39 Physical Damage (desecrated) >=27 | inside the DPS filter",
+    "  Adds 47 to 92 Fire Damage >=62.5 | inside the DPS filter",
+    "  15% increased Attack Speed >=13 | inside the DPS filter",
+    "x Leeches 9.6% of Physical Damage as Life >=8.6 | T1: best tier for this item level",
+    "  +3.45% to Critical Hit Chance (crafted) >=3.1 | inside the DPS filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.bow",
+    "equipment_filters.pdps=469",
+    "misc_filters.corrupted=true",
+    "status_filters.status=securable"
+   ],
+   "affixes": "3p 2s (unsure)"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "  38% increased Physical Damage (rune) >=34 | inside the DPS filter",
+    "  Bow Attacks fire an additional Arrow (rune)  | rune / enchant: replaceable",
+    "x 50% reduced Projectile Range (implicit) <=-45 | base implicit your build uses (Ice Shot, Lightning Arrow)",
+    "  151% increased Physical Damage >=135 | inside the DPS filter",
+    "  Adds 21 to 39 Physical Damage (desecrated) >=27 | inside the DPS filter",
+    "  Adds 47 to 92 Fire Damage >=62.5 | inside the DPS filter",
+    "  15% increased Attack Speed >=13 | inside the DPS filter",
+    "x Leeches 9.6% of Physical Damage as Life >=8.6 | T1: best tier for this item level",
+    "  +3.45% to Critical Hit Chance (crafted) >=3.1 | inside the DPS filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.bow",
+    "equipment_filters.pdps=469",
+    "misc_filters.corrupted=true",
+    "status_filters.status=securable"
+   ],
+   "affixes": "3p 2s (unsure)"
+  },
+  "verdict": {
+   "tone": "skip",
+   "title": "Bows: WEAK FOR THIS BUILD · 3/8",
+   "lines": [
+    "✗ 38% increased Physical Damage (the build deals no Physical damage)",
+    "✓ 50% reduced Projectile Range",
+    "✗ 151% increased Physical Damage (the build deals no Physical damage)",
+    "✗ Adds 21 to 39 Physical Damage (the build deals no Physical damage)",
+    "✗ Adds 47 to 92 Fire Damage (the build deals no Fire damage)",
+    "✓ 15% increased Attack Speed",
+    "✗ Leeches 9.6% of Physical Damage as Life (the build deals no Physical damage)",
+    "✓ +3.45% to Critical Hit Chance",
+    "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
+   ]
+  }
+ },
+ "ee2-CannotUse": {
+  "item": {
+   "class": "Body Armours",
+   "rarity": "Rare",
+   "name": "Hate Pelt",
+   "base": "Soldier Cuirass",
+   "ilvl": 80,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "x +40% total Elemental Resistance >=36 | total elemental resistance (from 1 lines)",
+    "x +150 total maximum Life >=135 | total Life",
+    "  +150 to maximum Life >=135 | inside a total filter",
+    "  +40% to Fire Resistance >=36 | inside a total filter",
+    "  2 Empty Prefix Modifiers >=2 | 2 free prefix: tick to search only items still open to crafting",
+    "  2 Empty Suffix Modifiers >=2 | 2 free suffix: tick to search only items still open to crafting"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=armour.chest",
+    "equipment_filters.ar=552",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "1p 1s"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "x +40% total Elemental Resistance >=36 | total elemental resistance (from 1 lines)",
+    "x +150 total maximum Life >=135 | total Life",
+    "  +150 to maximum Life >=135 | inside a total filter",
+    "  +40% to Fire Resistance >=36 | inside a total filter",
+    "  2 Empty Prefix Modifiers >=2 | 2 free prefix: tick to search only items still open to crafting",
+    "  2 Empty Suffix Modifiers >=2 | 2 free suffix: tick to search only items still open to crafting"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=armour.chest",
+    "equipment_filters.ar=552",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "1p 1s"
+  },
+  "verdict": {
+   "tone": "ok",
+   "title": "Body Armours: PARTLY FITS · 1/2",
+   "lines": [
+    "✓ +150 to maximum Life",
+    "✗ +40% to Fire Resistance (the build deals no Fire damage)",
+    "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
+   ]
+  }
+ },
+ "ee2-CharmQuality": {
+  "item": {
+   "class": "Charms",
+   "rarity": "Magic",
+   "name": "Sprouting Silver Charm of the Bountiful",
+   "base": "Sprouting Silver Charm of the Bountiful",
+   "ilvl": 80,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": "Silver Charm",
+   "rows": [
+    "  Used when you are affected by a Slow (implicit)  | base implicit: on every item of this base",
+    "x Recover 106 Life when Used >=95 | one of its two strongest mods (T5); it has no top-tier mod"
+   ],
+   "missing": [
+    "51% increased Charges"
+   ],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "1p 0s (unsure)"
+  },
+  "bow": {
+   "type": "Silver Charm",
+   "rows": [
+    "  Used when you are affected by a Slow (implicit)  | base implicit: on every item of this base",
+    "x Recover 106 Life when Used >=95 | one of its two strongest mods (T5); it has no top-tier mod"
+   ],
+   "missing": [
+    "51% increased Charges"
+   ],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "1p 0s (unsure)"
+  },
+  "verdict": {
+   "tone": "ok",
+   "title": "Charms: PARTLY FITS · 1/1",
+   "lines": [
+    "✓ Recover 106 Life when Used",
+    "· 51% increased Charges",
+    "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
+   ]
+  }
+ },
+ "ee2-FracturedItem": {
+  "item": {
+   "class": "Bows",
+   "rarity": "Rare",
+   "name": "Miracle Siege",
+   "base": "Obliterator Bow",
+   "ilvl": 81,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "  36% increased Physical Damage (rune) >=32 | inside the DPS filter",
+    "  50% reduced Projectile Range (implicit) <=-45 | base implicit: on every item of this base",
+    "  Adds 32 to 59 Physical Damage (fractured) >=40.9 | inside the DPS filter",
+    "  134% increased Physical Damage >=120 | inside the DPS filter",
+    "  54% increased Physical Damage >=48 | inside the DPS filter",
+    "  +113 to Accuracy Rating >=101 | inside the DPS filter",
+    "x 20% chance to gain Onslaught on Killing Hits with this Weapon >=18 | tier unknown: searched",
+    "x +3 to Level of all Attack Skills >=3 | skill levels: among the most valuable lines",
+    "  +4.4% to Critical Hit Chance >=3.9 | inside the DPS filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.bow",
+    "equipment_filters.pdps=561",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "3p 0s (unsure)"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "  36% increased Physical Damage (rune) >=32 | inside the DPS filter",
+    "x 50% reduced Projectile Range (implicit) <=-45 | base implicit your build uses (Ice Shot, Lightning Arrow)",
+    "  Adds 32 to 59 Physical Damage (fractured) >=40.9 | inside the DPS filter",
+    "  134% increased Physical Damage >=120 | inside the DPS filter",
+    "  54% increased Physical Damage >=48 | inside the DPS filter",
+    "  +113 to Accuracy Rating >=101 | inside the DPS filter",
+    "x 20% chance to gain Onslaught on Killing Hits with this Weapon >=18 | tier unknown: searched",
+    "x +3 to Level of all Attack Skills >=3 | skill levels: among the most valuable lines",
+    "  +4.4% to Critical Hit Chance >=3.9 | inside the DPS filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.bow",
+    "equipment_filters.pdps=561",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "3p 0s (unsure)"
+  },
+  "verdict": {
+   "tone": "skip",
+   "title": "Bows: WEAK FOR THIS BUILD · 3/7",
+   "lines": [
+    "✗ 36% increased Physical Damage (the build deals no Physical damage)",
+    "✓ 50% reduced Projectile Range",
+    "✗ Adds 32 to 59 Physical Damage (the build deals no Physical damage)",
+    "✗ 134% increased Physical Damage (the build deals no Physical damage)",
+    "✗ 54% increased Physical Damage (the build deals no Physical damage)",
+    "· +113 to Accuracy Rating",
+    "· 20% chance to gain Onslaught on Killing Hits with this Weapon",
+    "✓ +3 to Level of all Attack Skills",
+    "✓ +4.4% to Critical Hit Chance",
+    "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
+   ]
+  }
+ },
+ "ee2-FracturedItemNoModMarked": {
+  "item": {
+   "class": "Bows",
+   "rarity": "Rare",
+   "name": "Miracle Siege",
+   "base": "Obliterator Bow",
+   "ilvl": 81,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "  36% increased Physical Damage (rune) >=32 | inside the DPS filter",
+    "  50% reduced Projectile Range (implicit) <=-45 | base implicit: on every item of this base",
+    "  Adds 32 to 59 Physical Damage >=40.9 | inside the DPS filter",
+    "  134% increased Physical Damage >=120 | inside the DPS filter",
+    "  54% increased Physical Damage >=48 | inside the DPS filter",
+    "  +113 to Accuracy Rating >=101 | inside the DPS filter",
+    "x 20% chance to gain Onslaught on Killing Hits with this Weapon >=18 | tier unknown: searched",
+    "x +3 to Level of all Attack Skills >=3 | skill levels: among the most valuable lines",
+    "  +4.4% to Critical Hit Chance >=3.9 | inside the DPS filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.bow",
+    "equipment_filters.pdps=561",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "3p 0s (unsure)"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "  36% increased Physical Damage (rune) >=32 | inside the DPS filter",
+    "x 50% reduced Projectile Range (implicit) <=-45 | base implicit your build uses (Ice Shot, Lightning Arrow)",
+    "  Adds 32 to 59 Physical Damage >=40.9 | inside the DPS filter",
+    "  134% increased Physical Damage >=120 | inside the DPS filter",
+    "  54% increased Physical Damage >=48 | inside the DPS filter",
+    "  +113 to Accuracy Rating >=101 | inside the DPS filter",
+    "x 20% chance to gain Onslaught on Killing Hits with this Weapon >=18 | tier unknown: searched",
+    "x +3 to Level of all Attack Skills >=3 | skill levels: among the most valuable lines",
+    "  +4.4% to Critical Hit Chance >=3.9 | inside the DPS filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.bow",
+    "equipment_filters.pdps=561",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "3p 0s (unsure)"
+  },
+  "verdict": {
+   "tone": "skip",
+   "title": "Bows: WEAK FOR THIS BUILD · 3/7",
+   "lines": [
+    "✗ 36% increased Physical Damage (the build deals no Physical damage)",
+    "✓ 50% reduced Projectile Range",
+    "✗ Adds 32 to 59 Physical Damage (the build deals no Physical damage)",
+    "✗ 134% increased Physical Damage (the build deals no Physical damage)",
+    "✗ 54% increased Physical Damage (the build deals no Physical damage)",
+    "· +113 to Accuracy Rating",
+    "· 20% chance to gain Onslaught on Killing Hits with this Weapon",
+    "✓ +3 to Level of all Attack Skills",
+    "✓ +4.4% to Critical Hit Chance",
+    "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
+   ]
+  }
+ },
+ "ee2-Gem": {
+  "item": {
+   "class": "Skill Gems",
+   "rarity": "Gem",
+   "name": "Spark",
+   "base": "Spark",
+   "ilvl": null,
+   "corrupted": true,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": "Spark",
+   "rows": [],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "misc_filters.gem_level=20",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Spark",
+   "rows": [],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "misc_filters.gem_level=20",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Spark",
+   "lines": [
+    "This build doesn't use this gem."
+   ]
+  }
+ },
+ "ee2-HighCritWeapon": {
+  "item": {
+   "class": "Talismans",
+   "rarity": "Magic",
+   "name": "Devastating Spiny Talisman of Unmaking",
+   "base": "Devastating Spiny Talisman of Unmaking",
+   "ilvl": 81,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": "Spiny Talisman",
+   "rows": [
+    "x 121% increased Elemental Damage with Attacks >=108 | T1: best tier for this item level",
+    "  +4.95% to Critical Hit Chance >=4.4 | inside the DPS filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "equipment_filters.dps=107",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "1p 0s (unsure)"
+  },
+  "bow": {
+   "type": "Spiny Talisman",
+   "rows": [
+    "x 121% increased Elemental Damage with Attacks >=108 | T1: best tier for this item level",
+    "  +4.95% to Critical Hit Chance >=4.4 | inside the DPS filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "equipment_filters.dps=107",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "1p 0s (unsure)"
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Devastating Spiny Talisman of Unmaking",
+   "lines": [
+    "The build's skills don't use this weapon (Bow). See its market value below."
+   ]
+  }
+ },
+ "ee2-HighDamageRareItem": {
+  "item": {
+   "class": "Crossbows",
+   "rarity": "Rare",
+   "name": "Dragon Core",
+   "base": "Siege Crossbow",
+   "ilvl": 82,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "  36% increased Physical Damage (rune) >=32 | inside the DPS filter",
+    "  Grenade Skills Fire an additional Projectile (implicit)  | base implicit: on every item of this base",
+    "  173% increased Physical Damage >=155 | inside the DPS filter",
+    "  78% increased Physical Damage >=70 | inside the DPS filter",
+    "  +175 to Accuracy Rating >=157 | inside the DPS filter",
+    "  Adds 54 to 94 Physical Damage (desecrated) >=66 | inside the DPS filter",
+    "  25% increased Attack Speed (fractured) >=22 | inside the DPS filter",
+    "x +7 to Level of all Projectile Skills >=6 | skill levels: among the most valuable lines",
+    "x Loads 2 additional bolts >=2 | high roll (%100)"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.crossbow",
+    "equipment_filters.pdps=386",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "3p 3s"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "  36% increased Physical Damage (rune) >=32 | inside the DPS filter",
+    "  Grenade Skills Fire an additional Projectile (implicit)  | base implicit: on every item of this base",
+    "  173% increased Physical Damage >=155 | inside the DPS filter",
+    "  78% increased Physical Damage >=70 | inside the DPS filter",
+    "  +175 to Accuracy Rating >=157 | inside the DPS filter",
+    "  Adds 54 to 94 Physical Damage (desecrated) >=66 | inside the DPS filter",
+    "  25% increased Attack Speed (fractured) >=22 | inside the DPS filter",
+    "x +7 to Level of all Projectile Skills >=6 | skill levels: among the most valuable lines",
+    "x Loads 2 additional bolts >=2 | high roll (%100)"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.crossbow",
+    "equipment_filters.pdps=386",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "3p 3s"
+  },
+  "verdict": {
+   "tone": "skip",
+   "title": "Crossbows: WEAK FOR THIS BUILD · 2/6",
+   "lines": [
+    "✗ 36% increased Physical Damage (the build deals no Physical damage)",
+    "✗ 173% increased Physical Damage (the build deals no Physical damage)",
+    "✗ 78% increased Physical Damage (the build deals no Physical damage)",
+    "· +175 to Accuracy Rating",
+    "✗ Adds 54 to 94 Physical Damage (the build deals no Physical damage)",
+    "✓ 25% increased Attack Speed",
+    "✓ +7 to Level of all Projectile Skills",
+    "· Loads 2 additional bolts",
+    "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
+   ]
+  }
+ },
+ "ee2-ItemAllTheModifierTypes": {
+  "item": {
+   "class": "Crossbows",
+   "rarity": "Rare",
+   "name": "Storm Core",
+   "base": "Gemini Crossbow",
+   "ilvl": 80,
+   "corrupted": true,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "x 45% increased Elemental Damage with Attacks (enchant) >=40 | permanent mod from corruption: sets the price",
+    "  18% increased Physical Damage (rune) >=16 | inside the DPS filter",
+    "  Gain 30 Mana per enemy killed (rune) >=27 | rune / enchant: replaceable",
+    "  Loads an additional bolt (implicit)  | base implicit: on every item of this base",
+    "x Grants Skill: Level 18 Cackling Companions >=18 | tier unknown: searched",
+    "  Adds 10 to 273 Lightning Damage (fractured) >=127.3 | inside the DPS filter",
+    "  Adds 24 to 51 Physical Damage >=33.7 | inside the DPS filter",
+    "x 109% increased Elemental Damage with Attacks >=98 | T2: best tier for this item level",
+    "x Leeches 7.59% of Physical Damage as Mana >=6.8 | T2: second-best tier for this item level",
+    "  Gain 21 Mana per enemy killed (desecrated) >=18 | T3 (best here T1): kept out of the search",
+    "  18% increased Attack Speed >=16 | inside the DPS filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.crossbow",
+    "equipment_filters.edps=240",
+    "misc_filters.corrupted=true",
+    "status_filters.status=securable"
+   ],
+   "affixes": "3p 3s (unsure)"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "x 45% increased Elemental Damage with Attacks (enchant) >=40 | permanent mod from corruption: sets the price",
+    "  18% increased Physical Damage (rune) >=16 | inside the DPS filter",
+    "  Gain 30 Mana per enemy killed (rune) >=27 | rune / enchant: replaceable",
+    "  Loads an additional bolt (implicit)  | base implicit: on every item of this base",
+    "x Grants Skill: Level 18 Cackling Companions >=18 | tier unknown: searched",
+    "  Adds 10 to 273 Lightning Damage (fractured) >=127.3 | inside the DPS filter",
+    "  Adds 24 to 51 Physical Damage >=33.7 | inside the DPS filter",
+    "x 109% increased Elemental Damage with Attacks >=98 | T2: best tier for this item level",
+    "x Leeches 7.59% of Physical Damage as Mana >=6.8 | T2: second-best tier for this item level",
+    "  Gain 21 Mana per enemy killed (desecrated) >=18 | T3 (best here T1): kept out of the search",
+    "  18% increased Attack Speed >=16 | inside the DPS filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.crossbow",
+    "equipment_filters.edps=240",
+    "misc_filters.corrupted=true",
+    "status_filters.status=securable"
+   ],
+   "affixes": "3p 3s (unsure)"
+  },
+  "verdict": {
+   "tone": "ok",
+   "title": "Crossbows: PARTLY FITS · 6/10",
+   "lines": [
+    "✓ 45% increased Elemental Damage with Attacks",
+    "✗ 18% increased Physical Damage (the build deals no Physical damage)",
+    "✓ Gain 30 Mana per enemy killed",
+    "✗ Grants Skill: Level 18 Cackling Companions (no Minion skill in the build)",
+    "✓ Adds 10 to 273 Lightning Damage",
+    "✗ Adds 24 to 51 Physical Damage (the build deals no Physical damage)",
+    "✓ 109% increased Elemental Damage with Attacks",
+    "✗ Leeches 7.59% of Physical Damage as Mana (the build deals no Physical damage)",
+    "✓ Gain 21 Mana per enemy killed",
+    "✓ 18% increased Attack Speed",
+    "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
+   ]
+  }
+ },
+ "ee2-MagicItem": {
+  "item": {
+   "class": "Two Hand Maces",
+   "rarity": "Magic",
+   "name": "Crackling Temple Maul of the Brute",
+   "base": "Crackling Temple Maul of the Brute",
+   "ilvl": 32,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": "Temple Maul",
+   "rows": [
+    "  +8 total to Strength >=7 | total Strength · one low-tier line: kept out of the search",
+    "  Adds 1 to 50 Lightning Damage >=22.9 | inside the DPS filter",
+    "  +8 to Strength >=7 | inside a total filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "equipment_filters.pdps=69",
+    "equipment_filters.edps=27",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "1p 1s"
+  },
+  "bow": {
+   "type": "Temple Maul",
+   "rows": [
+    "  +8 total to Strength >=7 | total Strength · one low-tier line: kept out of the search",
+    "  Adds 1 to 50 Lightning Damage >=22.9 | inside the DPS filter",
+    "  +8 to Strength >=7 | inside a total filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "equipment_filters.pdps=69",
+    "equipment_filters.edps=27",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "1p 1s"
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Crackling Temple Maul of the Brute",
+   "lines": [
+    "The build's skills don't use this weapon (Bow). See its market value below."
+   ]
+  }
+ },
+ "ee2-MetaSkillGem": {
+  "parsed": null
+ },
+ "ee2-NewExplicitTypeDefinitions": {
+  "item": {
+   "class": "Amulets",
+   "rarity": "Rare",
+   "name": "Brood Locket",
+   "base": "Gold Amulet",
+   "ilvl": 81,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "x +54% total Elemental Resistance >=48 | total elemental resistance (from 2 lines)",
+    "x +17% total to Chaos Resistance >=15 | total chaos resistance",
+    "  +90 total maximum Mana >=81 | total Mana · one low-tier line: kept out of the search",
+    "  Allocates Cooked (enchant)  | rune / enchant: replaceable",
+    "  18% increased Rarity of Items found (implicit) >=16 | base implicit: on every item of this base",
+    "  +30 to Spirit >=27 | T5 (best here T1): kept out of the search",
+    "  +90 to maximum Mana >=81 | inside a total filter",
+    "  29% increased Spell Damage >=26 | T3 (best here T1): kept out of the search",
+    "  +37% to Cold Resistance (fractured) >=33 | inside a total filter",
+    "x +3 to Level of all Spell Skills >=3 | skill levels: among the most valuable lines",
+    "  +17% to Fire and Chaos Resistances (desecrated) >=15 | inside a total filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=accessory.amulet",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "3p 2s (unsure)"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "x +54% total Elemental Resistance >=48 | total elemental resistance (from 2 lines)",
+    "x +17% total to Chaos Resistance >=15 | total chaos resistance",
+    "  +90 total maximum Mana >=81 | total Mana · one low-tier line: kept out of the search",
+    "  Allocates Cooked (enchant)  | rune / enchant: replaceable",
+    "  18% increased Rarity of Items found (implicit) >=16 | base implicit: on every item of this base",
+    "  +30 to Spirit >=27 | T5 (best here T1): kept out of the search",
+    "  +90 to maximum Mana >=81 | inside a total filter",
+    "  29% increased Spell Damage >=26 | T3 (best here T1): kept out of the search",
+    "  +37% to Cold Resistance (fractured) >=33 | inside a total filter",
+    "x +3 to Level of all Spell Skills >=3 | skill levels: among the most valuable lines",
+    "  +17% to Fire and Chaos Resistances (desecrated) >=15 | inside a total filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=accessory.amulet",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "3p 2s (unsure)"
+  },
+  "verdict": {
+   "tone": "ok",
+   "title": "Amulets: PARTLY FITS · 4/7",
+   "lines": [
+    "✓ 18% increased Rarity of Items found",
+    "✓ +30 to Spirit",
+    "✓ +90 to maximum Mana",
+    "✗ 29% increased Spell Damage (no Spell skill in the build)",
+    "✓ +37% to Cold Resistance",
+    "✗ +3 to Level of all Spell Skills (no Spell skill in the build)",
+    "✗ +17% to Fire and Chaos Resistances (the build deals no Fire/Chaos damage)",
+    "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
+   ]
+  }
+ },
+ "ee2-NormalItem": {
+  "item": {
+   "class": "Helmets",
+   "rarity": "Normal",
+   "name": "Superior Divine Crown",
+   "base": "Superior Divine Crown",
+   "ilvl": 81,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": "Divine Crown",
+   "rows": [],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=normal",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Divine Crown",
+   "rows": [],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=normal",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "skip",
+   "title": "Helmets: WEAK FOR THIS BUILD · 0/0",
+   "lines": [
+    "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
+   ]
+  }
+ },
+ "ee2-NormalShield": {
+  "item": {
+   "class": "Shields",
+   "rarity": "Normal",
+   "name": "Polished Targe",
+   "base": "Polished Targe",
+   "ilvl": 54,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": "Polished Targe",
+   "rows": [],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=normal",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Polished Targe",
+   "rows": [],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=normal",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "skip",
+   "title": "Shields: WEAK FOR THIS BUILD · 0/0",
+   "lines": [
+    "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
+   ]
+  }
+ },
+ "ee2-RareItem": {
+  "item": {
+   "class": "Bows",
+   "rarity": "Rare",
+   "name": "Oblivion Strike",
+   "base": "Rider Bow",
+   "ilvl": 80,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "  Adds 5 to 82 Lightning Damage >=39.1 | inside the DPS filter",
+    "  Adds 27 to 36 Fire Damage >=28.3 | inside the DPS filter",
+    "  Adds 9 to 13 Cold Damage >=9 | inside the DPS filter",
+    "  +57 to Accuracy Rating >=51 | inside the DPS filter",
+    "  15% increased Light Radius >=13 | barely moves the price"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.bow",
+    "equipment_filters.edps=92",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "4p 0s (unsure)"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "  Adds 5 to 82 Lightning Damage >=39.1 | inside the DPS filter",
+    "  Adds 27 to 36 Fire Damage >=28.3 | inside the DPS filter",
+    "  Adds 9 to 13 Cold Damage >=9 | inside the DPS filter",
+    "  +57 to Accuracy Rating >=51 | inside the DPS filter",
+    "  15% increased Light Radius >=13 | barely moves the price"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.bow",
+    "equipment_filters.edps=92",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "4p 0s (unsure)"
+  },
+  "verdict": {
+   "tone": "ok",
+   "title": "Bows: PARTLY FITS · 2/3",
+   "lines": [
+    "✓ Adds 5 to 82 Lightning Damage",
+    "✗ Adds 27 to 36 Fire Damage (the build deals no Fire damage)",
+    "✓ Adds 9 to 13 Cold Damage",
+    "· +57 to Accuracy Rating",
+    "· 15% increased Light Radius",
+    "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
+   ]
+  }
+ },
+ "ee2-RareMap": {
+  "item": {
+   "class": "Waystones",
+   "rarity": "Rare",
+   "name": "Desolate Route",
+   "base": "Waystone (Tier 14)",
+   "ilvl": 80,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "  Area has patches of Shocked Ground  | map mod: the numbers above set the price",
+    "  28% increased Monster Damage >=25 | map mod: the numbers above set the price",
+    "  Monsters fire 2 additional Projectiles >=2 | map mod: the numbers above set the price",
+    "  Monsters have 293% increased Critical Hit Chance >=263 | map mod: the numbers above set the price"
+   ],
+   "missing": [
+    "+26% to Monster Critical Damage Bonus"
+   ],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=map",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable",
+    "map_filters.map_tier=14..14",
+    "map_filters.map_packsize=30",
+    "map_filters.map_bonus=67"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "  Area has patches of Shocked Ground  | map mod: the numbers above set the price",
+    "  28% increased Monster Damage >=25 | map mod: the numbers above set the price",
+    "  Monsters fire 2 additional Projectiles >=2 | map mod: the numbers above set the price",
+    "  Monsters have 293% increased Critical Hit Chance >=263 | map mod: the numbers above set the price"
+   ],
+   "missing": [
+    "+26% to Monster Critical Damage Bonus"
+   ],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=map",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable",
+    "map_filters.map_tier=14..14",
+    "map_filters.map_packsize=30",
+    "map_filters.map_bonus=67"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Desolate Route",
+   "lines": []
+  }
+ },
+ "ee2-RareMapFakeAllProps": {
+  "item": {
+   "class": "Waystones",
+   "rarity": "Rare",
+   "name": "Blasted Control",
+   "base": "Waystone (Tier 16)",
+   "ilvl": 79,
+   "corrupted": true,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "  30% increased Monster Damage >=27 | map mod: the numbers above set the price",
+    "  Monsters are Armoured  | map mod: the numbers above set the price",
+    "  Players are periodically Cursed with Temporal Chains  | map mod: the numbers above set the price",
+    "  Monsters have 71% increased Ailment Threshold >=63 | map mod: the numbers above set the price",
+    "  Monsters have 72% increased Stun Threshold >=64 | map mod: the numbers above set the price",
+    "  Players gain 33% reduced Flask Charges >=29 | map mod: the numbers above set the price",
+    "  Monsters Break Armour equal to 36% of Physical Damage dealt >=32 | map mod: the numbers above set the price"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=map",
+    "misc_filters.corrupted=true",
+    "status_filters.status=securable",
+    "map_filters.map_tier=16..16",
+    "map_filters.map_packsize=18",
+    "map_filters.map_iir=15",
+    "map_filters.map_bonus=81"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "  30% increased Monster Damage >=27 | map mod: the numbers above set the price",
+    "  Monsters are Armoured  | map mod: the numbers above set the price",
+    "  Players are periodically Cursed with Temporal Chains  | map mod: the numbers above set the price",
+    "  Monsters have 71% increased Ailment Threshold >=63 | map mod: the numbers above set the price",
+    "  Monsters have 72% increased Stun Threshold >=64 | map mod: the numbers above set the price",
+    "  Players gain 33% reduced Flask Charges >=29 | map mod: the numbers above set the price",
+    "  Monsters Break Armour equal to 36% of Physical Damage dealt >=32 | map mod: the numbers above set the price"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=map",
+    "misc_filters.corrupted=true",
+    "status_filters.status=securable",
+    "map_filters.map_tier=16..16",
+    "map_filters.map_packsize=18",
+    "map_filters.map_iir=15",
+    "map_filters.map_bonus=81"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Blasted Control",
+   "lines": []
+  }
+ },
+ "ee2-RareWithImplicit": {
+  "item": {
+   "class": "Rings",
+   "rarity": "Rare",
+   "name": "Rune Loop",
+   "base": "Prismatic Ring",
+   "ilvl": 79,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "x +39% total Elemental Resistance >=35 | total elemental resistance (from 2 lines)",
+    "  +12 total to Strength >=10 | total Strength · one low-tier line: kept out of the search",
+    "  +8% to all Elemental Resistances (implicit) >=7 | inside a total filter",
+    "  +143 to Evasion Rating >=128 | T3 (best here T1): kept out of the search",
+    "  +12 to Strength >=10 | inside a total filter",
+    "  8% increased Mana Regeneration Rate >=7 | T6 (best here T1): kept out of the search",
+    "  5% increased Light Radius >=5 | barely moves the price",
+    "  +15% to Cold Resistance >=13 | inside a total filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=accessory.ring",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "1p 3s (unsure)"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "x +39% total Elemental Resistance >=35 | total elemental resistance (from 2 lines)",
+    "  +12 total to Strength >=10 | total Strength · one low-tier line: kept out of the search",
+    "  +8% to all Elemental Resistances (implicit) >=7 | inside a total filter",
+    "  +143 to Evasion Rating >=128 | T3 (best here T1): kept out of the search",
+    "  +12 to Strength >=10 | inside a total filter",
+    "  8% increased Mana Regeneration Rate >=7 | T6 (best here T1): kept out of the search",
+    "  5% increased Light Radius >=5 | barely moves the price",
+    "  +15% to Cold Resistance >=13 | inside a total filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=accessory.ring",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "1p 3s (unsure)"
+  },
+  "verdict": {
+   "tone": "take",
+   "title": "Rings: GOOD FIT · 5/5",
+   "lines": [
+    "✓ +8% to all Elemental Resistances",
+    "✓ +143 to Evasion Rating",
+    "✓ +12 to Strength",
+    "✓ 8% increased Mana Regeneration Rate",
+    "· 5% increased Light Radius",
+    "✓ +15% to Cold Resistance",
+    "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
+   ]
+  }
+ },
+ "ee2-RequiresOneAttribute": {
+  "item": {
+   "class": "Boots",
+   "rarity": "Rare",
+   "name": "",
+   "base": "Dunerunner Sandals",
+   "ilvl": 68,
+   "corrupted": false,
+   "unidentified": true
+  },
+  "nobuild": {
+   "type": "Dunerunner Sandals",
+   "rows": [],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.ilvl=68",
+    "misc_filters.identified=false",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Dunerunner Sandals",
+   "rows": [],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.ilvl=68",
+    "misc_filters.identified=false",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "skip",
+   "title": "Boots: WEAK FOR THIS BUILD · 0/0",
+   "lines": [
+    "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
+   ]
+  }
+ },
+ "ee2-SpectreIncSpirit": {
+  "item": {
+   "class": "Sceptres",
+   "rarity": "Rare",
+   "name": "Skull Song",
+   "base": "Shrine Sceptre",
+   "ilvl": 79,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "  +27 total to Intelligence >=24 | total Intelligence · one low-tier line: kept out of the search",
+    "  +83 total maximum Mana >=74 | total Mana · one low-tier line: kept out of the search",
+    "x Grants Skill: Level 17 Purity of Lightning >=17 | tier unknown: searched",
+    "x 52% increased Spirit >=46 | T3: second-best tier for this item level",
+    "  Allies in your Presence deal 2 to 34 added Attack Lightning Damage >=16 | T4 (best here T1): kept out of the search",
+    "  +83 to maximum Mana >=74 | inside a total filter",
+    "  18% increased Mana Regeneration Rate >=16 | T6 (best here T1): kept out of the search",
+    "  Minions have 28% increased maximum Life >=25 | T5 (best here T2): kept out of the search",
+    "  +27 to Intelligence >=24 | inside a total filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.sceptre",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "3p 3s (unsure)"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "  +27 total to Intelligence >=24 | total Intelligence · one low-tier line: kept out of the search",
+    "  +83 total maximum Mana >=74 | total Mana · one low-tier line: kept out of the search",
+    "x Grants Skill: Level 17 Purity of Lightning >=17 | tier unknown: searched",
+    "x 52% increased Spirit >=46 | T3: second-best tier for this item level",
+    "  Allies in your Presence deal 2 to 34 added Attack Lightning Damage >=16 | T4 (best here T1): kept out of the search",
+    "  +83 to maximum Mana >=74 | inside a total filter",
+    "  18% increased Mana Regeneration Rate >=16 | T6 (best here T1): kept out of the search",
+    "  Minions have 28% increased maximum Life >=25 | T5 (best here T2): kept out of the search",
+    "  +27 to Intelligence >=24 | inside a total filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.sceptre",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "3p 3s (unsure)"
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Skull Song",
+   "lines": [
+    "The build's skills don't use this weapon (Bow). See its market value below."
+   ]
+  }
+ },
+ "ee2-Stack": {
+  "item": {
+   "class": "Stackable Currency",
+   "rarity": "Currency",
+   "name": "Divine Orb",
+   "base": "Divine Orb",
+   "ilvl": null,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": "Divine Orb",
+   "rows": [],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Divine Orb",
+   "rows": [],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Divine Orb",
+   "lines": []
+  }
+ },
+ "ee2-TwoImplicitItem": {
+  "item": {
+   "class": "Belts",
+   "rarity": "Rare",
+   "name": "Corpse Snare",
+   "base": "Ornate Belt",
+   "ilvl": 80,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "x +32% total Elemental Resistance >=28 | total elemental resistance (from 1 lines)",
+    "x +161 total maximum Life >=144 | total Life",
+    "x +33 total to Strength >=29 | total Strength",
+    "  14% reduced Charm Charges used (implicit) >=12 | base implicit: on every item of this base",
+    "  Has 2 Charm Slots (implicit) >=2 | base implicit: on every item of this base",
+    "  11% increased Charm Effect Duration >=9 | T4 (best here T1): kept out of the search",
+    "  +161 to maximum Life >=144 | inside a total filter",
+    "  +32% to Fire Resistance >=28 | inside a total filter",
+    "  +33 to Strength >=29 | inside a total filter",
+    "  +94 to Stun Threshold >=84 | T6 (best here T1): kept out of the search",
+    "  1 Empty Prefix Modifier >=1 | 1 free prefix: tick to search only items still open to crafting"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=accessory.belt",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "2p 3s"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "x +32% total Elemental Resistance >=28 | total elemental resistance (from 1 lines)",
+    "x +161 total maximum Life >=144 | total Life",
+    "x +33 total to Strength >=29 | total Strength",
+    "  14% reduced Charm Charges used (implicit) >=12 | base implicit: on every item of this base",
+    "  Has 2 Charm Slots (implicit) >=2 | base implicit: on every item of this base",
+    "  11% increased Charm Effect Duration >=9 | T4 (best here T1): kept out of the search",
+    "  +161 to maximum Life >=144 | inside a total filter",
+    "  +32% to Fire Resistance >=28 | inside a total filter",
+    "  +33 to Strength >=29 | inside a total filter",
+    "  +94 to Stun Threshold >=84 | T6 (best here T1): kept out of the search",
+    "  1 Empty Prefix Modifier >=1 | 1 free prefix: tick to search only items still open to crafting"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=accessory.belt",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "2p 3s"
+  },
+  "verdict": {
+   "tone": "ok",
+   "title": "Belts: PARTLY FITS · 5/7",
+   "lines": [
+    "✓ 14% reduced Charm Charges used",
+    "✓ Has 2 Charm Slots",
+    "✗ 11% increased Charm Effect Duration (no Duration skill in the build)",
+    "✓ +161 to maximum Life",
+    "✗ +32% to Fire Resistance (the build deals no Fire damage)",
+    "✓ +33 to Strength",
+    "✓ +94 to Stun Threshold",
+    "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
+   ]
+  }
+ },
+ "ee2-TwoLineOneImplicitItem": {
+  "item": {
+   "class": "Tablet",
+   "rarity": "Rare",
+   "name": "Planar Challenge",
+   "base": "Delirium Precursor Tablet",
+   "ilvl": 84,
+   "corrupted": true,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": "Delirium Precursor Tablet",
+   "rows": [
+    "x 17 uses remaining >=17 | uses left: sets a tablet's price",
+    "x 7% increased Pack Size in Map >=6 | ",
+    "x Map has 16% increased Magic Monsters >=14 | ",
+    "x 6% increased Stack size of Simulacrum Splinters found in Map >=5 | ",
+    "x Delirium Encounters in Map are 5% more likely to spawn Unique Bosses >=5 | "
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "misc_filters.corrupted=true",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Delirium Precursor Tablet",
+   "rows": [
+    "x 17 uses remaining >=17 | uses left: sets a tablet's price",
+    "x 7% increased Pack Size in Map >=6 | ",
+    "x Map has 16% increased Magic Monsters >=14 | ",
+    "x 6% increased Stack size of Simulacrum Splinters found in Map >=5 | ",
+    "x Delirium Encounters in Map are 5% more likely to spawn Unique Bosses >=5 | "
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "misc_filters.corrupted=true",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Planar Challenge",
+   "lines": []
+  }
+ },
+ "ee2-UncutSkillGem": {
+  "item": {
+   "class": "Uncut Skill Gems",
+   "rarity": "Currency",
+   "name": "Uncut Skill Gem (Level 19)",
+   "base": "Uncut Skill Gem (Level 19)",
+   "ilvl": null,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": "Uncut Skill Gem (Level 19)",
+   "rows": [],
+   "missing": [
+    "Creates a Skill Gem or Level an existing gem to level 19"
+   ],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Uncut Skill Gem (Level 19)",
+   "rows": [],
+   "missing": [
+    "Creates a Skill Gem or Level an existing gem to level 19"
+   ],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Uncut Skill Gem (level 19)",
+   "lines": [
+    "→ If your Ice Shot is below level 19, raise it with this."
+   ]
+  }
+ },
+ "ee2-UncutSpiritGem": {
+  "item": {
+   "class": "Uncut Spirit Gems",
+   "rarity": "Currency",
+   "name": "Uncut Spirit Gem (Level 16)",
+   "base": "Uncut Spirit Gem (Level 16)",
+   "ilvl": null,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": "Uncut Spirit Gem (Level 16)",
+   "rows": [],
+   "missing": [
+    "Creates a Persistent Buff Skill Gem or Level an existing gem to Level 16"
+   ],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Uncut Spirit Gem (Level 16)",
+   "rows": [],
+   "missing": [
+    "Creates a Persistent Buff Skill Gem or Level an existing gem to Level 16"
+   ],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Uncut Spirit Gem (level 16)",
+   "lines": [
+    "→ Raise a gem you use to level 16."
+   ]
+  }
+ },
+ "ee2-UncutSupportGem": {
+  "item": {
+   "class": "Uncut Support Gems",
+   "rarity": "Currency",
+   "name": "Uncut Support Gem (Level 5)",
+   "base": "Uncut Support Gem (Level 5)",
+   "ilvl": null,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": "Uncut Support Gem (Level 5)",
+   "rows": [],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Uncut Support Gem (Level 5)",
+   "rows": [],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Uncut Support Gem (level 5)",
+   "lines": [
+    "→ Make one of the supports you miss: a, b, c."
+   ]
+  }
+ },
+ "ee2-UnidTier": {
+  "item": {
+   "class": "Rings",
+   "rarity": "Rare",
+   "name": "",
+   "base": "Sapphire Ring",
+   "ilvl": 75,
+   "corrupted": false,
+   "unidentified": true
+  },
+  "nobuild": {
+   "type": "Sapphire Ring",
+   "rows": [
+    "x +25% to Cold Resistance (implicit) >=22 | "
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.ilvl=75",
+    "misc_filters.identified=false",
+    "misc_filters.unidentified_tier=2..2",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Sapphire Ring",
+   "rows": [
+    "x +25% to Cold Resistance (implicit) >=22 | "
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.ilvl=75",
+    "misc_filters.identified=false",
+    "misc_filters.unidentified_tier=2..2",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "ok",
+   "title": "Rings: PARTLY FITS · 1/1",
+   "lines": [
+    "✓ +25% to Cold Resistance",
+    "· Unidentified (Tier 2)",
+    "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
+   ]
+  }
+ },
+ "ee2-UnidentifiedBase": {
+  "item": {
+   "class": "Wands",
+   "rarity": "Rare",
+   "name": "",
+   "base": "Volatile Wand",
+   "ilvl": 69,
+   "corrupted": false,
+   "unidentified": true
+  },
+  "nobuild": {
+   "type": "Volatile Wand",
+   "rows": [
+    "x Grants Skill: Level 15 Volatile Dead >=15 | "
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.ilvl=69",
+    "misc_filters.identified=false",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Volatile Wand",
+   "rows": [
+    "x Grants Skill: Level 15 Volatile Dead >=15 | "
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.ilvl=69",
+    "misc_filters.identified=false",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Volatile Wand",
+   "lines": [
+    "The build's skills don't use this weapon (Bow). See its market value below."
+   ]
+  }
+ },
+ "ee2-UnidentifiedTier": {
+  "item": {
+   "class": "Rings",
+   "rarity": "Magic",
+   "name": "Sapphire Ring",
+   "base": "Sapphire Ring",
+   "ilvl": 54,
+   "corrupted": false,
+   "unidentified": true
+  },
+  "nobuild": {
+   "type": "Sapphire Ring",
+   "rows": [
+    "x +23% to Cold Resistance (implicit) >=20 | "
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.ilvl=54",
+    "misc_filters.identified=false",
+    "misc_filters.unidentified_tier=4..4",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Sapphire Ring",
+   "rows": [
+    "x +23% to Cold Resistance (implicit) >=20 | "
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.ilvl=54",
+    "misc_filters.identified=false",
+    "misc_filters.unidentified_tier=4..4",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "ok",
+   "title": "Rings: PARTLY FITS · 1/1",
+   "lines": [
+    "✓ +23% to Cold Resistance",
+    "· Unidentified (Tier 4)",
+    "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
+   ]
+  }
+ },
+ "ee2-UniqueItem": {
+  "item": {
+   "class": "Foci",
+   "rarity": "Unique",
+   "name": "The Eternal Spark",
+   "base": "Crystal Focus",
+   "ilvl": 81,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": "Crystal Focus",
+   "rows": [
+    "x 56% increased Energy Shield >=50 | roll %30 (few rolls: all searched)",
+    "  40% increased Mana Regeneration Rate while stationary >=36 | fixed: the same on every copy",
+    "x +26% to Lightning Resistance >=23 | good roll (%60)",
+    "  +5% to Maximum Lightning Resistance >=5 | fixed: the same on every copy",
+    "  40% increased Mana Regeneration Rate >=36 | fixed: the same on every copy"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=unique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Crystal Focus",
+   "rows": [
+    "x 56% increased Energy Shield >=50 | roll %30 (few rolls: all searched)",
+    "  40% increased Mana Regeneration Rate while stationary >=36 | fixed: the same on every copy",
+    "x +26% to Lightning Resistance >=23 | good roll (%60)",
+    "  +5% to Maximum Lightning Resistance >=5 | fixed: the same on every copy",
+    "  40% increased Mana Regeneration Rate >=36 | fixed: the same on every copy"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=unique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "The Eternal Spark",
+   "lines": [
+    "Not in this build's guide."
+   ]
+  }
+ },
+ "ee2-Unrevealed": {
+  "item": {
+   "class": "Boots",
+   "rarity": "Rare",
+   "name": "Gale Trail",
+   "base": "Wrapped Sandals",
+   "ilvl": 81,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "x +80 total maximum Life >=72 | total Life",
+    "x 30% increased Movement Speed >=27 | movement speed: the main price driver on boots",
+    "  30% increased Movement Speed >=27 | inside a total filter",
+    "  +80 to maximum Life >=72 | inside a total filter",
+    "  1 Empty Prefix Modifier >=1 | 1 free prefix: tick to search only items still open to crafting",
+    "  3 Empty Suffix Modifiers >=3 | 3 free suffix: tick to search only items still open to crafting"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=armour.boots",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "2p 0s"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "x +80 total maximum Life >=72 | total Life",
+    "x 30% increased Movement Speed >=27 | movement speed: the main price driver on boots",
+    "  30% increased Movement Speed >=27 | inside a total filter",
+    "  +80 to maximum Life >=72 | inside a total filter",
+    "  1 Empty Prefix Modifier >=1 | 1 free prefix: tick to search only items still open to crafting",
+    "  3 Empty Suffix Modifiers >=3 | 3 free suffix: tick to search only items still open to crafting"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=armour.boots",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "2p 0s"
+  },
+  "verdict": {
+   "tone": "take",
+   "title": "Boots: GOOD FIT · 2/2",
+   "lines": [
+    "✓ 30% increased Movement Speed",
+    "✓ +80 to maximum Life",
+    "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
+   ]
+  }
+ },
+ "ee2-WandRareItem": {
+  "item": {
+   "class": "Wands",
+   "rarity": "Rare",
+   "name": "Doom Bite",
+   "base": "Withered Wand",
+   "ilvl": 82,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "x Grants Skill: Level 20 Chaos Bolt >=20 | tier unknown: searched",
+    "x 71% increased Chaos Damage >=63 | tier unknown: searched",
+    "x Gain 28% of Damage as Extra Cold Damage >=25 | T1: best tier for this item level",
+    "  22% increased Mana Regeneration Rate >=19 | T5 (best here T1): kept out of the search",
+    "  15% increased Light Radius >=13 | barely moves the price",
+    "  20% reduced Attribute Requirements <=-18 | T4 (best here T1): kept out of the search"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.wand",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "1p 2s (unsure)"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "x Grants Skill: Level 20 Chaos Bolt >=20 | tier unknown: searched",
+    "x 71% increased Chaos Damage >=63 | tier unknown: searched",
+    "x Gain 28% of Damage as Extra Cold Damage >=25 | T1: best tier for this item level",
+    "  22% increased Mana Regeneration Rate >=19 | T5 (best here T1): kept out of the search",
+    "  15% increased Light Radius >=13 | barely moves the price",
+    "  20% reduced Attribute Requirements <=-18 | T4 (best here T1): kept out of the search"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.wand",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "1p 2s (unsure)"
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Doom Bite",
+   "lines": [
+    "The build's skills don't use this weapon (Bow). See its market value below."
+   ]
+  }
+ },
+ "feat4-rare": {
+  "item": {
+   "class": "Body Armours",
+   "rarity": "Rare",
+   "name": "Dread Shell",
+   "base": "Vile Robe",
+   "ilvl": 79,
+   "corrupted": true,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "x +105% total Elemental Resistance >=94 | total elemental resistance (from 4 lines)",
+    "x +15% total to Chaos Resistance >=13 | total chaos resistance",
+    "x +87 total maximum Life >=78 | total Life",
+    "  +12% to all Elemental Resistances (rune) >=10 | inside a total filter",
+    "  +128 to maximum Energy Shield >=115 | inside the defence filter",
+    "  84% increased Energy Shield >=75 | inside the defence filter",
+    "  +87 to maximum Life >=78 | inside a total filter",
+    "  +38% to Cold Resistance >=34 | inside a total filter",
+    "  +31% to Lightning Resistance >=27 | inside a total filter",
+    "  +15% to Chaos Resistance (desecrated) >=13 | inside a total filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=armour.chest",
+    "equipment_filters.es=370",
+    "misc_filters.corrupted=true",
+    "status_filters.status=securable"
+   ],
+   "affixes": "3p 3s"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "x +105% total Elemental Resistance >=94 | total elemental resistance (from 4 lines)",
+    "x +15% total to Chaos Resistance >=13 | total chaos resistance",
+    "x +87 total maximum Life >=78 | total Life",
+    "  +12% to all Elemental Resistances (rune) >=10 | inside a total filter",
+    "  +128 to maximum Energy Shield >=115 | inside the defence filter",
+    "  84% increased Energy Shield >=75 | inside the defence filter",
+    "  +87 to maximum Life >=78 | inside a total filter",
+    "  +38% to Cold Resistance >=34 | inside a total filter",
+    "  +31% to Lightning Resistance >=27 | inside a total filter",
+    "  +15% to Chaos Resistance (desecrated) >=13 | inside a total filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=armour.chest",
+    "equipment_filters.es=370",
+    "misc_filters.corrupted=true",
+    "status_filters.status=securable"
+   ],
+   "affixes": "3p 3s"
+  },
+  "verdict": {
+   "tone": "ok",
+   "title": "Body Armours: PARTLY FITS · 6/7",
+   "lines": [
+    "✓ +12% to all Elemental Resistances",
+    "✓ +128 to maximum Energy Shield",
+    "✓ 84% increased Energy Shield",
+    "✓ +87 to maximum Life",
+    "✓ +38% to Cold Resistance",
+    "✓ +31% to Lightning Resistance",
+    "✗ +15% to Chaos Resistance (the build deals no Chaos damage)",
+    "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
+   ]
+  }
+ },
+ "hh": {
+  "item": {
+   "class": "Belts",
+   "rarity": "Unique",
+   "name": "Headhunter",
+   "base": "Heavy Belt",
+   "ilvl": 80,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": "Heavy Belt",
+   "rows": [
+    "x 30% increased Stun Threshold (implicit) >=27 | ",
+    "x +44 to maximum Life >=39 | roll %20 (few rolls: all searched)",
+    "x +21 to Strength >=18 | beyond this unique's normal range (10–20): rare, searched",
+    "x +24 to Dexterity >=21 | beyond this unique's normal range (10–20): rare, searched",
+    "x When you kill a Rare Monster, you gain its Modifiers for 60 seconds >=54 | "
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=unique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Heavy Belt",
+   "rows": [
+    "x 30% increased Stun Threshold (implicit) >=27 | ",
+    "x +44 to maximum Life >=39 | roll %20 (few rolls: all searched)",
+    "x +21 to Strength >=18 | beyond this unique's normal range (10–20): rare, searched",
+    "x +24 to Dexterity >=21 | beyond this unique's normal range (10–20): rare, searched",
+    "x When you kill a Rare Monster, you gain its Modifiers for 60 seconds >=54 | "
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=unique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Headhunter",
+   "lines": [
+    "Not in this build's guide."
+   ]
+  }
+ },
+ "hybrid-wand": {
+  "item": {
+   "class": "Wands",
+   "rarity": "Rare",
+   "name": "Grim Song",
+   "base": "Withered Wand",
+   "ilvl": 80,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "x +21% total Elemental Resistance >=18 | total elemental resistance (from 1 lines)",
+    "x Grants Skill: Level 19 Chaos Bolt >=19 | tier unknown: searched",
+    "x 26% more Spell Damage >=23 | T1: best tier for this item level · one mod over two lines (hybrid)",
+    "x +43 to maximum Mana >=38 | T1: best tier for this item level · one mod over two lines (hybrid)",
+    "  +21% to Fire Resistance >=18 | inside a total filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.wand",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "1p 0s (unsure)"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "x +21% total Elemental Resistance >=18 | total elemental resistance (from 1 lines)",
+    "x Grants Skill: Level 19 Chaos Bolt >=19 | tier unknown: searched",
+    "x 26% more Spell Damage >=23 | T1: best tier for this item level · one mod over two lines (hybrid)",
+    "x +43 to maximum Mana >=38 | T1: best tier for this item level · one mod over two lines (hybrid)",
+    "  +21% to Fire Resistance >=18 | inside a total filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.wand",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "1p 0s (unsure)"
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Grim Song",
+   "lines": [
+    "The build's skills don't use this weapon (Bow). See its market value below."
+   ]
+  }
+ },
+ "items-belt": {
+  "item": {
+   "class": "Belts",
+   "rarity": "Normal",
+   "name": "Heavy Belt",
+   "base": "Heavy Belt",
+   "ilvl": 74,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": "Heavy Belt",
+   "rows": [
+    "x +20 to Strength (implicit) >=18 | "
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=normal",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Heavy Belt",
+   "rows": [
+    "x +20 to Strength (implicit) >=18 | "
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=normal",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "ok",
+   "title": "Belts: PARTLY FITS · 1/1",
+   "lines": [
+    "✓ +20 to Strength",
+    "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
+   ]
+  }
+ },
+ "items-dreadfist": {
+  "item": {
+   "class": "Gloves",
+   "rarity": "Unique",
+   "name": "Dreadfist",
+   "base": "Bolstered Mitts",
+   "ilvl": 70,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": "Bolstered Mitts",
+   "rows": [
+    "x +40 to maximum Life >=36 | ",
+    "x +12% to all Elemental Resistances >=10 | ",
+    "x 8% increased Attack Speed >=7 | ",
+    "x +12 to Accuracy Rating >=10 | "
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=unique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Bolstered Mitts",
+   "rows": [
+    "x +40 to maximum Life >=36 | ",
+    "x +12% to all Elemental Resistances >=10 | ",
+    "x 8% increased Attack Speed >=7 | ",
+    "x +12 to Accuracy Rating >=10 | "
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=unique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Dreadfist",
+   "lines": [
+    "Not in this build's guide."
+   ]
+  }
+ },
+ "items-mace": {
+  "item": {
+   "class": "Two Hand Maces",
+   "rarity": "Rare",
+   "name": "Doom Smash",
+   "base": "Temple Maul",
+   "ilvl": 82,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "x +40 total to Strength >=36 | total Strength",
+    "  150% increased Physical Damage >=135 | inside the DPS filter",
+    "  Adds 20 to 35 Physical Damage >=24.7 | inside the DPS filter",
+    "x +3 to Level of all Melee Skills >=3 | skill levels: among the most valuable lines",
+    "  +40 to Strength >=36 | inside a total filter",
+    "  1 Empty Prefix Modifier >=1 | 1 free prefix: tick to search only items still open to crafting",
+    "  1 Empty Suffix Modifier >=1 | 1 free suffix: tick to search only items still open to crafting"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.twomace",
+    "equipment_filters.pdps=192",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "2p 2s"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "x +40 total to Strength >=36 | total Strength",
+    "  150% increased Physical Damage >=135 | inside the DPS filter",
+    "  Adds 20 to 35 Physical Damage >=24.7 | inside the DPS filter",
+    "x +3 to Level of all Melee Skills >=3 | skill levels: among the most valuable lines",
+    "  +40 to Strength >=36 | inside a total filter",
+    "  1 Empty Prefix Modifier >=1 | 1 free prefix: tick to search only items still open to crafting",
+    "  1 Empty Suffix Modifier >=1 | 1 free suffix: tick to search only items still open to crafting"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.twomace",
+    "equipment_filters.pdps=192",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "2p 2s"
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Doom Smash",
+   "lines": [
+    "The build's skills don't use this weapon (Bow). See its market value below."
+   ]
+  }
+ },
+ "items-ruby": {
+  "item": {
+   "class": "Jewels",
+   "rarity": "Rare",
+   "name": "Cataclysm Vessel",
+   "base": "Ruby",
+   "ilvl": 79,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "x 12% increased Melee Damage >=10 | high roll (%100)",
+    "  10% increased Damage with Maces >=9 | low roll (%33): kept out of the search",
+    "  9% increased Warcry Cooldown Recovery Rate >=8 | low roll (%25): kept out of the search",
+    "x 9% increased Skill Effect Duration >=8 | high roll (%100)",
+    "  1 Empty Prefix Modifier >=1 | 1 free prefix: tick to search only items still open to crafting",
+    "  1 Empty Suffix Modifier >=1 | 1 free suffix: tick to search only items still open to crafting"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=jewel",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "2p 2s"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "x 12% increased Melee Damage >=10 | high roll (%100)",
+    "  10% increased Damage with Maces >=9 | low roll (%33): kept out of the search",
+    "  9% increased Warcry Cooldown Recovery Rate >=8 | low roll (%25): kept out of the search",
+    "x 9% increased Skill Effect Duration >=8 | high roll (%100)",
+    "  1 Empty Prefix Modifier >=1 | 1 free prefix: tick to search only items still open to crafting",
+    "  1 Empty Suffix Modifier >=1 | 1 free suffix: tick to search only items still open to crafting"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=jewel",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "2p 2s"
+  },
+  "verdict": {
+   "tone": "skip",
+   "title": "Jewel: WEAK FOR THIS BUILD · 0/4",
+   "lines": [
+    "✗ 12% increased Melee Damage (no Melee skill in the build)",
+    "✗ 10% increased Damage with Maces (the build doesn't use this weapon)",
+    "✗ 9% increased Warcry Cooldown Recovery Rate (no Warcry skill in the build)",
+    "✗ 9% increased Skill Effect Duration (no Duration skill in the build)",
+    "Build skills: Ice Shot, Lightning Arrow. Jewels go into a jewel socket on the tree."
+   ]
+  }
+ },
+ "ov09-divine": {
+  "item": {
+   "class": "Stackable Currency",
+   "rarity": "Currency",
+   "name": "Divine Orb",
+   "base": "Divine Orb",
+   "ilvl": null,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": "Divine Orb",
+   "rows": [],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Divine Orb",
+   "rows": [],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Divine Orb",
+   "lines": []
+  }
+ },
+ "ov09-goldrim": {
+  "item": {
+   "class": "Helmets",
+   "rarity": "Unique",
+   "name": "Goldrim",
+   "base": "Felt Cap",
+   "ilvl": 31,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": "Felt Cap",
+   "rows": [
+    "x +42 to Evasion Rating >=37 | good roll (%60)",
+    "  10% increased Rarity of Items found >=9 | fixed: the same on every copy",
+    "x +32% to all Elemental Resistances >=28 | good roll (%70)"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=unique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Felt Cap",
+   "rows": [
+    "x +42 to Evasion Rating >=37 | good roll (%60)",
+    "  10% increased Rarity of Items found >=9 | fixed: the same on every copy",
+    "x +32% to all Elemental Resistances >=28 | good roll (%70)"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=unique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Goldrim",
+   "lines": [
+    "Not in this build's guide."
+   ]
+  }
+ },
+ "ov09-pjo": {
+  "item": {
+   "class": "Stackable Currency",
+   "rarity": "Currency",
+   "name": "Perfect Jeweller's Orb",
+   "base": "Perfect Jeweller's Orb",
+   "ilvl": null,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": "Perfect Jeweller's Orb",
+   "rows": [],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Perfect Jeweller's Orb",
+   "rows": [],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Perfect Jeweller's Orb",
+   "lines": []
+  }
+ },
+ "ov09-ullr": {
+  "item": {
+   "class": "Boots",
+   "rarity": "Unique",
+   "name": "Bones of Ullr",
+   "base": "Lattice Sandals",
+   "ilvl": 28,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": "Lattice Sandals",
+   "rows": [
+    "x 12% increased Movement Speed >=10 | good roll (%70)",
+    "x 52% increased Energy Shield >=46 | good roll (%60)",
+    "x +34 to maximum Life >=30 | good roll (%70)",
+    "x 26% increased Reservation Efficiency of Skills which create Undead Minions >=23 | good roll (%60)"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=unique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Lattice Sandals",
+   "rows": [
+    "x 12% increased Movement Speed >=10 | good roll (%70)",
+    "x 52% increased Energy Shield >=46 | good roll (%60)",
+    "x +34 to maximum Life >=30 | good roll (%70)",
+    "x 26% increased Reservation Efficiency of Skills which create Undead Minions >=23 | good roll (%60)"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=unique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Bones of Ullr",
+   "lines": [
+    "Not in this build's guide."
+   ]
+  }
+ },
+ "r08-cur": {
+  "item": {
+   "class": "Stackable Currency",
+   "rarity": "Currency",
+   "name": "Perfect Jeweller's Orb",
+   "base": "Perfect Jeweller's Orb",
+   "ilvl": null,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": "Perfect Jeweller's Orb",
+   "rows": [],
+   "missing": [
+    "Increases the number of Support Gem sockets on a Skill Gem to 5"
+   ],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Perfect Jeweller's Orb",
+   "rows": [],
+   "missing": [
+    "Increases the number of Support Gem sockets on a Skill Gem to 5"
+   ],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Perfect Jeweller's Orb",
+   "lines": []
+  }
+ },
+ "tal": {
+  "item": {
+   "class": "Talismans",
+   "rarity": "Rare",
+   "name": "Rapture Emblem",
+   "base": "Jade Talisman",
+   "ilvl": 81,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "  120% increased Physical Damage >=108 | inside the DPS filter",
+    "x +2 to Level of all Melee Skills >=2 | skill levels: among the most valuable lines",
+    "  10% increased Attack Speed >=9 | inside the DPS filter",
+    "  2 Empty Prefix Modifiers >=2 | 2 free prefix: tick to search only items still open to crafting",
+    "  1 Empty Suffix Modifier >=1 | 1 free suffix: tick to search only items still open to crafting"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.talisman",
+    "equipment_filters.dps=174",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "1p 2s"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "  120% increased Physical Damage >=108 | inside the DPS filter",
+    "x +2 to Level of all Melee Skills >=2 | skill levels: among the most valuable lines",
+    "  10% increased Attack Speed >=9 | inside the DPS filter",
+    "  2 Empty Prefix Modifiers >=2 | 2 free prefix: tick to search only items still open to crafting",
+    "  1 Empty Suffix Modifier >=1 | 1 free suffix: tick to search only items still open to crafting"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.talisman",
+    "equipment_filters.dps=174",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "1p 2s"
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Rapture Emblem",
+   "lines": [
+    "The build's skills don't use this weapon (Bow). See its market value below."
+   ]
+  }
+ },
+ "ventor-copy": {
+  "item": {
+   "class": "Rings",
+   "rarity": "Unique",
+   "name": "Ventor's Gamble",
+   "base": "Gold Ring",
+   "ilvl": 80,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": "Gold Ring",
+   "rows": [
+    "x +79 to maximum Life >=71 | good roll (%99)",
+    "  +7 to Spirit >=6 | average roll (%35): kept out of the search",
+    "x 16% increased Rarity of Items found >=14 | good roll (%82)",
+    "  -11% to Fire Resistance >=-13 | average roll (%36): kept out of the search",
+    "  -31% to Cold Resistance >=-35 | average roll (%11): kept out of the search",
+    "x +35% to Lightning Resistance >=31 | good roll (%94)"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=uniquefoil",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Gold Ring",
+   "rows": [
+    "x +79 to maximum Life >=71 | good roll (%99)",
+    "  +7 to Spirit >=6 | average roll (%35): kept out of the search",
+    "x 16% increased Rarity of Items found >=14 | good roll (%82)",
+    "  -11% to Fire Resistance >=-13 | average roll (%36): kept out of the search",
+    "  -31% to Cold Resistance >=-35 | average roll (%11): kept out of the search",
+    "x +35% to Lightning Resistance >=31 | good roll (%94)"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=uniquefoil",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Ventor's Gamble",
+   "lines": [
+    "Not in this build's guide."
+   ]
+  }
+ },
+ "volant": {
+  "item": {
+   "class": "Quivers",
+   "rarity": "Rare",
+   "name": "Storm Rod",
+   "base": "Volant Quiver",
+   "ilvl": 68,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "  +19 total to Dexterity >=17 | total Dexterity · one low-tier line: kept out of the search",
+    "  27% increased Arrow Speed (implicit) >=24 | base implicit: on every item of this base",
+    "x Adds 9 to 15 Cold damage to Attacks >=10 | one of its two strongest mods (T4); it has no top-tier mod",
+    "x 24% increased Projectile Speed >=21 | one of its two strongest mods (T4); it has no top-tier mod",
+    "  +112 to Accuracy Rating >=100 | T6 (best here T2): kept out of the search",
+    "  +19 to Dexterity >=17 | inside a total filter",
+    "  2 Empty Suffix Modifiers >=2 | 2 free suffix: tick to search only items still open to crafting"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=armour.quiver",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "3p 1s"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "  +19 total to Dexterity >=17 | total Dexterity · one low-tier line: kept out of the search",
+    "x 27% increased Arrow Speed (implicit) >=24 | base implicit your build uses (Ice Shot, Lightning Arrow)",
+    "x Adds 9 to 15 Cold damage to Attacks >=10 | your build uses it (Ice Shot, Lightning Arrow), T4",
+    "x 24% increased Projectile Speed >=21 | your build uses it (Ice Shot, Lightning Arrow), T4",
+    "  +112 to Accuracy Rating >=100 | T6 (best here T2): kept out of the search",
+    "  +19 to Dexterity >=17 | inside a total filter",
+    "  2 Empty Suffix Modifiers >=2 | 2 free suffix: tick to search only items still open to crafting"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=armour.quiver",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "3p 1s"
+  },
+  "verdict": {
+   "tone": "take",
+   "title": "Quivers: GOOD FIT · 3/3",
+   "lines": [
+    "· 27% increased Arrow Speed",
+    "✓ Adds 9 to 15 Cold damage to Attacks",
+    "✓ 24% increased Projectile Speed",
+    "· +112 to Accuracy Rating",
+    "✓ +19 to Dexterity",
+    "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
+   ]
+  }
+ },
+ "wand1": {
+  "item": {
+   "class": "Wands",
+   "rarity": "Rare",
+   "name": "Grim Song",
+   "base": "Withered Wand",
+   "ilvl": 30,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "  +20 total maximum Mana >=18 | total Mana · one low-tier line: kept out of the search",
+    "x +1 to Level of all Chaos Spell Skills >=1 | skill levels: among the most valuable lines",
+    "x 12% increased Spell Damage >=10 | tier unknown: searched",
+    "  +20 to maximum Mana >=18 | inside a total filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.wand",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "2p 0s (unsure)"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "  +20 total maximum Mana >=18 | total Mana · one low-tier line: kept out of the search",
+    "x +1 to Level of all Chaos Spell Skills >=1 | skill levels: among the most valuable lines",
+    "x 12% increased Spell Damage >=10 | tier unknown: searched",
+    "  +20 to maximum Mana >=18 | inside a total filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.wand",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "2p 0s (unsure)"
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Grim Song",
+   "lines": [
+    "The build's skills don't use this weapon (Bow). See its market value below."
+   ]
+  }
+ },
+ "wand2": {
+  "item": {
+   "class": "Wands",
+   "rarity": "Rare",
+   "name": "Doom Whisper",
+   "base": "Withered Wand",
+   "ilvl": 40,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": null,
+   "rows": [
+    "x +18% total to Chaos Resistance >=16 | total chaos resistance",
+    "  +38 total maximum Mana >=34 | total Mana · one low-tier line: kept out of the search",
+    "x +2 to Level of all Chaos Spell Skills >=2 | skill levels: among the most valuable lines",
+    "x +1 to Level of all Spell Skills >=1 | skill levels: among the most valuable lines",
+    "x 34% increased Spell Damage >=30 | tier unknown: searched",
+    "x 14% increased Cast Speed >=12 | T6: second-best tier for this item level",
+    "  +38 to maximum Mana >=34 | inside a total filter",
+    "  +18% to Chaos Resistance >=16 | inside a total filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.wand",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "3p 1s (unsure)"
+  },
+  "bow": {
+   "type": null,
+   "rows": [
+    "x +18% total to Chaos Resistance >=16 | total chaos resistance",
+    "  +38 total maximum Mana >=34 | total Mana · one low-tier line: kept out of the search",
+    "x +2 to Level of all Chaos Spell Skills >=2 | skill levels: among the most valuable lines",
+    "x +1 to Level of all Spell Skills >=1 | skill levels: among the most valuable lines",
+    "x 34% increased Spell Damage >=30 | tier unknown: searched",
+    "x 14% increased Cast Speed >=12 | T6: second-best tier for this item level",
+    "  +38 to maximum Mana >=34 | inside a total filter",
+    "  +18% to Chaos Resistance >=16 | inside a total filter"
+   ],
+   "missing": [],
+   "filters": [
+    "type_filters.rarity=nonunique",
+    "type_filters.category=weapon.wand",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": "3p 1s (unsure)"
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Doom Whisper",
+   "lines": [
+    "The build's skills don't use this weapon (Bow). See its market value below."
+   ]
+  }
+ }
+}

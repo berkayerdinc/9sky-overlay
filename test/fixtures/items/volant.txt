@@ -1,0 +1,15 @@
+Item Class: Quivers
+Rarity: Rare
+Storm Rod
+Volant Quiver
+--------
+Requires: Level 55
+--------
+Item Level: 68
+--------
+27% increased Arrow Speed (implicit)
+--------
+Adds 9 to 15 Cold damage to Attacks
+24% increased Projectile Speed
++112 to Accuracy Rating
++19 to Dexterity

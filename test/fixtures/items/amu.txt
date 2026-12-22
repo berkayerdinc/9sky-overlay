@@ -1,0 +1,16 @@
+Item Class: Amulets
+Rarity: Rare
+Fate Torc
+Lapis Amulet
+--------
+Requires: Level 45
+--------
+Item Level: 60
+--------
++12 to [Intelligence|Intelligence] (implicit)
+--------
++2 to Level of all [Spell] Skills
++38 to [Spirit|Spirit]
++26% to [Fire|Fire] Resistance
++31% to [Cold|Cold] Resistance
++62 to maximum Mana

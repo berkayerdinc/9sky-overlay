@@ -1,0 +1,880 @@
+{
+  "versions": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-23",
+      "notes": {
+        "tr": [
+          "Arayüz baştan çizildi. Pencerenin rengi ve resmi artık build'inin ascendancy'sinden geliyor; istersen Ayarlar'dan Orijinal ya da Monokrom seçebilirsin.",
+          "Yol Haritası: sıradaki iş en büyük yazı. Seviye çizgisini sürükle, bütün sayfa o seviyeyi göstersin.",
+          "Ctrl+C kartı: karar, nedeni, fiyat ve ilanlar tek kartta, hepsi açık.",
+          "Crafting: her orb'dan sonra hangi mod geldi, hangisi gitti ve hedefin ne kadar olası, yanında yazıyor.",
+          "Seçim tekerleği Hızlı menü oldu: Ctrl+Alt+W ile seçtiğin sayfalar farenin etrafında açılır.",
+          "Uncut gem kartı artık taşın seviyesini okuyor: yeni gem mi yapmalı, elindekini mi yükseltmelisin söylüyor ve değerini gösteriyor. 20. seviye taşlar 3 divine'dan fazla edebiliyor.",
+          "Ekonomi, Rune Rewards, Well of Souls ve Ctrl+C kartı artık aynı fiyatları gösteriyor. Ekonomi sayfası bazen birkaç saat geriden geliyordu.",
+          "Trade sitesini açınca Windows artık ağ izni sormuyor.",
+          "Overlay artık açık kaynak: kodunun tamamı GitHub'da, GPL-3.0 lisansıyla.",
+          "Overlay ücretsiz ve reklamsız. Katkı vermek istersen menüden bir kahve ısmarlayabilirsin."
+        ],
+        "en": [
+          "The interface has been redrawn. The window's colours and painting now come from your build's ascendancy; you can pick Original or Monochrome in Settings instead.",
+          "Roadmap: the next job is the largest text. Drag the level line and the whole page shows that level.",
+          "Ctrl+C card: the verdict, the reason, the price and the listings on one card, all of it open.",
+          "Crafting: after every orb it says which mod came, which one went and how likely your target is.",
+          "The selection wheel is now the quick menu: Ctrl+Alt+W opens the pages you chose around the mouse.",
+          "The uncut gem card now reads the gem's level: it says whether to cut a new gem or raise one you have, and shows what it's worth. Level 20 ones can sell for more than 3 divine.",
+          "Economy, Rune Rewards, Well of Souls and the Ctrl+C card now show the same prices. The Economy page was sometimes a few hours behind.",
+          "Opening the trade site no longer makes Windows ask for a network permission.",
+          "The overlay is now open source: all of its code is on GitHub under GPL-3.0.",
+          "The overlay is free and has no ads. If you'd like to help, you can buy me a coffee from the menu."
+        ]
+      }
+    },
+    {
+      "version": "0.9.27",
+      "date": "2026-12-22",
+      "notes": {
+        "tr": [
+          "Rare eşyaların fiyatı düzeldi: birebir ilan azsa artık en güçlü mod'ları taşıyan eşyalarla karşılaştırılıyor. Önceden iyi eşyalar zayıf eşyalara bakılarak çok düşük fiyatlanabiliyordu.",
+          "Karşılaştırılan eşyaların güçlü bir mod'u eksikse fiyat \"+\" ile, yani en az olarak gösteriliyor.",
+          "Uzun süredir satışta duran ucuz ilanlar artık hesaba katılıyor; bazı eşyalar olduğundan pahalı görünüyordu.",
+          "Yeni: build seçerken ve Build sayfasında ascendancy görselleri.",
+          "Seviyelerin Türkçe ekleri düzeldi (40'ta, 45'te)."
+        ],
+        "en": [
+          "Better prices for rares: when few exact copies are listed, your item is compared with items that carry its strongest mods. Good items could be priced far too low from weak ones before.",
+          "When the compared items lack one of its strong mods, the price is shown with a \"+\": a minimum.",
+          "Cheap listings that have stood for a while now count; some items looked more expensive than they are.",
+          "New: ascendancy art when you pick a build and on the Build page.",
+          "Turkish level endings are correct."
+        ]
+      }
+    },
+    {
+      "version": "0.9.26",
+      "date": "2026-12-22",
+      "notes": {
+        "tr": [
+          "Fiyat düzeltmesi: fiyatı belirleyen satır (beceri seviyesi, Spirit, hareket hızı) artık her aramada zorunlu. +5 Fireflower gibi eşyalar ucuz kopyalara bakılarak çok düşük fiyatlanıyordu (oyuncu bildirimi).",
+          "Yeni: Ctrl+C penceresinde hangi satırların aranacağını seçebilirsin. \"Aranan statlar\"ı aç, satırlara tıkla ve \"Yeniden fiyatla\"ya bas.",
+          "\"Aranan statlar\" listesi artık açılıyor; önceden tıklama oyuna geçiyordu.",
+          "Aynı roll'larda ilan yoksa fiyat \"en az\" olarak gösteriliyor ve ucuza satmaman için uyarıyor."
+        ],
+        "en": [
+          "Price fix: the line that sets the price (skill levels, Spirit, movement speed) is now required in every search. Items like a +5 Fireflower were priced far too low from cheap copies (player report).",
+          "New: choose which lines are searched in the Ctrl+C window. Open \"Searched stats\", click the lines and press \"Price again\".",
+          "The \"Searched stats\" list opens now; clicks used to go through to the game.",
+          "When nobody lists the same rolls, the price is shown as a minimum and warns you not to sell cheap."
+        ]
+      }
+    },
+    {
+      "version": "0.9.25",
+      "date": "2026-12-22",
+      "notes": {
+        "tr": [
+          "Yeni: Market'te \"Trade sitesi\" düğmesi. Resmî trade sitesi oyunun üstünde açılır; orada giriş yapar, Live Search dahil her şeyi sitenin kendi butonlarıyla kullanırsın.",
+          "\"Hideout'a git\" artık ilanı resmî sitede açar, satıcıya oradaki butonla gidersin. Bu geçiş için 0.9.25'i kurmanı öneriyoruz; önceki sürümlerde Live Search ve \"Hideout'a git\" yerine resmî trade sitesini kullan.",
+          "Overlay'in kendi Live Search sekmesi kaldırıldı; yerini sitenin Live Search'ü aldı.",
+          "Ctrl+C fiyatı ve Market araması aynı şekilde çalışır; giriş gerektirmez ve hesabını kullanmaz.",
+          "9SKY Overlay bağımsız bir hayran aracıdır; Grinding Gear Games ile bağlantılı değildir ve onların onayını taşımaz."
+        ],
+        "en": [
+          "New: a \"Trade site\" button in the Market. The official trade site opens over the game; sign in there and use everything, Live Search included, with the site's own buttons.",
+          "\"Go to hideout\" now opens the listing on the official site, and you travel with the button there. We recommend installing 0.9.25 for this change; in earlier versions, use the official trade site instead of Live Search and \"Go to hideout\".",
+          "The overlay's own Live Search tab is gone; the site's Live Search takes its place.",
+          "Ctrl+C prices and Market search work as before; they need no sign-in and don't use your account.",
+          "9SKY Overlay is an independent fan-made tool. It isn't affiliated with or endorsed by Grinding Gear Games."
+        ]
+      }
+    },
+    {
+      "version": "0.9.24",
+      "date": "2026-12-22",
+      "notes": {
+        "tr": [
+          "Güncellemeler daha güvenli: her yeni sürüm kurulmadan önce otomatik olarak doğrulanıyor.",
+          "Tanımadığımız bir siteye giden bağlantılarda önce sana soruluyor.",
+          "Uygulamanın genel koruması güçlendirildi. Ayarların, build'lerin ve ilerlemen olduğu gibi kalıyor."
+        ],
+        "en": [
+          "Safer updates: every new version is checked automatically before it installs.",
+          "Links to a site we don't know ask you first.",
+          "The app's overall protection is stronger. Your settings, builds and progress stay as they are."
+        ]
+      }
+    },
+    {
+      "version": "0.9.23",
+      "date": "2026-12-22",
+      "notes": {
+        "tr": [
+          "Ayarlar'daki \"9SKY rehberleri\" listesi artık \"Yükleniyor…\" yazısında takılı kalmıyor. Liste geliyordu ama oyunda bölge ya da seviye değişince ekran yenilenip kayboluyordu (oyuncu bildirimi).",
+          "Yeni ayar: ✕'ye basınca kapatmak yerine sağ alttaki simgeye küçült. Ayarlar'dan açılır; simgeye tıklayınca panel geri gelir.",
+          "İngilizce arayüzde rehber listesindeki build adları İngilizce.",
+          "Paneli daraltma düğmesinin yanında artık ne yaptığı yazıyor: \"Daralt\" / \"Genişlet\"."
+        ],
+        "en": [
+          "The \"9SKY guides\" list in Settings no longer sticks on \"Loading…\". The list did arrive but vanished whenever a zone or level change refreshed the panel (player report).",
+          "New setting: minimise to the tray icon instead of quitting on ✕. Turn it on in Settings; click the icon to bring the panel back.",
+          "Guide names in the guide list are in English in the English interface.",
+          "The panel's fold button now says what it does: \"Collapse\" / \"Expand\"."
+        ]
+      }
+    },
+    {
+      "version": "0.9.22",
+      "date": "2026-12-21",
+      "notes": {
+        "tr": [
+          "Fiyat tahmini artık tek bir ilana değil, en ucuz 5 satıcının ortasına dayanıyor. Önceden tahmin en ucuz tek ilandı ve çoğu zaman piyasanın %20–50 altında kalıyordu; eşyalar tahminden pahalıya satılıyordu (oyuncu geri bildirimi).",
+          "\"Satmak istersen\" önerisi artık en ucuz güncel ilanın altına inmiyor, onunla aynı fiyatı öneriyor."
+        ],
+        "en": [
+          "The price estimate now uses the middle of the cheapest 5 sellers instead of a single listing. It used to be the single cheapest listing and often sat 20–50% under the market; items sold for more than the estimate (player feedback).",
+          "\"If you sell it\" no longer goes under the cheapest recent listing; it suggests that listing's price."
+        ]
+      }
+    },
+    {
+      "version": "0.9.21",
+      "date": "2026-12-21",
+      "notes": {
+        "tr": [
+          "İngilizce arayüzde Türkçe kalan metinler temizlendi: fiyat penceresindeki öneriler artık \"Search market\" diyor, build'in slot notları İngilizcede Türkçe görünmüyor.",
+          "Ana hikâye seçimleri (Act 2 altar, Act 4 Tribal Medicine ve Solitary Confinement) İngilizce arayüzde İngilizce.",
+          "Eski kurulumlardan kalan Essence Drain Lich build'inin bütün ipuçları, gem seçimleri ve act adımları İngilizce arayüzde İngilizce."
+        ],
+        "en": [
+          "Removed Turkish text left in the English interface: price advice now says \"Search market\", and a build's slot notes no longer show in Turkish.",
+          "Main-story choices (the Act 2 altar, Act 4 Tribal Medicine and Solitary Confinement) are in English in the English interface.",
+          "The Essence Drain Lich build from older installs now shows all its tips, gem picks and act steps in English."
+        ]
+      }
+    },
+    {
+      "version": "0.9.20",
+      "date": "2026-12-21",
+      "notes": {
+        "tr": [
+          "\"Ne takmalıyım\" artık build'in bütün unique slotlarını gösteriyor: belt, bot, yüzükler, amulet, silah, flask ve charm. Henüz takamayacağın bir unique önceden \"45. seviyeden · o zamana kadar elindekiyle devam\" notuyla görünür; Radiant Grief leveling build'lerinde eksik kalan belt ve bot artık listede, \"Ara\" ve \"Markette ara\" butonlarıyla.",
+          "Aynı unique yüzükten iki tane \"Bunu giyiyorum\" diye kaydedince ikincisi artık Yüzük 2'ye yerleşiyor (önce Yüzük 1'in üstüne yazılıyordu).",
+          "Eklediğin 9SKY rehber build'leri güncellemeden sonra bir kez kendiliğinden yenilenir; bir şey yapman gerekmiyor.",
+          "İngilizce arayüzde unique değerlendirmesindeki yüzdeler 98% biçiminde yazılıyor; crafting rehberindeki waystone satırları da İngilizce."
+        ],
+        "en": [
+          "\"What to wear\" now lists every unique slot of the build: belt, boots, rings, amulet, weapon, flasks and charms. A unique you can't wear yet shows early with \"from level 45 · keep what you have until then\"; the belt and boots missing from the Radiant Grief leveling builds are now in the list, with \"Search\" and \"Search market\" buttons.",
+          "Saving two copies of the same unique ring as worn now puts the second one in Ring 2 (it used to overwrite Ring 1).",
+          "9SKY guide builds you added rebuild once by themselves after the update; nothing to do.",
+          "In the English UI, unique evaluation percentages read 98%; the crafting guide's waystone lines are in English too."
+        ]
+      }
+    },
+    {
+      "version": "0.9.19",
+      "date": "2026-12-20",
+      "notes": {
+        "tr": [
+          "Fiyat önerisi: Ctrl+C kartında ve Market'te \"Senin eşyanın değeri\" satırı var. Dört fiyat gösteriyor: kesin (birebir ilanlar), benzerlere göre, ortalama ve önerilen satış (hızlı / sabırlı). Birebir ilan yoksa en önemli 2 mod'u taşıyan eşyalara, o da yoksa aynı tabanın alt sınırına bakar. Satıcıların çoğu chaos istiyorsa öneri chaos ile yazılır. Market'teki satır her aramada o aramanın ilanlarından hesaplanır.",
+          "Unique'ler: her unique'in roll kalitesi gösteriliyor (her roll kendi aralığında). Aynı unique'ten iki tane varsa Ctrl+C kartı taktığınla karşılaştırıp hangisini takacağını ve farkı söylüyor. \"Bunu giyiyorum\" dediğin unique Yol Haritası'nda ve Build'de \"✓ Takılı\" olarak işaretleniyor.",
+          "Unique değerlendirmesi: unique kartında roll'ları, tüm kopyaların fiyatı (poe.ninja), senin roll'larına yakın kopyaların fiyatı ve onu hangi build'lerin kullandığı yazıyor.",
+          "Craft rehberi: Ctrl+C kartındaki \"Craft\" butonu eşyayı Crafting'e yükler. Sıradaki orb ve hedef mod gelme şansı, her orb'dan sonra sonuç (en iyi tier, değerlendi, yer harcandı), isteğe bağlı orb'lar ve unique olabilecek tabanlar için Orb of Chance gösterilir. Waystone'lar da var: ödüller toplanır, mod'lar senin işaretine göre renklenir (ölümcül kırmızı)."
+        ],
+        "en": [
+          "Price suggestion: the Ctrl+C card and the Market have a \"Your item's value\" row with four prices: exact (identical listings), from similar items, average and a suggested ask (quick / patient). With no identical listing it looks at items with the 2 key mods, then at the bare base as a floor. When most sellers ask chaos, the ask is written in chaos. In the Market the row is built from that search's own listings.",
+          "Uniques: each unique shows its roll quality (every roll within its own range). With two copies of the same unique the Ctrl+C card compares it with the one you wear and says which to wear and what differs. A unique saved with \"I'm wearing this\" is marked \"✓ Worn\" in the Roadmap and Build.",
+          "Unique evaluation: the unique card shows its rolls, what every copy sells for (poe.ninja), what copies rolled like yours sell for, and which builds use it.",
+          "Craft guide: \"Craft\" on the Ctrl+C card loads the item into Crafting. It shows the next orb and its chance of a target mod, the result of each orb (best tier, improved, slot wasted), optional orbs, and Orb of Chance on bases that can become uniques. Waystones are in too: rewards are summed and mods are coloured by your own marks (deadly in red)."
+        ]
+      }
+    },
+    {
+      "version": "0.9.18",
+      "date": "2026-12-19",
+      "notes": {
+        "tr": [
+          "Build listesi sadeleşti: Essence Drain Lich artık herkesin listesinde sabit durmuyor. Yalnızca oynadığın build ise görünür ve artık onu da silebilirsin; kaynağı \"9SKY rehberi\" olarak yazıyor."
+        ],
+        "en": [
+          "Cleaner build list: Essence Drain Lich no longer sits in everyone's list. It shows only if it's the build you play, and now you can remove it too; its source reads \"9SKY guide\"."
+        ]
+      }
+    },
+    {
+      "version": "0.9.17",
+      "date": "2026-12-19",
+      "notes": {
+        "tr": [
+          "Trade'e giriş geri geldi: \"Hideout'a git\" giriş isteyip Ayarlar'a yönlendiriyordu ama Ayarlar'da giriş butonu yoktu. Artık Ayarlar → Uygulama'da \"Trade'e giriş yap\" butonu var; Market'te giriş gerektiğinde aynı buton hata mesajının hemen yanında çıkıyor. Girişten sonra aramayı yenile."
+        ],
+        "en": [
+          "Trade sign-in is back: \"Go to hideout\" asked you to sign in from Settings, but Settings had no sign-in button. Settings → App now has a \"Sign in to trade\" button, and in the Market the same button appears right next to the message when sign-in is needed. Refresh the search after signing in."
+        ]
+      }
+    },
+    {
+      "version": "0.9.16",
+      "date": "2026-12-18",
+      "notes": {
+        "tr": [
+          "\"Oyundan temizle\" artık oyunda seçili olarak kayıtlı planları silmiyor. Seçili plan silindiğinde oyun \"Failed to load build plan\" uyarısı veriyordu; çıkarsa P → Build Planner'dan başka bir plan seç ya da build'i tekrar gönder. Onay penceresi de bunu anlatıyor."
+        ],
+        "en": [
+          "\"Remove from the game\" now keeps the plans the game has saved as selected. Removing a selected plan made the game show \"Failed to load build plan\"; if you see it, pick another plan in P → Build Planner or send the build again. The confirm window explains this too."
+        ]
+      }
+    },
+    {
+      "version": "0.9.15",
+      "date": "2026-12-18",
+      "notes": {
+        "tr": [
+          "Leveling rehberleri artık oyuna gidiyor: ascendancy'si olmayan rehberlerin (ör. Radiant Grief leveling) Build Planner dosyalarını oyun reddediyordu, listede sadece eski build'ler görünüyordu. Rehber build'lerin bir kez kendiliğinden yenilenir; \"Oyuna gönder\"e tekrar basman yeterli.",
+          "Yeni \"Oyundan temizle\" butonu (Yol Haritası ve Build, \"Oyuna gönder\"in yanında): oyunun Build Planner listesindeki bütün 9SKY rehberlerini siler. Oyunda kendi yaptığın build'ler, overlay'deki build'lerin ve ilerlemen kalır.",
+          "Yeni karakterin adı ilk seviye atlamasında görünüyor: önceden ilk pasif puanını harcayana kadar \"Yeni karakter\" yazıyordu.",
+          "Ascendancy'si olmayan rehberler listede \"Monk · · 2 aşama\" gibi çift ayraçla görünmüyor."
+        ],
+        "en": [
+          "Leveling guides now reach the game: the game refused the Build Planner files of guides without an Ascendancy (e.g. Radiant Grief leveling), so only older builds showed. Your guide builds refresh once by themselves; just press \"Send to the game\" again.",
+          "New \"Remove from the game\" button (Roadmap and Build, next to \"Send to the game\"): removes every 9SKY guide from the game's Build Planner list. Your own in-game builds, your overlay builds and your progress stay.",
+          "A new character's name shows at its first level-up: it used to read \"New character\" until you spent your first passive point.",
+          "Guides without an Ascendancy no longer show a double separator in lists (\"Monk · · 2 stages\")."
+        ]
+      }
+    },
+    {
+      "version": "0.9.14",
+      "date": "2026-12-18",
+      "notes": {
+        "tr": [
+          "Yeni Oturumlar sekmesi: her oyun oturumunda ne kadar oynadığın, pencere dışında ve AFK geçen süre, hangi bölge türünde (ana hikâye, haritalar, boss, sığınak, kasaba…) ne kadar kaldığın, en uzun bölgeler, harita sayısı ve ortalama harita süresi, seviye, ölümler ve nerede öldüğün, trade ve fısıltılar. Oyundan çıkınca özet kendiliğinden açılır (Oturumlar'dan kapatılabilir).",
+          "Ctrl+C penceresinde silahlar için DPS kartı: toplam, fiziksel ve elemental DPS; %20 kalitedeki değerleri de (trade sitesi silahları buna göre listeler).",
+          "Fiyat kutusunda \"Satmak istersen\" önerisi: son 3 günde listelenen benzer ilanların en ucuzunun biraz altı, ya da tahmini değerin biraz altı.",
+          "Market'te arama hiç ilan bulamazsa tek tıkla stat ve DPS alt sınırlarını %15 indirip yeniden arayabilirsin.",
+          "Güncellemeler artık her zaman en yeni sürümü kurar: \"Şimdi kur\"a basınca önce sunucuya yeniden bakılır, arada çıkan sürümler tek tek kurulmaz. Güncelleme kontrolü saatte bir yapılır."
+        ],
+        "en": [
+          "New Sessions tab: for every game session, how long you played, time out of focus and AFK, time per zone type (campaign, maps, bosses, hideout, town…), your top zones, map count and average map time, levels, deaths and where they happened, trades and whispers. The summary opens by itself when you leave the game (can be turned off in Sessions).",
+          "Weapon DPS card in the Ctrl+C window: total, physical and elemental DPS, also at 20% quality (the trade site lists weapons that way).",
+          "\"If you sell it\" in the price box: a little under the cheapest similar listing from the last 3 days, or a little under the estimate.",
+          "When a market search finds nothing, one click lowers the stat and DPS minimums by 15% and searches again.",
+          "Updates always install the newest version: pressing \"Install now\" asks the server again first, so versions released in between are no longer installed one by one. Updates are checked every hour."
+        ]
+      }
+    },
+    {
+      "version": "0.9.13",
+      "date": "2026-12-18",
+      "notes": {
+        "tr": [
+          "Rehber listesi çevrimdışı da tam: overlay en son siteden çektiği rehber listesini saklıyor; internet yokken de gördüğün bütün rehberler duruyor.",
+          "Oyuna gönderilen Build Planner dosyalarında eksik gem kalmıyor: tanınmayan bir gem kimliği artık adından bulunuyor (ör. Radiant Grief Ritualist'te 25 destek gem'i düşüyordu).",
+          "İngilizce modda Yol Haritası'ndaki aşama adları İngilizce (ör. \"Act 1 · Lv 1–15\").",
+          "Viper Strike + Whirling Blades Infiltrator: Silah seti 2'deki Viper Strike gem'leri artık her seviyede görünüyor; 100. seviyede gem'ler iki kez listelenmiyor.",
+          "Eşyadan gelen becerilerin rehber notları (Worldcutter, Repulsion, Grim Pillars, Hollow Focus) artık Yol Haritası'nda hatırlatma olarak görünüyor."
+        ],
+        "en": [
+          "The guide list works offline too: the overlay keeps the last list it fetched from the site, so every guide you saw online is still there without internet.",
+          "No gems go missing from the Build Planner files sent to the game: an unknown gem id is now found by the gem's name (e.g. Radiant Grief Ritualist dropped 25 support gems).",
+          "In English the Roadmap shows English stage names (e.g. \"Act 1 · Lv 1–15\").",
+          "Viper Strike + Whirling Blades Infiltrator: the weapon set 2 Viper Strike gems now show at every level; nothing is listed twice at level 100.",
+          "Guide notes for skills granted by items (Worldcutter, Repulsion, Grim Pillars, Hollow Focus) now show on the Roadmap as reminders."
+        ]
+      }
+    },
+    {
+      "version": "0.9.12",
+      "date": "2026-12-18",
+      "notes": {
+        "tr": [
+          "Hideout'a git: \"Bu eşyaya talep yüksek\" uyarısı artık alttaki şeritte değil, kartın içinde çıkıyor ve buton aynı yerde turuncu \"Yine de git\" butonuna dönüşüyor. Önceden uyarı şeridi butonun üstüne geliyordu ve tekrar basmak gecikiyordu. Alttaki bildirim şeridi artık hiçbir tıklamayı engellemiyor.",
+          "Market araması: Ara butonunda dönen gösterge ve \"Aranıyor… N sn\" sayacı var; arama bitince sonuçların üstünde \"Güncellendi 14:32:05 · 1,4 sn\" yazıyor. Hata olursa sebebi ve kodu, yanında \"Tekrar dene\" butonu çıkıyor. Trade sitesi cevap vermezse arama 20 saniyede zaman aşımına düşüyor; artık \"Aranıyor\"da takılı kalmıyor.",
+          "Butonlar basıldığında, üzerine gelindiğinde ve beklerken görünür şekilde değişiyor.",
+          "Yol Haritası: aşama artık rehberin gerçek seviye aralığından seçiliyor. Önceden çok aşamalı rehberlerin çoğunda yanlış aşama gösteriliyordu (ör. Gas Arrow'da seviye 60'ta Act 5 yerine Erken haritalar). Eklediğin rehber build'leri bir kez kendiliğinden güncelleniyor, ilerlemen korunuyor.",
+          "İki yüzük: Yol Haritası'nda artık \"Yüzük 1\" ve \"Yüzük 2\" ayrı satırlar; her biri rehberin o yüzük için istediği statlarla ve senin o slottaki yüzüğünle değerlendiriliyor. Ctrl+C ile ikinci yüzüğü kopyalayınca birincinin üstüne yazmıyor; üçüncü bir yüzük zayıf olanın yerine geçiyor.",
+          "Yeni rehberler uygulamanın içinde: Gas Arrow Zehir Pathfinder, Sonsuz Comet Blood Mage, Stormcaller Arrow Gemling, Frozen Ignite Herald of Chayula."
+        ],
+        "en": [
+          "Travel to Hideout: the \"This item is in demand\" warning now shows inside the listing card, not in the bottom bar, and the button turns into an orange \"Go anyway\" in the same place. The bar used to sit over the button and slow down the second press. The bottom bar no longer blocks any click.",
+          "Market search: a spinner on Search and a \"Searching… N s\" counter; when it finishes, \"Updated 14:32:05 · 1.4 s\" above the results. Errors show the reason and code with a Try again button. If the trade site doesn't answer, the search times out after 20 seconds instead of staying on \"Searching\".",
+          "Buttons visibly change on hover, on press and while waiting.",
+          "Roadmap: the current stage now comes from the guide's real level ranges. Most multi-stage guides showed the wrong stage before (e.g. Gas Arrow at level 60 showed Early maps instead of Act 5). Guide builds you added update once by themselves; your progress is kept.",
+          "Two rings: the Roadmap now has separate \"Ring 1\" and \"Ring 2\" rows, each judged against the stats the guide wants for that ring and the ring you wear there. Copying a second ring with Ctrl+C no longer overwrites the first; a third ring replaces the weaker one.",
+          "New guides bundled in the app: Gas Arrow Poison Pathfinder, Infinite Comet Blood Mage, Stormcaller Arrow Gemling, Frozen Ignite Herald of Chayula."
+        ]
+      }
+    },
+    {
+      "version": "0.9.11",
+      "date": "2026-12-17",
+      "notes": {
+        "tr": [
+          "Trade oturumu: Ayarlar artık giriş yapmadığın halde \"oturum açık\" demiyor. Overlay oturumu sitenin hesap sayfasından doğruluyor ve hesap adını gösteriyor (ör. \"Trade oturumu açık: ad#1234\"). Hideout'a git \"giriş yap\" diyorsa Ayarlar → Trade'e giriş yap ile girişi tamamla."
+        ],
+        "en": [
+          "Trade sign-in: Settings no longer says \"signed in\" when you aren't. The overlay checks the session against the site's account page and shows your account name (e.g. \"Signed in to trade: name#1234\"). If Travel to Hideout asks you to sign in, finish the sign-in under Settings → Sign in to trade."
+        ]
+      }
+    },
+    {
+      "version": "0.9.10",
+      "date": "2026-12-17",
+      "notes": {
+        "tr": [
+          "Market trade sitesiyle birebir: sitenin 55 filtresinin ve 6 stat grubu tipinin hepsi sitenin gönderdiği gibi gidiyor.",
+          "Sale Type: \"Any\" artık gerçekten gönderiliyor; fiyatsız ilanlar da geliyor.",
+          "Weighted Sum v2 stat grubu eklendi (her stat için ağırlık kutusuyla).",
+          "Legacy unique'ler (ör. Beetlebite (Legacy)) güncel sürümden ayrı aranıyor; sitenin linklerinden de doğru açılıyor."
+        ],
+        "en": [
+          "The Market matches the trade site: all 55 of its filters and its 6 stat group types are sent exactly as the site sends them.",
+          "Sale Type: \"Any\" is now really sent, so unpriced listings come too.",
+          "Weighted Sum v2 stat groups added (with a weight per stat).",
+          "Legacy uniques (e.g. Beetlebite (Legacy)) are searched apart from the current ones, and open correctly from site links."
+        ]
+      }
+    },
+    {
+      "version": "0.9.9",
+      "date": "2026-12-17",
+      "notes": {
+        "tr": [
+          "Market: Instant Buyout ilanlarında artık her zaman \"Hideout'a git\" var, Whisper yok (Djinn Barya, Ultimatum, Waystone ve diğerleri). Trade sitesi hideout bağlantısını yalnızca giriş yapmış oturuma veriyor; giriş yapmadıysan butona basınca \"Trade'e giriş yap\" uyarısı çıkar. Elden satış ilanlarında Whisper aynen duruyor."
+        ],
+        "en": [
+          "Market: Instant Buyout listings now always offer \"Travel to Hideout\", never Whisper (Djinn Barya, Ultimatum, Waystones and the rest). The trade site only gives the hideout link to a signed-in session; if you aren't signed in, pressing it tells you to sign in to trade. In-person listings keep their Whisper button."
+        ]
+      }
+    },
+    {
+      "version": "0.9.8",
+      "date": "2026-12-17",
+      "notes": {
+        "tr": [
+          "İngilizce arayüzde 9SKY rehber build'lerinin adı ve ana hikâye seçimleri artık İngilizce (\"Essence Drain Lich\", \"30% increased Charm Charges gained\"); build adlarının sonundaki \"Build Rehberi\" kalktı. Eklediğin rehber build'leri ilerlemen korunarak kendiliğinden güncellenir.",
+          "Waystone fiyatı, okunamayan bir harita mod satırı yüzünden artık \"emin değil\" görünmüyor: waystone'lar mod'a göre değil tier ve sayılara göre aranır. \"1 mod aramaya girmedi\" yazısı İngilizcede de tekil."
+        ],
+        "en": [
+          "In an English interface, 9SKY guide builds now use English names and main-story choices (\"Essence Drain Lich\", \"30% increased Charm Charges gained\"), without the \"Build Guide\" ending. Guide builds you added update by themselves and keep your progress.",
+          "A waystone price is no longer marked unsure because of an unread map mod line: waystones are searched by tier and numbers, not by mods. \"1 mod wasn't searched\" is now singular."
+        ]
+      }
+    },
+    {
+      "version": "0.9.7",
+      "date": "2026-12-17",
+      "notes": {
+        "tr": [
+          "9SKY rehber build'leri artık sitedeki rehber gibi yol gösteriyor: act act yapılacaklar listesi (işaretleyerek ilerle), seviyeye göre hatırlatmalar (rotasyon, savunma kuralları), hangi uncut gem'i neye keseceğin ve nedeni, her unique'in neden alındığı ve hangi seviyelerde takıldığı, gem notları ve ascendancy sırası. 26 rehberin hepsi, Türkçe ve İngilizce. Gem planı rehberin seviyelerine göre başlıyor (Despair artık 1. seviyeden önerilmiyor). Daha önce eklediğin rehber build'leri ilerlemen korunarak kendiliğinden güncellenir.",
+          "Rün yuvaları: rehber build'lerinde her eşyaya hangi rün, soul core ve idol'ün takılacağı Yol Haritası'nda \"Rün yuvaları\" altında ve unique'lerin yanında yazıyor.",
+          "Ticaret geçmişi: Market'ten \"Hideout'a git\" ile yaptığın alışverişler de kaydediliyor. Oyun hideout alışverişlerini log'a yazmadığı için satıcının hideout'una varınca kart \"Satıcıdasın: aldıysan ✓\" der; tek tıkla geçmişe yazılır.",
+          "Waystone harita mod kontrolü: Ctrl+C penceresinde mod'a tıklayıp iyi / dikkat / ölümcül diye işaretle; bir sonraki waystone'da aynı mod renkli gelir, ölümcül olanlar en üstte sayılır.",
+          "Unique eşyalarda da \"Bunu giyiyorum\" butonu var; takılı unique'in slotu Yol Haritası'nda tamam sayılır.",
+          "Build eşyalarında Path of Building'in kendi notları (\"<ModRange …/>\" satırları) artık mod gibi görünmüyor."
+        ],
+        "en": [
+          "9SKY guide builds now coach like the guide page: an act-by-act checklist (tick as you go), reminders by level (rotation, defensive rules), which uncut gem to cut into what and why, why each unique and at which levels, gem notes and the ascendancy order. All 26 guides, in Turkish and English. The gem plan starts at the guide's levels (Despair is no longer suggested from level 1). Guide builds you already added update themselves, progress kept.",
+          "Rune sockets: for guide builds the runes, soul cores and idols for each item are listed in Yol Haritası under \"Rune sockets\" and next to uniques.",
+          "Trade history: purchases made with \"Hideout'a git\" from the Market are recorded too. The game doesn't log hideout purchases, so once you reach the seller's hideout the card says \"At the seller: bought it? ✓\"; one click books it.",
+          "Waystone map check: click a mod in the Ctrl+C window to mark it good / warning / deadly; the same mod is coloured on your next waystone and deadly ones are counted at the top.",
+          "Uniques have the \"I'm wearing this\" button too; a worn unique's slot counts as covered in Yol Haritası.",
+          "Path of Building's own notes (\"<ModRange …/>\" lines) no longer show as mods on build items."
+        ]
+      }
+    },
+    {
+      "version": "0.9.6",
+      "date": "2026-12-17",
+      "notes": {
+        "tr": [
+          "Karakter tanıma yeniden yazıldı: partideki arkadaşının karakteri artık hiçbir zaman senin karakterin olarak görünmez. Verdiğin pasif puan yalnızca son 2 dakikada tek başına seviye atlamış karaktere sayılır; birlikte seviye atlanan anlar ve alana giren oyuncular hesaba katılmaz. Liste her açılışta oyun kaydının tamamından yeniden hesaplanır; kural karakter menüsünde yazıyor. Boşluklu ascendancy adları (Gemling Legionnaire, Blood Mage, Acolyte of Chayula, Smith of Kitava, Disciple of Varashta) artık okunuyor; yeni karakter tanınınca seçtiği build'i kaybetmiyor.",
+          "Hideout'a git, trade sitesinin kendi butonu gibi çalışıyor: süresi dolmuş ilan bağlantısı kendiliğinden yenileniyor (400 hatasının sebebi buydu); \"talep yüksek\" uyarısında tekrar basınca gidiyor.",
+          "Fiyat araması 0 sonuç vermiyor: aynı stat'ın trade sitesindeki bütün kayıtları aranıyor (Spirit, Critical Hit Chance, more Spell Damage gibi 52 stat yalnızca birinden aranıyordu); az ilan bulunursa arama roll'ları biraz daha düşük ya da yüksek benzer eşyalara genişliyor.",
+          "Daha doğru fiyat: \"1 Chance Orb\" gibi tuzak ve hatalı ilanlar fiyata katılmıyor; silah DPS'i ve zırh değerleri trade sitesinin kullandığı %20 kaliteye göre aranıyor; attribute, mana ve takılardaki ES toplam olarak aranıyor; corrupted eşyalardaki corruption mod'ları aranıyor; hiçbir mod'u üst tier'da olmayan rare en güçlü iki mod'uyla aranıyor.",
+          "Senin build'inin kullandığı mod'lar aranıyor (ör. yay build'inde quiver'daki Projectile Speed ve soğuk hasar); build'in kullanmadığı silah ya da quiver için \"yalnızca yay build'lerine yarar\" yazıyor. Boş prefix/suffix yuvaları her rare ve magic eşyada gösteriliyor, craft için filtre olarak da seçilebiliyor; eşya daha rün yuvası alabiliyorsa yazıyor.",
+          "Waystone: tier'ı ve pack size, drop chance, item rarity değerleriyle aranıyor. Harita mod kontrolü: Ctrl+C penceresinde mod'a tıklayıp iyi / dikkat / ölümcül diye işaretle, bir sonraki waystone'da aynı mod renkli gelir ve ölümcül olanlar en üstte sayılır. Tablet'ler kalan kullanım sayısıyla aranıyor.",
+          "Eşya okuma: karakterin kullanamadığı eşyalar (\"You cannot use this item\"), fiyat notları, çoğul yazılan statlar (Charm Slots), \"Unidentified (Tier 4)\" ve iki satırlık hibrit mod'lar doğru okunuyor. Almanca ve diğer dillerdeki oyun istemcilerinde silah DPS'i ve kritik vuruş artık doğru.",
+          "Trade sitesi: site bakımda ya da yavaşken eski veriyle çalışmaya devam ediyor; tarayıcında da trade sitesini kullanıyorsan istek sınırı ona göre ayarlanıyor; art arda Ctrl+C'de eski eşyaların aramaları atlanıyor; \"sorgu çok karmaşık\" hatasında daha sade sorguyla deneniyor.",
+          "Yeni: Ayarlar → Fiyat ligi (Hardcore, Standard ya da etkinlik ligi). Eşyalar sekmesinde son 10 fiyat; aynı eşyayı 10 dakika içinde tekrar kopyalarsan fiyat yeniden aranmaz. Ucuz currency \"0 div\" yerine \"0.16 ex\" gibi görünüyor, yığının toplam değeri yazıyor.",
+          "Client.txt Steam'in başka sürücülerdeki kütüphanelerinde, Epic kurulumunda ve oyunun kendi klasöründe kendiliğinden bulunuyor. Oyun yönetici olarak çalışıyorsa uyarı çıkıyor (kısayollar ve sohbet komutları o durumda oyuna ulaşamaz). Ctrl+C penceresi her eşyada içeriğine göre boyutlanıyor, kesik açılmıyor."
+        ],
+        "en": [
+          "Character detection rewritten: a party member's character never shows as yours any more. A passive point you spend only counts for a character that levelled alone in the 2 minutes before; levelling together and players who join your area are left out. The list is recalculated from the whole game log on every start; the rule is written in the character menu. Ascendancies with spaces (Gemling Legionnaire, Blood Mage, Acolyte of Chayula, Smith of Kitava, Disciple of Varashta) are read now, and a new character keeps the build it picked when it is recognised.",
+          "Travel to hideout works like the trade site's own button: an expired listing link is renewed by itself (the cause of the 400 errors), and after an \"item in demand\" warning a second press takes you there.",
+          "Price searches no longer come back empty: every id the trade site has for a stat is searched (52 stats such as Spirit, Critical Hit Chance and more Spell Damage were searched under one only), and with few listings the search widens to similar items with somewhat lower or higher rolls.",
+          "More accurate prices: bait and mistaken listings such as \"1 Chance Orb\" are left out; weapon DPS and armour values are searched at 20% quality, as the trade site indexes them; attributes, mana and jewellery ES are searched as totals; corruption mods on corrupted items are searched; a rare with no top-tier mod is searched by its two strongest mods.",
+          "Mods your build uses are searched (e.g. Projectile Speed and cold damage on a quiver for a bow build); a weapon or quiver your build doesn't use says it only serves bow builds. Free prefix/suffix slots show on every rare and magic item and can be used as a crafting filter; room for more rune sockets is shown.",
+          "Waystones: searched by tier and their pack size, drop chance and item rarity. Map check: click a mod in the Ctrl+C window to mark it good / warning / deadly; the same mod is coloured on your next waystone and deadly ones are counted at the top. Tablets are searched by uses left.",
+          "Item reading: items your character can't use (\"You cannot use this item\"), price notes, plural stats (Charm Slots), \"Unidentified (Tier 4)\" and two-line hybrid mods are read correctly. Weapon DPS and critical chance are now right in German and other game clients.",
+          "Trade site: the overlay keeps working with its saved data while the site is down or slow; the request limit follows the site's own count when you also use the trade site in a browser; old searches are skipped when you copy several items quickly; a \"query too complex\" error is retried with a simpler search.",
+          "New: Settings → Price league (Hardcore, Standard or an event league). Recent prices: the last 10 in the Items tab; copy the same item again within 10 minutes and the price comes from there. Cheap currency shows as \"0.16 ex\" instead of \"0 div\", with the stack's total.",
+          "Client.txt is found by itself in Steam libraries on other drives, Epic installs and the game's own folder. A warning appears when the game runs as administrator (hotkeys and chat commands can't reach it then). The Ctrl+C window sizes itself to its content for every item and no longer opens cut off."
+        ]
+      }
+    },
+    {
+      "version": "0.9.5",
+      "date": "2026-12-16",
+      "notes": {
+        "tr": [
+          "Akıllı stat seçimi: fiyat araması artık her modu değil, fiyatı belirleyenleri arıyor. Dirençler, Life ve hareket hızı toplam olarak aranıyor; silahlar DPS'iyle, zırhlar savunma değeriyle; diğer modlar eşyanın item level'ında çıkabilecek en iyi tier'lara göre (düşük tier'lar aramayı daraltmasın diye dışarıda). Rare'ler taban yerine kategoriyle aranıyor.",
+          "Her statın neden arandığı ya da aranmadığı yazıyor: Ctrl+C penceresinde \"Aranan statlar\", Market'te her filtrenin altında (ör. \"T2: bu item level'da en iyi ikinci tier\", \"düşük roll: aramayı daraltmasın\").",
+          "Uyumlu setler: birbirini tamamlayan mod'lar (topuz + yakın dövüş + süre gibi) 9SKY rehber build'lerine göre tanınıyor; \"Sunder Titan gibi build'ler için uyumlu set\" diye yazıyor ve aranıyor. Build uyumu ile piyasa değeri ayrıldı: senin build'in kullanmıyorsa da satış potansiyeli gösteriliyor.",
+          "Potansiyel: beyaz tabanlarda Orb of Chance ile dönüşebileceği unique'ler ve güncel fiyatları (ör. Heavy Belt → Headhunter), yok olma riski ve Omen of Chance; boş prefix/suffix yuvaları; yüksek item level'lı craft tabanları; loot filtrenin bu eşyayı neden öne çıkardığı. Potansiyeli olan eşyaya \"satıcıya ver\" denmiyor.",
+          "Unique'ler: sabit değerli satırlar aranmıyor; roll'lar unique'in kendi aralığına göre değerlendiriliyor (iyi roll'lar işaretli) ve fiyat bu aralığın %10'u içindeki kopyalara göre.",
+          "Rehber build listesi güncellendi (Sunder Titan dahil 25 build)."
+        ],
+        "en": [
+          "Smart stat selection: the price search now looks for what sets the price, not every mod. Resistances, Life and movement speed are searched as totals; weapons by DPS, armour by its defences; other mods by the best tiers the item's level can roll (low tiers are left out so they don't narrow the search). Rares are searched by category instead of base.",
+          "Every stat says why it is or isn't searched: \"Searched stats\" in the Ctrl+C window and under each filter in Market (e.g. \"T2: second-best tier for this item level\", \"low roll: kept out of the search\").",
+          "Sets: mods that work together (mace + melee + duration) are recognised against 9SKY's guide builds, shown as \"a set for builds like Sunder Titan\" and searched. Build fit and market value are separate now: an item your build doesn't use still shows its selling potential.",
+          "Potential: for white bases, the uniques an Orb of Chance can make and their prices (e.g. Heavy Belt → Headhunter), the risk of destruction and the Omen of Chance; free prefix/suffix slots; high item level crafting bases; why your loot filter highlights the item. Items with potential are never told \"vendor it\".",
+          "Uniques: fixed lines are left out; rolls are judged inside the unique's own ranges (good rolls ticked) and the price comes from copies within 10% of those ranges.",
+          "Guide build list updated (25 builds, Sunder Titan included)."
+        ]
+      }
+    },
+    {
+      "version": "0.9.4",
+      "date": "2026-12-16",
+      "notes": {
+        "tr": [
+          "Karakter adı: overlay artık yalnızca senin olduğu kanıtlanmış karakterleri gösteriyor (seviye atlayıp pasif puan verdiğin karakterler). Partideki arkadaşının adı hiçbir durumda üst çubukta ya da karakter menüsünde görünmüyor; eski sürümün kaydettiği yanlış isim açılışta kendiliğinden kalkıyor ve oyun kaydından kendi karakterin bulunuyor.",
+          "Karakter değiştirme: giriş yaptıktan sonra karakter belli olana kadar bölge bilgisi yanlış karaktere yazılmıyor; böylece bir sonraki girişte doğru karakter tanınıyor."
+        ],
+        "en": [
+          "Character name: the overlay now shows only characters proven to be yours (ones you levelled and spent passive points on). A party member's name never shows in the top bar or the character menu; a wrong name saved by an older version is dropped on start and your own character is found in the game log.",
+          "Switching characters: after a login, areas are no longer recorded under the wrong character until the overlay knows who logged in, so the next login recognises the right one."
+        ]
+      }
+    },
+    {
+      "version": "0.9.3",
+      "date": "2026-12-16",
+      "notes": {
+        "tr": [
+          "Foil unique'ler artık \"Unique (Foil)\" olarak aranıyor ve fiyatlanıyor; normal kopyalarla karıştırılmıyor. Twice Corrupted, Sanctified ve Cultivated Vaal unique'ler de kendi durumlarıyla aranıyor.",
+          "Unique fiyatı roll'lara göre: önce roll'ları buna yakın (±%15) ilanlar, sonra roll'larının çoğu yakın olanlar; hiç yakın ilan yoksa bütün kopyalar \"düşük\" güvenilirlikle ve uyarıyla. Ucuz, kötü roll'lu kopyalar artık iyi roll'lu bir eşyanın fiyatı gibi gösterilmiyor.",
+          "Negatif değerler düzeldi: \"-16% to Lightning Resistance\" artık arama filtresine -16 olarak giriyor (+14 değil).",
+          "Markette ara: unique'lerde algılanan bütün stat filtreleri işaretli geliyor; istemediğinin işaretini kaldırırsın.",
+          "Ctrl+C penceresi içeriğine göre boyutlanıyor: alt kısım artık kırpılmıyor, butonlara her zaman erişiliyor.",
+          "Bir eşya için en fazla iki trade araması yapılıyor; istek sınırı daha geç doluyor."
+        ],
+        "en": [
+          "Foil uniques are now searched and priced as \"Unique (Foil)\", never mixed with plain copies. Twice Corrupted, Sanctified and Cultivated Vaal uniques are searched in their own state too.",
+          "Unique prices follow the rolls: first listings with comparable rolls (±15%), then ones with most rolls comparable; with none close, every copy at \"low\" reliability with a warning. Cheap, badly rolled copies are no longer shown as the price of a well-rolled item.",
+          "Negative values fixed: \"-16% to Lightning Resistance\" now goes into the search as -16 (not +14).",
+          "Search the market: every detected stat filter of a unique comes ticked; untick the ones you don't want.",
+          "The Ctrl+C window sizes itself to its content: the bottom is no longer cut off and its buttons are always reachable.",
+          "At most two trade searches per item, so the request limit is reached later."
+        ]
+      }
+    },
+    {
+      "version": "0.9.2",
+      "date": "2026-12-16",
+      "notes": {
+        "tr": [
+          "Fiyat kontrolü: fiyatın neye dayandığı artık açıkça yazıyor. Birebir aynısı azsa benzer eşyalara (bir modu farklı olabilir) bakılır, mod'lar okunamazsa yalnızca taban fiyatı gösterilir ve güvenilirlik hiçbir zaman \"yüksek\" olmaz. Fiyat kesin değilse \"satıcıya ver\" önerisi yerine \"Markette mod'larına bak\" denir.",
+          "Jewel'lar artık mod'larına göre değerlendirilir: her mod build'in becerilerine (hasar türü, silah, melee/projectile, warcry…) uyuyor mu, ✓ ve ✗ ile gösterilir. \"Bu build bu türü kullanmıyor\" hatası düzeldi.",
+          "Karakter adı: partideki arkadaşının adı artık senin karakterin sanılmıyor. Overlay karakterini seviye atlayıp pasif puan verdiğinde tanır; karakter menüsünde ✕ ile bir adı \"benim değil\" diye çıkarabilirsin.",
+          "Market: bütün açılır menülerde klavye: harfe basınca o harfe atlar (Q → Quiver), uzun listelerde arama kutusu var, ↑ ↓ ile gezinip Enter ile seçersin.",
+          "Market: kompakt liste görünümü (her mod tek satır), gizlenebilen favoriler, sürükleyerek genişliği ayarlanan filtre paneli; dar ve dikey ekranlarda kartlar ve mod satırları artık bozulmuyor.",
+          "Market: aktif filtreler sonuçların üstünde özetlenir (✕ ile kapatılır); bir filtreye değer yazınca kendiliğinden açılır, açık filtreler belirgin görünür.",
+          "Market: \"Hideout'a git\" 404 verirse ilan \"satılmış ya da kaldırılmış\" diye işaretlenir; whisper, satıcı adını kopyala ve sitede aç seçenekleri çıkar.",
+          "Ctrl+C penceresi bazen kapanmıyordu: Esc kısayolu her açılışta yeniden alınıyor ve fare butonların üstündeyken bile pencere en geç 45 saniyede kapanıyor."
+        ],
+        "en": [
+          "Price check: the price now says what it's based on. With few exact matches it looks at similar items (one mod may differ); if the mods can't be read it shows the base price only, never with \"high\" reliability. An uncertain price no longer says \"vendor it\"; it says to check the mods on the market.",
+          "Jewels are now judged by their mods: each mod is checked against the build's skills (damage type, weapon, melee/projectile, warcry…) and marked ✓ or ✗. Fixes \"this build doesn't use this type\".",
+          "Character name: a party member's name is no longer taken for your character. The overlay recognises your character when you level up and spend a passive point; remove a wrong name with ✕ in the character menu.",
+          "Market: keyboard support in every dropdown: a letter jumps to it (Q → Quiver), long lists have a search field, ↑ ↓ to move and Enter to pick.",
+          "Market: compact list view (one line per mod), favourites that fold away, a filter panel you can resize by dragging; cards and mod lines no longer break on narrow or vertical screens.",
+          "Market: active filters are summed up above the results (✕ to turn one off); typing a value turns its filter on, and active filters stand out.",
+          "Market: when \"Hideout'a git\" returns 404 the listing is marked sold or removed, with whisper, copy seller name and open on site.",
+          "The Ctrl+C window sometimes wouldn't close: Esc is taken again every time it opens, and it closes within 45 seconds even with the mouse over its buttons."
+        ]
+      }
+    },
+    {
+      "version": "0.9.1",
+      "date": "2026-12-16",
+      "notes": {
+        "tr": [
+          "Yeni: maxroll rehber linkleri. maxroll.gg/poe2/build-guides/… ya da …/planner/… linkini yapıştırınca build'in tüm aşamaları (ana hikâye bölümleri, haritalar, endgame), gem'leri, pasif ağacı ve unique'leri eklenir.",
+          "Yeni: Build sayfasında belirgin \"Build değiştir\" butonu. Seni build listesine götürür; oradan başka build seçebilir, eklediğin build'i kaldırabilir ya da build'i bırakıp build'siz devam edebilirsin.",
+          "Düzeltme: Yanlış seçilen build'den çıkılamıyordu; artık Build değiştir sayfasından bırakılabiliyor."
+        ],
+        "en": [
+          "New: maxroll guide links. Paste a maxroll.gg/poe2/build-guides/… or …/planner/… link and every stage of the build (campaign acts, maps, endgame) comes in with its gems, passive tree and uniques.",
+          "New: a clear \"Change build\" button on the Build page. It takes you to the build list, where you can pick another build, remove one you added, or drop the build and continue without one.",
+          "Fix: a build picked by mistake couldn't be left; it can now be dropped from the Change build page."
+        ]
+      }
+    },
+    {
+      "version": "0.9.0",
+      "date": "2026-12-16",
+      "notes": {
+        "tr": [
+          "Yeni: Loot filtresi sekmesi (Ctrl+Alt+F). Oyunda Ctrl+C yaptığın eşyayı aktif filtrendeki hangi kuralın gösterdiğini/gizlediğini görürsün; göster/gizle, renk, yazı boyutu, ses, ışın ve harita simgesini oradan değiştirir, bu eşya için ayrı kural eklersin. Her kayıttan önce yedek alınır, istediğin yedeğe dönebilirsin. Değişiklikten sonra oyunda filtreyi yeniden seç ya da /reloaditemfilter yaz (komutu tek tıkla kopyalarsın).",
+          "Yeni: Ekonomi denetimi. Filtrendeki currency ve benzeri eşyaları bugünkü poe.ninja fiyatlarıyla karşılaştırır, kademesi değişmesi gerekenleri önerir; tek tek ya da hepsini birden uygularsın.",
+          "Yeni: Regex oluşturucu (Ctrl+Alt+R). Yoltaşı/harita, şişe/tılsım ve eşya modlarından depo, satıcı ve harita aygıtı arama kutusuna yapıştırılacak en kısa diziyi kurar; Türkçe ve İngilizce oyun dili, 250 karakter sınırı, kayıtlı ön ayarlar. Kısayol diziyi panoya kopyalar, oyunda Ctrl+V ile yapıştırırsın.",
+          "Yeni: Sohbet kısayolları. /hideout, /kingsmarch, /reloaditemfilter gibi komutları ya da kendi mesajlarını bir tuşa bağla; her basış oyuna tek satır yazar.",
+          "Yeni: Bilgi kartları (Ctrl+Alt+K). Oyunun üstünde şeffaf kart: direnç hedefleri, ana hikâyenin kalıcı ödülleri, yoltaşı tehlikeli modları, deneme sırası; kendi notlarını ve resimlerini de eklersin.",
+          "Yeni: Çizim modu (Ctrl+Alt+P). Oyunun üstüne kalem, ok, şekil, yazı ve resim; PNG olarak kaydedilir. İçerik üreticileri için.",
+          "Ctrl+C penceresinde '9SKY' düğmesi: eşyanın 9SKY sitesindeki sayfasını açar.",
+          "Trade sitesi bir aramayı reddettiğinde sebebini de yazar (yalnızca hata kodu değil); taban tipi tanınmayan unique'ler adıyla yeniden aranır."
+        ],
+        "en": [
+          "New: Loot filter tab (Ctrl+Alt+F). See which rule of your active filter shows or hides the item you Ctrl+C'd in game; change show/hide, colours, font size, sound, beam and minimap icon right there, or add a rule just for this item. A backup is taken before every save and you can go back to any. After a change, re-select the filter in game or type /reloaditemfilter (one click copies it).",
+          "New: Economy audit. Compares the currency-like items in your filter with today's poe.ninja prices and suggests tier moves; apply them one by one or all at once.",
+          "New: Regex generator (Ctrl+Alt+R). Builds the shortest search string for the stash, vendor and map device boxes from waystone/map, flask/charm and item mods; Turkish and English game language, the 250-character limit, saved presets. The hotkey copies the string; paste it in game with Ctrl+V.",
+          "New: Chat macros. Bind commands like /hideout, /kingsmarch, /reloaditemfilter or your own messages to a key; each press writes one line into the game.",
+          "New: Cheat sheets (Ctrl+Alt+K). A see-through card over the game: resistance checkpoints, permanent campaign rewards, dangerous waystone mods, trial order; add your own notes and pictures.",
+          "New: Art mode (Ctrl+Alt+P). Pen, arrows, shapes, text and images over the game, saved as PNG. For content creators.",
+          "A '9SKY' button in the Ctrl+C window opens the item's page on the 9SKY site.",
+          "When the trade site refuses a search it now says why (not just the error code); a unique whose base type the site doesn't know is searched again by name."
+        ]
+      }
+    },
+    {
+      "version": "0.8.4",
+      "date": "2026-12-16",
+      "notes": {
+        "tr": [
+          "Düzeltme: .build dosyası eklerken çıkan 'Dosya okunamadı: Cannot read properties of undefined' hatası giderildi. İçinde boş gem soketi ya da farklı biçimde yazılmış gem satırı olan dosyalar artık sorunsuz okunuyor; tek bir satır yüzünden dosyanın tamamı reddedilmiyor."
+        ],
+        "en": [
+          "Fix: adding .build files no longer fails with 'Couldn't read the file: Cannot read properties of undefined'. Files with an empty gem socket or a gem line written another way now load; one odd line no longer rejects the whole file."
+        ]
+      }
+    },
+    {
+      "version": "0.8.3",
+      "date": "2026-12-16",
+      "notes": {
+        "tr": [
+          "Ticaret takibi: overlay açılınca oyun kaydının tamamını okur; fısıltıyla gelip trade penceresinde biten eski takaslar da (kurulumdan önce ya da overlay kapalıyken yapılanlar) geçmişe eklenir, aynısı iki kez eklenmez.",
+          "Takaslar oyun kaydındaki saatle tarihlenir; 7 gün / 30 gün / Tümü filtreleri ve günlere göre gruplama doğru çalışır.",
+          "Ticaret sayfası neyin takip edilip neyin edilemediğini yazar: hideout'tan anında satın alma ve Merchant's Tab satışları oyunun kaydına yazılmadığı için görünmez."
+        ],
+        "en": [
+          "Trade tracking: when the overlay opens it reads the whole game log; older trades that started with a whisper and finished in the trade window (also those made before install or with the overlay closed) join the history, never twice.",
+          "Trades are dated by the game log's time; the 7 days / 30 days / All filters and the day grouping are correct.",
+          "The Trades page says what can and can't be tracked: instant buyouts in a seller's hideout and Merchant's Tab sales aren't written to the game log."
+        ]
+      }
+    },
+    {
+      "version": "0.8.2",
+      "date": "2026-12-15",
+      "notes": {
+        "tr": [
+          "Ayarlar'a 'Ctrl+C her zaman fiyat sorgulasın' seçeneği geldi (varsayılan açık). Kapatınca Ctrl+C yalnızca eşyayı değerlendirir ve taktığınla karşılaştırır; trade sitesine sorgu gitmez. Fiyat için Markette ara ya da Ctrl+Alt+D; currency gibi eşyaların fiyatı yine poe.ninja'dan gelir.",
+          "Yeni kısayol Ctrl+Alt+G: ekipman tanıtma modunu açar/kapatır. Açıkken Ctrl+C eşyayı takılı olarak kaydeder ve fiyat aramaz; bütün ekipmanını tanıtırken trade sitesinin istek sınırına takılmazsın.",
+          "Düzeltme: Yol Haritası'ndaki Ascendancy adımında 'aldım' kutusu yeniden yazıyla aynı satırda."
+        ],
+        "en": [
+          "New setting 'Ctrl+C always checks the price' (on by default). Turn it off and Ctrl+C only judges the item and compares it with what you wear; no request goes to the trade site. For a price use Markette ara or Ctrl+Alt+D; currency-like items still get their poe.ninja price.",
+          "New shortcut Ctrl+Alt+G: turns gear setup on/off. While on, Ctrl+C saves the item as worn without a price search, so introducing all your gear never hits the trade site's request limit.",
+          "Fix: the Roadmap's Ascendancy step has its 'aldım' checkbox back on the same line."
+        ]
+      }
+    },
+    {
+      "version": "0.8.1",
+      "date": "2026-12-15",
+      "notes": {
+        "tr": [
+          "Düzeltme: partideki arkadaşın seviye atlayınca overlay artık onun adını ve build'ini senin karakterin sanmıyor. Yanlış isim görünüyorsa kendiliğinden temizlenir; bir sonraki seviye atlamanda kendi karakterin gelir, build'in korunur.",
+          "Karakter listesinde yalnızca senin karakterlerin görünür; bölgene katılan diğer oyuncular gösterilmez."
+        ],
+        "en": [
+          "Fix: when a party member levels up, the overlay no longer takes their name and build for your character. A wrong name clears itself; your own character shows at your next level-up and your build is kept.",
+          "The character list shows only your characters; other players who join your area are left out."
+        ]
+      }
+    },
+    {
+      "version": "0.8.0",
+      "date": "2026-12-15",
+      "notes": {
+        "tr": [
+          "Karakterler: overlay her karakterin build'ini, seviyesini ve yol haritası ilerlemesini ayrı tutar. Başka karakterle oynayınca o karaktere ve onun build'ine geçer; build'i olmayan karakterde 'Hangi build'i oynuyorsun?' ekranı açılır.",
+          "Giriş yapınca overlay karakteri, açıldığı bölgeden kendiliğinden tanır. Emin olamazsa (ör. aynı hideout'ta açılan karakterler) başlığın altında 'Hangi karakterle girdin?' diye sorar; tek tıkla seçilir.",
+          "Yeni karakter açınca overlay bunu algılar ve build seçtirir; ilk seviye atlamada karakterin adı kendiliğinden gelir.",
+          "Sol menünün üstünde karakter kartı: karakter, sınıf, seviye, build ve 'Karakter değiştir'. Başlıktaki karakter adına tıklayarak da karakter seçilebilir.",
+          "Bellek: Ctrl+C penceresi, trade penceresi ve seçim tekerleği birkaç dakika kapalı kalınca bellekten tamamen çıkar, gerekince yeniden açılır.",
+          "Yeni tasarım: overlay'deki tüm onay kutuları ve seçim düğmeleri overlay'in kendi görünümünde; sol menü daha ferah."
+        ],
+        "en": [
+          "Characters: the overlay keeps each character's build, level and roadmap progress apart. Playing another character switches to it and its build; a character without a build gets the 'Which build do you play?' screen.",
+          "When you log in, the overlay recognises the character from the area it opens in. When it can't tell (e.g. characters sharing a hideout) it asks 'Which character did you log in with?' under the title; one click picks it.",
+          "A new character is detected and asked for its build; its name fills in at the first level-up.",
+          "Character card at the top of the left menu: character, class, level, build and 'Change character'. Clicking the character name in the title also opens the character list.",
+          "Memory: the Ctrl+C window, trade window and selection wheel leave memory entirely after a few minutes closed and come back when needed.",
+          "New look: every checkbox and radio button in the overlay's own style; roomier left menu."
+        ]
+      }
+    },
+    {
+      "version": "0.7.9",
+      "date": "2026-12-15",
+      "notes": {
+        "tr": [
+          "Market ilanlarında her modun solunda trade sitesindeki gibi kademesi ve aralığı yazar: P = önek, S = sonek (ör. P5 [10–15 to 18–26]).",
+          "Silahlarda kartın altında DPS, Physical DPS ve Elemental DPS; her birine tıklayınca o değere göre sıralanır.",
+          "Fractured modlar da dahil her mod satırı tıklanınca o moda göre sıralar."
+        ],
+        "en": [
+          "Market listings show each mod's tier and roll range on the left, like the trade site: P = prefix, S = suffix (e.g. P5 [10–15 to 18–26]).",
+          "Weapons show DPS, Physical DPS and Elemental DPS under the card; click any to sort by it.",
+          "Every mod line, fractured ones included, sorts by that mod when clicked."
+        ]
+      }
+    },
+    {
+      "version": "0.7.8",
+      "date": "2026-12-15",
+      "notes": {
+        "tr": [
+          "Yeni sürüm geldiğinde her sayfada, başlığın altında bir şerit çıkar: inerken ilerleme, indiğinde 'Şimdi kur ve yeniden başlat'. Kurulum sessiz yapılır ve overlay yeni sürümle kendiliğinden açılır.",
+          "Güncelleme 'aranıyor' ya da 'iniyor'da takılı kalmıyor: yanıt gelmezse hata gösterilir, 10 dakika sonra yeniden denenir; şeritten ya da Güncellemeler'den kurulum dosyası siteden indirilebilir (üzerine kurulur, ayarlar ve build'ler korunur).",
+          "Uygulamada beklenmedik bir hata olduğunda artık her şeyi donduran hata penceresi açılmıyor; Ctrl+C, trade penceresi ve güncellemeler çalışmaya devam eder.",
+          "Market: Ara butonu filtre panelinin altında, tam genişlikte ve her zaman görünür; filtre listesi kendi içinde kayar, açılır menü açınca sayfa yukarı atlamaz.",
+          "Market: ilanlardaki fiyata, modlara, taban değerlere (zırh, hasar, kritik vb.), gereksinimlere ve ilvl'e tıklayınca liste trade sitesindeki gibi sıralanır; fiyat önce en ucuz, modlar önce en yüksek; tekrar tıklayınca ters döner.",
+          "Market: trade sitesinin istek sınırı dolunca kalan süre canlı geri sayılır, overlay'i kapatıp açsan da hatırlanır; süre bitene kadar Ara kapalı kalır.",
+          "Market ve Ticaret gibi build gerektirmeyen sekmeler build seçmeden açılır."
+        ],
+        "en": [
+          "When a new version arrives, a bar shows on every page under the title: progress while it downloads, then 'Install now and restart'. It installs quietly and the overlay reopens on the new version.",
+          "Updates no longer hang on 'looking for' or 'downloading': with no answer it shows an error and tries again in 10 minutes; the bar and Updates page offer the installer from the site (installs over this one, settings and builds kept).",
+          "An unexpected error no longer opens the error box that froze everything; Ctrl+C, the trade window and updates keep working.",
+          "Market: the Search button sits full width under the filter panel, always in view; the filters scroll on their own and opening a dropdown no longer jumps the page.",
+          "Market: click a listing's price, mods, base values (armour, damage, crit…), requirements or ilvl to sort like the trade site: price cheapest first, mods highest first; click again to reverse.",
+          "Market: when the trade site's request limit is hit, the time left counts down live and is remembered across restarts; Search stays off until it ends.",
+          "Tabs that don't need a build (Market, Trades…) open without picking one."
+        ]
+      }
+    },
+    {
+      "version": "0.7.7",
+      "date": "2026-12-15",
+      "notes": {
+        "tr": [
+          "İlk açılışta artık hiçbir build seçili gelmiyor: tanıtımdan sonra 'Hangi build'i oynuyorsun?' ekranı açılır; oyundaki karakterinin sınıfına uyan 9SKY build'leri en üstte önerilir. Daha önce kuranlara bu ekran bir kez gösterilir; Lich'teki ilerlemen saklı kalır.",
+          "Yol Haritası, oyundaki karakterin seçili build'den farklı bir sınıfsa bunu söyler ve tek tıkla build değiştirmeye götürür."
+        ],
+        "en": [
+          "No build is selected on first start any more: after the tour a 'Which build do you play?' screen opens, with the 9SKY builds for your character's class first. Earlier installs see it once; your Lich progress stays saved.",
+          "The Roadmap tells you when your character in game plays another class than the selected build, with a button to change it."
+        ]
+      }
+    },
+    {
+      "version": "0.7.6",
+      "date": "2026-12-15",
+      "notes": {
+        "tr": [
+          "Market baştan yazıldı, PoE Overlay II'deki gibi: Search, Exchange ve Live Search sekmeleri; trade sitesinin bütün gelişmiş filtreleri (Stat, Type, Equipment, Requirements, Endgame, Miscellaneous, Trade) overlay'in içinde; arama sekmeleri, favoriler, trade linkinden içe aktarma; ilanlar oyundaki tooltip görünümünde, Hideout'a git ve Whisper ile.",
+          "Ctrl+C → 'Markette ara' artık aynı eşyayı arıyor: taban tip, unique adı ve bütün statlar filtre panelinde dolu gelir; hiçbir filtre gizlice gevşetilmez. Magic eşyaların taban tipi ve tanımlanmamış (unidentified) eşyalar düzgün aranıyor.",
+          "Fiyat tahmini daha doğru: bütün para birimleri poe.ninja kuruyla çevriliyor, aynı satıcının ilanları tek sayılıyor.",
+          "Ctrl+C penceresi: köşede ✕, Esc ile kapanır, aynı eşyada tekrar Ctrl+C kapatır, kapanma süresi Ayarlar'dan seçilir.",
+          "Trade penceresi: 'Davet et' öne çıktı; takas bitince kart kaybolmuyor, Teşekkür ve Çıkar butonlarıyla 2 dakika kalıyor.",
+          "Düzeltme: 'Davet' gibi komut butonlarına basınca çıkan 'JavaScript error' hatası giderildi.",
+          "Overlay trade sitesinin istek sınırlarını okuyup altında kalıyor; geçici engel riski azaldı."
+        ],
+        "en": [
+          "Market rewritten to match PoE Overlay II: Search, Exchange and Live Search tabs; every advanced filter of the trade site (Stat, Type, Equipment, Requirements, Endgame, Miscellaneous, Trade) inside the overlay; search tabs, favourites, import from a trade link; listings in the game's tooltip look with Go to hideout and Whisper.",
+          "Ctrl+C → 'Search market' now searches the same item: base type, unique name and every stat come filled into the filter panel; no filter is loosened behind your back. Magic items' base types and unidentified items are searched properly.",
+          "Better price estimates: every currency is converted with poe.ninja rates, and one seller's listings count once.",
+          "Ctrl+C window: a ✕ in its corner, Esc closes it, Ctrl+C on the same item again closes it, and the auto-close time is set in Settings.",
+          "Trade window: 'Invite' comes first; after a trade the card stays for 2 minutes with Thank and Kick instead of vanishing.",
+          "Fix: the 'JavaScript error' after pressing command buttons such as Invite.",
+          "The overlay reads the trade site's request limits and stays under them, so temporary blocks are far less likely."
+        ]
+      }
+    },
+    {
+      "version": "0.7.5",
+      "date": "2026-12-15",
+      "notes": {
+        "tr": [
+          "Oyunu Türkçe oynayanlar için: Ctrl+C ile kopyalanan eşyalar artık okunuyor, puanlanıyor ve fiyatlanıyor. Almanca, Fransızca, İspanyolca, Portekizce, Rusça, Japonca, Korece, Tayca ve Geleneksel Çince oyun dilleri de destekleniyor.",
+          "Türkçe ve diğer dillerde oynarken seviye takibi ve gelen trade istekleri de çalışıyor.",
+          "Güncellemeler ekranında 'Otomatik güncelleme' seçeneği: kapatınca uygulama kendiliğinden sürüm aramaz, hiçbir şey indirmez; indirme kararı senin.",
+          "Gizlilik: pano artık yalnızca oyun açıkken okunuyor.",
+          "Güvenlik: build silme ve içe aktarma yalnızca kendi build klasörlerinde çalışıyor."
+        ],
+        "en": [
+          "For players with the game in Turkish: items copied with Ctrl+C are now read, scored and priced. German, French, Spanish, Portuguese, Russian, Japanese, Korean, Thai and Traditional Chinese game clients are supported too.",
+          "Level tracking and incoming trade requests also work with the game in Turkish and the other languages.",
+          "'Automatic updates' option on the Updates screen: when off, the app never looks for or downloads a version on its own; downloading is your call.",
+          "Privacy: the clipboard is now read only while the game is running.",
+          "Security: deleting and importing builds only works inside the app's own build folders."
+        ]
+      }
+    },
+    {
+      "version": "0.7.4",
+      "date": "2026-12-14",
+      "notes": {
+        "tr": [
+          "'Markette ara' artık oyundan çıkarmıyor: Yol Haritası, Eşya bilgisi ve Ctrl+C penceresindeki aramalar overlay'in Market sekmesinde açılıyor; her ilanda Hideout'a git ve Whisper var.",
+          "Trade sitesini tarayıcıda açmak isteyenler için her 'Markette ara'nın yanında ayrı bir ↗ (Sitede aç) butonu."
+        ],
+        "en": [
+          "'Search market' no longer takes you out of the game: searches from the Roadmap, Item info and the Ctrl+C window open in the overlay's Market tab, with Go to hideout and Whisper on every listing.",
+          "A separate ↗ (Open on site) button next to every 'Search market' for those who want the trade site in the browser."
+        ]
+      }
+    },
+    {
+      "version": "0.7.3",
+      "date": "2026-12-14",
+      "notes": {
+        "tr": [
+          "Fiyat düzeltmesi: eşya fiyatı artık yalnızca Exalted ve Divine ilanlarından hesaplanıyor. 1 Alchemy, 1 Chaos ya da 1 Chance gibi ilanlar trade sitesinde en ucuz görünse de gerçekte çok daha pahalı; tahmini şişiriyordu.",
+          "Rare eşyalarda tahmini değer aynı modlardaki en ucuz ilan; aralık da gösteriliyor.",
+          "Ctrl+C penceresine iki buton: 'Bunu giyiyorum' (takılı eşya olarak kaydeder, Ctrl+Alt+E ile aynı) ve 'Markette ara' (benzer eşyaları trade sitesinde açar)."
+        ],
+        "en": [
+          "Price fix: item prices now come only from Exalted and Divine listings. Listings like 1 Alchemy, 1 Chaos or 1 Chance look cheapest on the trade site but trade for much more, and they inflated the estimate.",
+          "For rare items the estimate is the cheapest listing with the same mods; the range is shown too.",
+          "Two buttons in the Ctrl+C window: 'I'm wearing this' (saves it as your worn item, same as Ctrl+Alt+E) and 'Search market' (opens similar items on the trade site)."
+        ]
+      }
+    },
+    {
+      "version": "0.7.2",
+      "date": "2026-12-14",
+      "notes": {
+        "tr": [
+          "Düzeltme: Yol Haritası'nda takılı eşyalar doğru puanlanıyor. Kaydedilen eşyalar artık her açılışta güncel okuyucuyla yeniden değerlendiriliyor.",
+          "0.7.1'den önce kaydedilen eşyaların yanında 'Ctrl+C ile bir kez daha tanıt' uyarısı çıkar; bir kez kopyalamak yeterli."
+        ],
+        "en": [
+          "Fix: equipped items are scored correctly on the Roadmap. Saved items are now re-evaluated with the current reader every time.",
+          "Items saved before 0.7.1 show 'copy it once more with Ctrl+C'; one copy is enough."
+        ]
+      }
+    },
+    {
+      "version": "0.7.1",
+      "date": "2026-12-14",
+      "notes": {
+        "tr": [
+          "Düzeltme: Ctrl+C ile kopyalanan yüzük, kolye ve diğer eşyaların modları 1.0'ın yeni metin biçiminde okunamıyor, eşya 0 puan alıyordu; artık doğru puanlanıyor.",
+          "İki elementli direnç modları (ör. Fire ve Cold) toplam dirence sayılıyor."
+        ],
+        "en": [
+          "Fix: mods of rings, amulets and other items copied with Ctrl+C weren't read in 1.0's new text format, so items scored 0; they're scored correctly now.",
+          "Two-element resistance mods (e.g. Fire and Cold) now count towards total resistance."
+        ]
+      }
+    },
+    {
+      "version": "0.7.0",
+      "date": "2026-12-14",
+      "notes": {
+        "tr": [
+          "Kurulum dosyası ve otomatik güncelleme: yeni sürümler arka planda iner, yeniden başlatınca kurulur.",
+          "İlk açılışta tanıtım turu: neye basacağını ve neyi nereden yapacağını adım adım gösterir; Ayarlar'dan yeniden açılır.",
+          "Görev çubuğuna küçültme (_) ve sistem tepsisi simgesi.",
+          "Türkçe ve İngilizce dil seçeneği.",
+          "Geri bildirim formu: ekran görüntüsüyle hata ve öneri gönder.",
+          "Güvenlik ve Güncellemeler ekranları; Windows ile başlat seçeneği; trade oturumunu kapatma.",
+          "Trade penceresi: gelen ve giden trade istekleri eşyanın görseli, fiyatı ve tek komutluk butonlarla oyunun üstünde açılır.",
+          "Ticaret takibi: kazanç, harcama, kâr ve günlere göre geçmiş.",
+          "Yeni araçlar: Ekonomi, Yatırım & Flip, Crafting simülatörü, Instilling, Rune Rewards, Well of Souls, Speedrun ve Eşya bilgisi.",
+          "Seçim tekerleği (Ctrl+Alt+W) ve tüm kısayolların anlatıldığı Kısayollar sayfası.",
+          "Fiyatlarda ve ilanlarda currency ikonları; gruplu menü."
+        ],
+        "en": [
+          "Installer and auto-update: new versions download in the background and install on restart.",
+          "A first-launch tour shows what to press and where to do what, step by step; restart it from Settings.",
+          "Minimize to the taskbar (_) and a system tray icon.",
+          "Turkish and English language option.",
+          "Feedback form: send bugs and ideas with a screenshot.",
+          "Security and Updates screens; start with Windows; sign out of trade.",
+          "Trade window: incoming and outgoing trade requests open over the game with the item's picture, price and one-command buttons.",
+          "Trade tracker: earnings, spending, profit and a day-by-day history.",
+          "New tools: Economy, Investment & Flip, Crafting simulator, Instilling, Rune Rewards, Well of Souls, Speedrun and Item info.",
+          "Selection wheel (Ctrl+Alt+W) and a Hotkeys page explaining every shortcut.",
+          "Currency icons on prices and listings; grouped menu."
+        ]
+      }
+    },
+    {
+      "version": "0.6.3",
+      "date": "2026-12-14",
+      "notes": {
+        "tr": [
+          "Eşya değerlendirmesi artık 'satıcıya sat' demiyor: fiyata, eşyayı kullanan diğer build'lere ve currency olup olmadığına göre ne yapabileceğini gösteriyor."
+        ],
+        "en": [
+          "Item checks no longer say 'sell to vendor': they show what you can do based on price, other builds that use the item and whether it is currency."
+        ]
+      }
+    },
+    {
+      "version": "0.6.2",
+      "date": "2026-12-14",
+      "notes": {
+        "tr": [
+          "PoB linki ya da .build ile eklenen build'lerde ana hikâye seçimleri build notlarından okunuyor."
+        ],
+        "en": [
+          "Builds added from a PoB link or .build file read their main-story choices from the build notes."
+        ]
+      }
+    },
+    {
+      "version": "0.6.1",
+      "date": "2026-12-14",
+      "notes": {
+        "tr": [
+          "9SKY build listesinde ve Build sekmesinde 'Rehberi oku' butonu."
+        ],
+        "en": [
+          "'Read guide' button in the 9SKY build list and the Build tab."
+        ]
+      }
+    },
+    {
+      "version": "0.6.0",
+      "date": "2026-12-14",
+      "notes": {
+        "tr": [
+          "Ctrl+C ile canlı trade fiyatı ve ilanlar.",
+          "Market sekmesi: trade'de ara, Hideout'a git, whisper kopyala.",
+          "Pencere sol üst köşeye sabitlenir.",
+          "Detaylı ana hikâye rehberi ve build'in act seçimleri."
+        ],
+        "en": [
+          "Live trade price and listings with Ctrl+C.",
+          "Market tab: search trade, travel to hideout, copy whisper.",
+          "The window pins to the top-left corner.",
+          "Detailed main-story guide and the build's act choices."
+        ]
+      }
+    },
+    {
+      "version": "0.5.0",
+      "date": "2026-12-13",
+      "notes": {
+        "tr": [
+          "Yol Haritası sekmesi, 16:9 pencere ve sitenin fontları.",
+          "Markette ara: ihtiyaç listesindeki eşyalar doğru filtrelerle aranır.",
+          "Build'i oyuna gönder düzeltmesi."
+        ],
+        "en": [
+          "Roadmap tab, 16:9 window and the site's fonts.",
+          "Search the market: items on your list are searched with the right filters.",
+          "Fix for sending the build to the game."
+        ]
+      }
+    }
+  ]
+}

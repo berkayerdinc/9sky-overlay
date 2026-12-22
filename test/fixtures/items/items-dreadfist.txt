@@ -1,0 +1,16 @@
+Item Class: Gloves
+Rarity: Unique
+Dreadfist
+Bolstered Mitts
+--------
+Armour: 42
+Evasion Rating: 38
+--------
+Requires: Level 33
+--------
+Item Level: 70
+--------
++40 to maximum Life
++12% to all Elemental Resistances
+8% increased Attack Speed
++12 to Accuracy Rating

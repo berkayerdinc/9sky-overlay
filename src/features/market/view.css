@@ -1,0 +1,63 @@
+/* Market. The layout, the item window and the filter panel are in alem.css (.mk2 .op .mfp); here: every rarity's frame, every
+   mod kind, the parts the design's sample didn't have. The full-window root (.dolu) and the listbox are in crafting/view.css. */
+.dolu > .mk2 { inset: 0; } .mk2 img.cur, .mk2 .mk-cur { flex: none; object-fit: contain; }
+.mkg.f { grid-template-columns: 56px minmax(0, 1fr) min(var(--fw), calc(100% - 520px)); } .mkg.v { grid-template-columns: 226px minmax(0, 1fr); } .mkg.v.f { grid-template-columns: 226px minmax(0, 1fr) min(var(--fw), calc(100% - 660px)); }
+.mfr { gap: 4px; } .fvb span { min-width: 0; overflow-wrap: anywhere; } .mk-fb { margin-top: 8px; }
+.mst { flex-wrap: wrap; } .mt1 > button:first-child { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mt1 .yv { width: 28px; height: 28px; margin-right: 2px; }
+#mk-chips:empty { display: none; } .mcp .cp { max-width: 100%; } .mcp .cp > span { overflow: hidden; text-overflow: ellipsis; }
+.mrh .mk-eks { color: var(--yazi); } .mk-eks .ic { color: var(--idare); } .so { font-style: normal; font-size: 12px; }
+.mbos p { overflow-wrap: anywhere; min-width: 0; } .mk-stale { opacity: .45; pointer-events: none; } .mk-more { align-self: center; margin: 6px 0 24px; } .mor > :last-child { margin-bottom: 24px; } .mk-secs { font-weight: 500; }
+.dolu .mdg .dgr > div { grid-template-columns: 140px minmax(110px, auto) 1fr; column-gap: 12px; } .dolu .mdg .dgr > .on { grid-template-columns: 140px auto 1fr; column-gap: 12px; } .mdg .on dd + dd { justify-self: start; margin-left: 16px; } .mdg small { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--yazi2); } .mdg .ac img { display: inline-block; vertical-align: -3px; } .mdg .yk { color: var(--idare); }
+.mdt { display: flex; gap: 9px; margin-top: 8px; font-size: 14.5px; line-height: 20px; color: var(--yazi2); } .mdt .ic { color: var(--isik); }
+
+/* The item window */
+.op { container: op / inline-size; } .op.tek .oh, .op:is(.normal, .magic, .gem, .currency, .quest) .oh { height: 46px; } .oh b { padding: 0 48px; min-width: 0; }
+.op:is(.normal, .magic, .gem, .currency, .quest):not(.tek) .oh { height: 62px; }
+.op.normal { box-shadow: inset 0 0 0 1px #4a4a4a; } .op.normal .oh { color: #c8c8c8; }
+.op.normal .oh { background: url(../../alem/poe/ItemsHeaderWhiteLeft.webp) left/auto 100% no-repeat, url(../../alem/poe/ItemsHeaderWhiteRight.webp) right/auto 100% no-repeat, url(../../alem/poe/ItemsHeaderWhiteMiddle.webp) center/auto 100% repeat-x; } .op.normal .os { background-image: url(../../alem/poe/ItemsSeparatorWhite.webp); }
+.op.magic { box-shadow: inset 0 0 0 1px #3d3d86; } .op.magic .oh { color: #8888ff; }
+.op.magic .oh { background: url(../../alem/poe/ItemsHeaderMagicLeft.webp) left/auto 100% no-repeat, url(../../alem/poe/ItemsHeaderMagicRight.webp) right/auto 100% no-repeat, url(../../alem/poe/ItemsHeaderMagicMiddle.webp) center/auto 100% repeat-x; } .op.magic .os { background-image: url(../../alem/poe/ItemsSeparatorMagic.webp); }
+.op.unique { box-shadow: inset 0 0 0 1px #7a4420; } .op.unique .oh { color: #d9813f; }
+.op.unique .oh { background: url(../../alem/poe/ItemsHeaderUniqueLeft.webp) left/auto 100% no-repeat, url(../../alem/poe/ItemsHeaderUniqueRight.webp) right/auto 100% no-repeat, url(../../alem/poe/ItemsHeaderUniqueMiddle.webp) center/auto 100% repeat-x; } .op.unique .os { background-image: url(../../alem/poe/ItemsSeparatorUnique.webp); }
+.op.relic { box-shadow: inset 0 0 0 1px #4f6b3f; } .op.relic .oh { color: #82ad6a; }
+.op.relic .oh { background: url(../../alem/poe/ItemsHeaderUniqueLeft.webp) left/auto 100% no-repeat, url(../../alem/poe/ItemsHeaderUniqueRight.webp) right/auto 100% no-repeat, url(../../alem/poe/ItemsHeaderUniqueMiddle.webp) center/auto 100% repeat-x; } .op.relic .os { background-image: url(../../alem/poe/ItemsSeparatorUnique.webp); }
+.op.gem { box-shadow: inset 0 0 0 1px #17605c; } .op.gem .oh { color: #1ba29b; }
+.op.gem .oh { background: url(../../alem/poe/ItemsHeaderGemLeft.webp) left/auto 100% no-repeat, url(../../alem/poe/ItemsHeaderGemRight.webp) right/auto 100% no-repeat, url(../../alem/poe/ItemsHeaderGemMiddle.webp) center/auto 100% repeat-x; } .op.gem .os { background-image: url(../../alem/poe/ItemsSeparatorGem.webp); }
+.op.currency { box-shadow: inset 0 0 0 1px #6d6046; } .op.currency .oh { color: #c9b98f; }
+.op.currency .oh { background: url(../../alem/poe/ItemsHeaderCurrencyLeft.webp) left/auto 100% no-repeat, url(../../alem/poe/ItemsHeaderCurrencyRight.webp) right/auto 100% no-repeat, url(../../alem/poe/ItemsHeaderCurrencyMiddle.webp) center/auto 100% repeat-x; } .op.currency .os { background-image: url(../../alem/poe/ItemsSeparatorCurrency.webp); }
+.op.quest { box-shadow: inset 0 0 0 1px #2f6b27; } .op.quest .oh { color: #4ae63a; }
+.op.quest .oh { background: url(../../alem/poe/ItemsHeaderQuestLeft.webp) left/auto 100% no-repeat, url(../../alem/poe/ItemsHeaderQuestRight.webp) right/auto 100% no-repeat, url(../../alem/poe/ItemsHeaderQuestMiddle.webp) center/auto 100% repeat-x; } .op.quest .os { background-image: url(../../alem/poe/ItemsSeparatorQuest.webp); }
+.op.rare.tek .oh { background: url(../../alem/poe/ItemsHeaderRareSingleLineLeft.webp) left/auto 100% no-repeat, url(../../alem/poe/ItemsHeaderRareSingleLineRight.webp) right/auto 100% no-repeat, url(../../alem/poe/ItemsHeaderRareSingleLineMiddle.webp) center/auto 100% repeat-x; }
+.op:is(.unique, .relic).tek .oh { background: url(../../alem/poe/ItemsHeaderUniqueSingleLineLeft.webp) left/auto 100% no-repeat, url(../../alem/poe/ItemsHeaderUniqueSingleLineRight.webp) right/auto 100% no-repeat, url(../../alem/poe/ItemsHeaderUniqueSingleLineMiddle.webp) center/auto 100% repeat-x; }
+.obu { display: grid; grid-template-columns: 78px minmax(0, 1fr) 78px; align-items: center; min-height: 58px; } .obu img { width: 70px; max-height: 96px; object-fit: contain; }
+.ots { display: grid; justify-items: start; } .sb { font: inherit; line-height: inherit; display: inline; } .om > .sb { justify-self: center; } .sb.aug { color: #88f; } b.sb { font-weight: 400; } b.sb:hover { background: none; }
+.sb.m-rune, .sb.m-enchant, .sb.m-crafted { color: #b4b4ff; } .sb.m-fractured { color: #c0ac74; } .sb.m-desecrated { color: #9ec97b; }
+.okz { color: #ff4438; font-size: 19px; line-height: 27px; } .oay { color: #88f; }
+.odp { display: flex; flex-wrap: wrap; justify-content: space-evenly; gap: 2px 18px; padding: 8px 12px 10px; border-top: 1px solid #ffffff1f; }
+@container op (max-width: 470px) { .om { grid-template-columns: minmax(0, 1fr); padding: 2px 0; } .om > span:last-child, .obu > span:last-child { display: none; } .ots { display: flex; justify-content: center; gap: 8px; } .ots:empty { display: none; } .obu { grid-template-columns: 62px minmax(0, 1fr); padding-right: 24px; } .obu img { width: 54px; } }
+.ias { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; } .ia .yv { color: var(--yazi2); }
+.mkp { position: fixed; z-index: 60; width: 440px; pointer-events: none; box-shadow: 0 18px 50px #000c; } .mkp .op .om { grid-template-columns: 92px minmax(0, 1fr) 24px; padding: 0; } .mkp .op .om > span:last-child { display: block; } .mkp .op .ots { display: grid; justify-content: start; gap: 0; }
+
+/* The list */
+.mll { container: mll / inline-size; } .lr { grid-template-columns: 44px minmax(0, 1fr) auto auto auto; } .li2 { width: 44px; } .li2 .gyok { max-width: 42px; max-height: 42px; }
+.lad { min-width: 0; } .lad > .y2 { display: block; font-size: 14px; line-height: 18px; overflow-wrap: anywhere; } .lr b.normal { color: var(--yazi); } .lr b.magic { color: #a3a3ff; } .lr b.unique { color: var(--unique); } .lr b.relic { color: #9fce84; } .lr b.gem { color: #5fe0d6; } .lr b.currency { color: #d9cba4; }
+.sb.duz { color: inherit; padding: 0 3px; } .lst0 { display: inline-flex; align-items: center; gap: 6px; } .lfi { display: grid; justify-items: end; min-width: 76px; } .lfi .es2 { font-size: 14px; line-height: 18px; padding-right: 6px; } .lbt { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
+@container mll (max-width: 620px) { .lr { grid-template-columns: 44px minmax(0, 1fr) auto auto; row-gap: 0; } .lst0 { grid-column: 2; grid-row: 2; font-size: 14px; } .lfi { grid-column: 3; grid-row: 1 / 3; } .lbt { grid-column: 4; grid-row: 1 / 3; } .li2 { grid-row: 1 / 3; } }
+
+/* Filters */
+.mfp { position: relative; min-width: 0; } .mk-fgrip { position: absolute; left: -4px; top: 0; bottom: 0; width: 9px; cursor: ew-resize; z-index: 7; } .mk-fgrip:hover, .mk-fgrip:active { background: linear-gradient(90deg, transparent 3px, var(--isik) 3px, var(--isik) 5px, transparent 5px); }
+.tkb { width: 26px; height: 26px; margin: -3px 0 -3px -4px; display: inline-grid; place-items: center; border-radius: 8px; flex: none; } .tkb .tk { width: 18px; height: 18px; border-radius: 6px; } .tkb:hover .tk { box-shadow: inset 0 0 0 2px var(--isik); }
+.fsa { display: flex; align-items: center; gap: 6px; min-width: 0; } .fsa > span { min-width: 0; } .mfp .off > :not(.fsa, .sgb, .tkb), .mfp .off > .fsa > span { opacity: .55; } .dolu .mfp .acl > button { height: auto; min-height: 36px; padding-block: 6px; text-align: left; } .mfp .acl > button > span { font-weight: 550; white-space: normal; line-height: 18px; }
+.dolu .mfp .sgb .acl { flex: 0 1 150px; width: auto; } .dolu .mfp .sgb .mm { flex: 0 1 130px; width: auto; } .mfp .sgb .yv { width: 28px; height: 28px; }
+.dolu .ss { grid-template-columns: 22px minmax(0, 1fr) 132px 28px; gap: 6px; } .ss > .yv { order: 0; grid-column: 4; grid-row: 1; } .ss > span:nth-of-type(1) { overflow-wrap: anywhere; } .ss small { display: block; font-size: 13px; line-height: 16px; color: var(--yazi2); } .ssg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; grid-column: 3; grid-row: 1; }
+.dolu .ss.uz { grid-template-columns: 22px minmax(0, 1fr) 28px; } .ss.uz > .yv { grid-column: 3; } .ss.uz .ssg { grid-column: 2 / 4; grid-row: 2; }
+.ssk { position: relative; } .mm { min-width: 0; }
+.mk-acl { position: absolute; left: 0; right: 0; z-index: 35; background: var(--kat); border-radius: 16px; padding: 6px; box-shadow: 0 16px 40px #0008; overflow: hidden auto; }
+.mk-aci { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; width: 100%; padding: 8px 12px; border-radius: 10px; text-align: left; font-size: 15px; line-height: 20px; } .mk-aci > span { min-width: 0; overflow-wrap: anywhere; } .mk-aci small { font-size: 13px; color: var(--yazi2); white-space: nowrap; } .mk-aci b { color: var(--unique); } .mk-aci:is(.on, :hover) { background: color-mix(in oklab, var(--kat), var(--isik) 18%); }
+.maq .mk-aci { width: 100%; }
+
+/* Exchange */
+.exl { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 2px 8px; max-height: 270px; overflow: hidden auto; } .exl button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 6px 12px; border-radius: 12px; text-align: left; line-height: 18px; } .exl button:hover { background: color-mix(in oklab, var(--kat) 60%, transparent); } .exl button[aria-pressed=true] { background: var(--kat); } .exl small { display: block; font-size: 13px; line-height: 16px; color: var(--yazi2); } .exl img { object-fit: contain; }
+.mex .mbos { margin-bottom: 20px; } .exs { flex-wrap: wrap; }
+@media (max-width: 1100px) { .mfv { padding-left: 14px; } .mor { padding-right: 16px; } }
+@media (max-width: 900px) { .mkg.f { grid-template-columns: 48px minmax(0, 1fr); } .mkg.v, .mkg.v.f { grid-template-columns: 200px minmax(0, 1fr); } .mfp { position: absolute; width: min(var(--fw), calc(100% - 60px)); z-index: 40; } .mar .dg { padding: 0 16px; } }

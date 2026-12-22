@@ -1,0 +1,24 @@
+Item Class: Body Armours
+Rarity: Rare
+Dread Shell
+Vile Robe
+--------
+Quality: +20% (augmented)
+Energy Shield: 412 (augmented)
+--------
+Requires: Level 65, 121 Int
+--------
+Sockets: S S
+--------
+Item Level: 79
+--------
++12% to all Elemental Resistances (rune)
+--------
++128 to maximum Energy Shield
+84% increased Energy Shield
++87 to maximum Life
++38% to Cold Resistance
++31% to Lightning Resistance
++15% to Chaos Resistance (desecrated)
+--------
+Corrupted

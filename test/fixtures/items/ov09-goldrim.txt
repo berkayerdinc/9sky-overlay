@@ -1,0 +1,14 @@
+Item Class: Helmets
+Rarity: Unique
+Goldrim
+Felt Cap
+--------
+Evasion Rating: 74 (augmented)
+--------
+Requires: Level 10
+--------
+Item Level: 31
+--------
++42 to Evasion Rating
+10% increased Rarity of Items found
++32% to all Elemental Resistances

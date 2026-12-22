@@ -1,0 +1,7 @@
+node_modules/
+dist/
+test-logs/
+release/
+.pack/
+release-deneme/
+.DS_Store

@@ -1,0 +1,9 @@
+Item Class: Stackable Currency
+Rarity: Currency
+Perfect Jeweller's Orb
+--------
+Stack Size: 3/20
+--------
+Increases the number of Support Gem sockets on a Skill Gem to 5
+--------
+Right click this item then left click on a Skill Gem to apply it.

@@ -1,0 +1,2973 @@
+{
+ "route": [
+  {
+   "id": "G1_town",
+   "name": "Clearfell Encampment",
+   "act": 1,
+   "level": 15,
+   "town": true,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "steps": []
+  },
+  {
+   "id": "G1_1",
+   "name": "The Riverbank",
+   "act": 1,
+   "level": 1,
+   "town": false,
+   "waypoint": false,
+   "bosses": [
+    "The Bloated Miller"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "the-bloated-miller"
+   ],
+   "steps": []
+  },
+  {
+   "id": "G1_2",
+   "name": "Clearfell",
+   "act": 1,
+   "level": 2,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Beira of the Rotten Pack"
+   ],
+   "rewards": [
+    {
+     "from": "Beira",
+     "reward": "+10% to Cold Resistance",
+     "points": 0
+    }
+   ],
+   "note": "%10 Cold Resistance (Beira)",
+   "bossSlugs": [
+    "beira-of-the-rotten-pack"
+   ],
+   "steps": [
+    {
+     "quest": "Secrets in the Dark",
+     "main": true,
+     "text": "Clearfell'den geçerek Grelwood'a git ve Count'un adamlarını oraya götürdüğü geceye dair herhangi bir ipucu ara.",
+     "text_en": "Travel through Clearfell to the Grelwood and search for any clues about the night the Count took his men out there."
+    },
+    {
+     "quest": "The Mysterious Shade",
+     "main": true,
+     "text": "Hooded One'ın runik yarasını iyileştirmek için Una'nın kadim bir Count'a ait yüzüğe ihtiyacı var. Count Lachlann'ın yüzüğünü Clearfell Encampment'taki Una'ya götür.",
+     "text_en": "To heal the Hooded One's runic wound, Una needs a ring from an ancient Count. Bring Count Lachlann's ring to her in Clearfell Encampment."
+    },
+    {
+     "quest": "A Call to Arms",
+     "main": true,
+     "text": "Speak to Varric in Clearfell Encampment.",
+     "text_en": "Speak to Varric in Clearfell Encampment."
+    }
+   ]
+  },
+  {
+   "id": "G1_3",
+   "name": "Mud Burrow",
+   "act": 1,
+   "level": 3,
+   "town": false,
+   "waypoint": false,
+   "bosses": [
+    "The Devourer"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "the-devourer"
+   ],
+   "steps": [
+    {
+     "quest": "Treacherous Ground",
+     "main": false,
+     "text": "Ezomyte'ların Clearfell surlarından yeniden güvenle çıkabilmesi için Devourer'ı Mud Burrow'unda bul ve öldür.",
+     "text_en": "Find the Devourer in its Mud Burrow and slay it so that the Ezomytes can safely leave the walls of Clearfell once more."
+    }
+   ]
+  },
+  {
+   "id": "G1_4",
+   "name": "The Grelwood",
+   "act": 1,
+   "level": 4,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "The Brambleghast"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "the-brambleghast"
+   ],
+   "steps": [
+    {
+     "quest": "Secrets in the Dark",
+     "main": true,
+     "text": "Clearfell'den geçerek Grelwood'a git ve Count'un adamlarını oraya götürdüğü geceye dair herhangi bir ipucu ara.",
+     "text_en": "Travel through Clearfell to the Grelwood and search for any clues about the night the Count took his men out there."
+    },
+    {
+     "quest": "A Call to Arms",
+     "main": true,
+     "text": "The Count's men have taken Supplies from a local outpost. Find the Supplies in the Grelwood.",
+     "text_en": "The Count's men have taken Supplies from a local outpost. Find the Supplies in the Grelwood."
+    }
+   ]
+  },
+  {
+   "id": "G1_5",
+   "name": "The Red Vale",
+   "act": 1,
+   "level": 5,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "The Rust King"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "the-rust-king"
+   ],
+   "steps": [
+    {
+     "quest": "Secrets in the Dark",
+     "main": true,
+     "text": "Runes of Power'ın güçlü olduğu açık. Red Vale'in sunduğu her şeyi topla.",
+     "text_en": "The Runes of Power are clearly powerful. Collect all that the Red Vale has to offer."
+    }
+   ]
+  },
+  {
+   "id": "G1_6",
+   "name": "The Grim Tangle",
+   "act": 1,
+   "level": 6,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "The Rotten Druid"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "the-rotten-druid"
+   ],
+   "steps": [
+    {
+     "quest": "The Mysterious Shade",
+     "main": true,
+     "text": "Una kökleri temizlemeye yardım etti. Grim Tangle'dan geçmeye devam et.",
+     "text_en": "Una has helped clear the roots. Continue through the Grim Tangle."
+    }
+   ]
+  },
+  {
+   "id": "G1_7",
+   "name": "Cemetery of the Eternals",
+   "act": 1,
+   "level": 7,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Lachlann of Endless Lament"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "lachlann-of-endless-lament"
+   ],
+   "steps": []
+  },
+  {
+   "id": "G1_8",
+   "name": "Mausoleum of the Praetor",
+   "act": 1,
+   "level": 8,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Draven, the Eternal Praetor"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "draven-the-eternal-praetor"
+   ],
+   "steps": []
+  },
+  {
+   "id": "G1_9",
+   "name": "Tomb of the Consort",
+   "act": 1,
+   "level": 8,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Asinia, the Praetor's Consort"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "asinia-the-praetors-consort"
+   ],
+   "steps": [
+    {
+     "quest": "Sorrow Among Stones",
+     "main": true,
+     "text": "Lachlann, ailesini kurtarmak için Memorial kapısının anahtarlarını bulmasına yardım etmeni istedi. Tomb of the Consort'ta ve Mausoleum'da Draven'ı ve Consort'unu bul.",
+     "text_en": "Lachlann has asked you to help him find the keys to the Memorial gate to save his family. Find Draven and his Consort in the Tomb of the Consort and the Mausoleum."
+    }
+   ]
+  },
+  {
+   "id": "G1_10",
+   "name": "Root Hollow",
+   "act": 1,
+   "level": 15,
+   "town": false,
+   "waypoint": false,
+   "bosses": [
+    "The Rotten Druid"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "the-rotten-druid"
+   ],
+   "steps": []
+  },
+  {
+   "id": "G1_11",
+   "name": "Hunting Grounds",
+   "act": 1,
+   "level": 10,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "The Crowbell"
+   ],
+   "rewards": [
+    {
+     "from": "Crowbell",
+     "reward": "+2 Weapon Set Passive Skill Points",
+     "points": 2
+    }
+   ],
+   "note": "2 weapon set puanı (Crowbell)",
+   "bossSlugs": [
+    "the-crowbell"
+   ],
+   "steps": [
+    {
+     "quest": "Ominous Altars",
+     "main": false,
+     "text": "Freythorn'u Hunting Grounds'un yukarısında, Graveyard'ın ötesinde ara.",
+     "text_en": "Search for Freythorn above the Hunting Grounds, beyond the Graveyard."
+    },
+    {
+     "quest": "The Hunt Begins",
+     "main": false,
+     "text": "Hunting Grounds'daki Azmeri avcısı Delwyn ile konuş.",
+     "text_en": "Speak to Delwyn, the Azmeri hunter in the Hunting Grounds."
+    }
+   ]
+  },
+  {
+   "id": "G1_12",
+   "name": "Freythorn",
+   "act": 1,
+   "level": 11,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [
+    {
+     "from": "King In The Mists",
+     "reward": "+30 to Spirit",
+     "points": 0
+    }
+   ],
+   "note": "+30 Spirit (The King in the Mists) — opsiyonel",
+   "bossSlugs": [],
+   "steps": [
+    {
+     "quest": "Ominous Altars",
+     "main": false,
+     "text": "Freythorn'u Hunting Grounds'un yukarısında, Graveyard'ın ötesinde ara.",
+     "text_en": "Search for Freythorn above the Hunting Grounds, beyond the Graveyard."
+    }
+   ]
+  },
+  {
+   "id": "G1_13_1",
+   "name": "Ogham Farmlands",
+   "act": 1,
+   "level": 12,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [
+    {
+     "from": "Una's Lute",
+     "reward": "+2 Weapon Set Passive Skill Points",
+     "points": 2
+    }
+   ],
+   "note": "Una's Lute → Book of Specialisation",
+   "bossSlugs": [],
+   "steps": []
+  },
+  {
+   "id": "G1_13_2",
+   "name": "Ogham Village",
+   "act": 1,
+   "level": 13,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "The Executioner"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "the-executioner"
+   ],
+   "steps": [
+    {
+     "quest": "Finding the Forge",
+     "main": false,
+     "text": "Ogham Village'a git ve Renly'nin aletlerini bul.",
+     "text_en": "Travel to Ogham Village and find Renly's tools."
+    }
+   ]
+  },
+  {
+   "id": "G1_14",
+   "name": "The Manor Ramparts",
+   "act": 1,
+   "level": 14,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [],
+   "steps": []
+  },
+  {
+   "id": "G1_15",
+   "name": "Ogham Manor",
+   "act": 1,
+   "level": 15,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Candlemass, the Living Rite",
+    "Count Geonor"
+   ],
+   "rewards": [
+    {
+     "from": "Candlemass",
+     "reward": "+20 to maximum Life",
+     "points": 0
+    }
+   ],
+   "note": "+20 Life (Candlemass); act sonu boss'u",
+   "bossSlugs": [
+    "candlemass-the-living-rite",
+    "count-geonor"
+   ],
+   "steps": []
+  },
+  {
+   "id": "G2_town",
+   "name": "The Ardura Caravan",
+   "act": 2,
+   "level": 32,
+   "town": true,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "steps": []
+  },
+  {
+   "id": "G2_1",
+   "name": "Vastiri Outskirts",
+   "act": 2,
+   "level": 16,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Rathbreaker"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "rathbreaker"
+   ],
+   "steps": []
+  },
+  {
+   "id": "G2_2",
+   "name": "Traitor's Passage",
+   "act": 2,
+   "level": 19,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Balbala, the Traitor"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "balbala-the-traitor"
+   ],
+   "steps": [
+    {
+     "quest": "The Trail of Corruption",
+     "main": true,
+     "text": "Traitor's Passage'a gitmek için Desert Map'i kullan.",
+     "text_en": "Use the Desert Map to travel to Traitor's Passage."
+    }
+   ]
+  },
+  {
+   "id": "G2_3",
+   "name": "The Halani Gates",
+   "act": 2,
+   "level": 20,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Jamanra, the Risen King"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "jamanra-the-risen-king"
+   ],
+   "steps": [
+    {
+     "quest": "The Trail of Corruption",
+     "main": true,
+     "text": "Halani Gates'i kapatmış olabilecek Faridun'u aramak için Desert Map'i kullanarak Mawdun Quarry'ye git.",
+     "text_en": "Use the Desert Map to travel to Mawdun Quarry in search of the Faridun, who may have closed the Halani Gates."
+    }
+   ]
+  },
+  {
+   "id": "G2_4_1",
+   "name": "Keth",
+   "act": 2,
+   "level": 21,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Kabala, Constrictor Queen"
+   ],
+   "rewards": [
+    {
+     "from": "Kabala",
+     "reward": "+2 Weapon Set Passive Skill Points",
+     "points": 2
+    }
+   ],
+   "note": "2 weapon set puanı (Kabala)",
+   "bossSlugs": [
+    "kabala-constrictor-queen"
+   ],
+   "steps": [
+    {
+     "quest": "The City of Seven Waters",
+     "main": true,
+     "text": "Keth'e gitmek için Desert Map'i kullan.",
+     "text_en": "Use the Desert Map to travel to Keth."
+    }
+   ]
+  },
+  {
+   "id": "G2_4_2",
+   "name": "The Lost City",
+   "act": 2,
+   "level": 22,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [],
+   "steps": []
+  },
+  {
+   "id": "G2_4_3",
+   "name": "Buried Shrines",
+   "act": 2,
+   "level": 23,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Azarian, the Forsaken Son"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "azarian-the-forsaken-son"
+   ],
+   "steps": []
+  },
+  {
+   "id": "G2_5_1",
+   "name": "Mastodon Badlands",
+   "act": 2,
+   "level": 21,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [],
+   "steps": [
+    {
+     "quest": "A Theft of Ivory",
+     "main": true,
+     "text": "Mastodon Badlands'e gitmek için Desert Map'i kullan.",
+     "text_en": "Use the Desert Map to travel to the Mastodon Badlands."
+    }
+   ]
+  },
+  {
+   "id": "G2_5_2",
+   "name": "The Bone Pits",
+   "act": 2,
+   "level": 22,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Ekbab, Ancient Steed"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "ekbab-ancient-steed"
+   ],
+   "steps": [
+    {
+     "quest": "A Theft of Ivory",
+     "main": true,
+     "text": "Jamanra, the Risen King, ona ve yandaşlarına lightning yetenekleri kazandırabilecek güçlü Mastodon Tusks'ı ele geçirmek istiyor. Bone Pits'in girişini bulmak için Mastodon Badlands'i ara.",
+     "text_en": "Jamanra, the Risen King seeks to retrieve powerful Mastodon Tusks that may grant him and his minions lightning abilities. Search the Mastodon Badlands to find the entrance to the Bone Pits."
+    }
+   ]
+  },
+  {
+   "id": "G2_6",
+   "name": "Valley of the Titans",
+   "act": 2,
+   "level": 21,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [
+    {
+     "from": "Medallion",
+     "reward": "Seçmeli ödül (build rehberine bak)",
+     "points": 0
+    }
+   ],
+   "note": "",
+   "bossSlugs": [],
+   "steps": [
+    {
+     "quest": "A Crown of Stone",
+     "main": true,
+     "text": "Valley of the Titans'a gitmek için Desert Map'i kullan.",
+     "text_en": "Use the Desert Map to travel to Valley of the Titans."
+    }
+   ]
+  },
+  {
+   "id": "G2_7",
+   "name": "The Titan Grotto",
+   "act": 2,
+   "level": 22,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Zalmarath, the Colossus"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "zalmarath-the-colossus"
+   ],
+   "steps": []
+  },
+  {
+   "id": "G2_8",
+   "name": "Deshar",
+   "act": 2,
+   "level": 28,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [
+    {
+     "from": "The Final Letter",
+     "reward": "+2 Weapon Set Passive Skill Points",
+     "points": 2
+    }
+   ],
+   "note": "The Final Letter → Book of Specialisation",
+   "bossSlugs": [],
+   "steps": [
+    {
+     "quest": "The Trail of Corruption",
+     "main": true,
+     "text": "Deshar'ın tepesinde Jamanra, the Abomination'ı yen.",
+     "text_en": "Defeat Jamanra, the Abomination atop Deshar."
+    }
+   ]
+  },
+  {
+   "id": "G2_9_1",
+   "name": "Path of Mourning",
+   "act": 2,
+   "level": 29,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [],
+   "steps": [
+    {
+     "quest": "The Trail of Corruption",
+     "main": true,
+     "text": "Faridun, Honoured Dead'i şimdiden Beast'e yediriyor olabilir. Path of Mourning'den geç ve onlarla yüzleş.",
+     "text_en": "The Faridun may already be feeding the Honoured Dead to the Beast. Travel through the Path of Mourning and confront them."
+    }
+   ]
+  },
+  {
+   "id": "G2_9_2",
+   "name": "The Spires of Deshar",
+   "act": 2,
+   "level": 30,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Tor Gul, the Defiler"
+   ],
+   "rewards": [
+    {
+     "from": "Sisters of Garukhan Shrine",
+     "reward": "+10% to Lightning Resistance",
+     "points": 0
+    }
+   ],
+   "note": "%10 Lightning Resistance (Sisters of Garukhan tapınağı)",
+   "bossSlugs": [
+    "tor-gul-the-defiler"
+   ],
+   "steps": []
+  },
+  {
+   "id": "G2_10_1",
+   "name": "Mawdun Quarry",
+   "act": 2,
+   "level": 17,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [],
+   "steps": [
+    {
+     "quest": "The Trail of Corruption",
+     "main": true,
+     "text": "Halani Gates'i kapatmış olabilecek Faridun'u aramak için Desert Map'i kullanarak Mawdun Quarry'ye git.",
+     "text_en": "Use the Desert Map to travel to Mawdun Quarry in search of the Faridun, who may have closed the Halani Gates."
+    }
+   ]
+  },
+  {
+   "id": "G2_10_2",
+   "name": "Mawdun Mine",
+   "act": 2,
+   "level": 18,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Rudja, the Dread Engineer"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "rudja-the-dread-engineer"
+   ],
+   "steps": [
+    {
+     "quest": "The Trail of Corruption",
+     "main": true,
+     "text": "Mawdun Mine'a gir ve Beast'i aramaya devam et.",
+     "text_en": "Enter Mawdun Mine and continue your search for the Beast."
+    }
+   ]
+  },
+  {
+   "id": "G2_11",
+   "name": "The Dreadnought's Wake",
+   "act": 2,
+   "level": 30,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [],
+   "steps": []
+  },
+  {
+   "id": "G2_12",
+   "name": "Dreadnought",
+   "act": 2,
+   "level": 31,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Jamanra, the Abomination"
+   ],
+   "rewards": [],
+   "note": "Act sonu boss'u",
+   "bossSlugs": [
+    "jamanra-the-abomination"
+   ],
+   "steps": [
+    {
+     "quest": "The Trail of Corruption",
+     "main": true,
+     "text": "Dreadnought'a gitmek için Desert Map'i kullan.",
+     "text_en": "Use the Desert Map to travel to the Dreadnought."
+    }
+   ]
+  },
+  {
+   "id": "G2_13",
+   "name": "Trial of the Sekhemas",
+   "act": 2,
+   "level": 22,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "note": "İlk Ascendancy denemesi",
+   "bossSlugs": [],
+   "steps": [
+    {
+     "quest": "Ascent to Power",
+     "main": true,
+     "text": "Trial of the Sekhemas'a gitmek için Desert Map'i kullan.",
+     "text_en": "Use the Desert Map to travel to the Trial of the Sekhemas."
+    }
+   ]
+  },
+  {
+   "id": "G3_town",
+   "name": "Ziggurat Encampment",
+   "act": 3,
+   "level": 44,
+   "town": true,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "steps": []
+  },
+  {
+   "id": "G3_1",
+   "name": "Sandswept Marsh",
+   "act": 3,
+   "level": 33,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Rootdredge"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "rootdredge"
+   ],
+   "steps": [
+    {
+     "quest": "Legacy of the Vaal",
+     "main": true,
+     "text": "Vaal uygarlığının yağmalanmamış tek merkezi kaldı: Sunken City of Utzaal. En göze çarpan Ziggurat'ını bulmak için Sandswept Marsh'ı keşfet.",
+     "text_en": "Only one seat of Vaal civilisation remains unlooted: the Sunken City of Utzaal. Explore the Sandswept Marsh in search of its most prominent Ziggurat."
+    }
+   ]
+  },
+  {
+   "id": "G3_2_1",
+   "name": "Infested Barrens",
+   "act": 3,
+   "level": 35,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [],
+   "steps": []
+  },
+  {
+   "id": "G3_2_2",
+   "name": "The Matlan Waterways",
+   "act": 3,
+   "level": 39,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [],
+   "steps": [
+    {
+     "quest": "Legacy of the Vaal",
+     "main": true,
+     "text": "Bölgede bir yerde, suyu alçaltıp şehri ortaya çıkarmak için kullanılabilecek kanallar var. The Matlan Waterways'i bul.",
+     "text_en": "Somewhere in the region are canals that could potentially be used to lower the water and reveal the city. Find The Matlan Waterways."
+    }
+   ]
+  },
+  {
+   "id": "G3_3",
+   "name": "Jungle Ruins",
+   "act": 3,
+   "level": 34,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Mighty Silverfist"
+   ],
+   "rewards": [
+    {
+     "from": "Mighty Silverfist",
+     "reward": "+2 Weapon Set Passive Skill Points",
+     "points": 2
+    }
+   ],
+   "note": "2 weapon set puanı (Silverfist)",
+   "bossSlugs": [
+    "mighty-silverfist"
+   ],
+   "steps": []
+  },
+  {
+   "id": "G3_4",
+   "name": "The Venom Crypts",
+   "act": 3,
+   "level": 35,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [
+    {
+     "from": "Venom Draught",
+     "reward": "Seçmeli ödül (build rehberine bak)",
+     "points": 0
+    }
+   ],
+   "note": "Venom Draught seçimi + Artificer's Orb",
+   "bossSlugs": [],
+   "steps": [
+    {
+     "quest": "The Slithering Dead",
+     "main": false,
+     "text": "The Venom Crypts'te bulduğun Corpse-snake Venom'u al.",
+     "text_en": "Pick up the Corpse-snake Venom you found in The Venom Crypts."
+    }
+   ]
+  },
+  {
+   "id": "G3_5",
+   "name": "Chimeral Wetlands",
+   "act": 3,
+   "level": 36,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Xyclucian, the Chimera"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "xyclucian-the-chimera"
+   ],
+   "steps": [
+    {
+     "quest": "Legacy of the Vaal",
+     "main": true,
+     "text": "Servi sana büyük bir Soul Core'un bulunabileceği bir harabenin hikâyesini anlattı. Chimeral Wetlands'i bul ve Machinarium'u aramak için oradan geç.",
+     "text_en": "Servi has told you the tale of a ruin where a large Soul Core might be found. Find the Chimeral Wetlands, and cross it in search of the Machinarium."
+    }
+   ]
+  },
+  {
+   "id": "G3_6_1",
+   "name": "Jiquani's Machinarium",
+   "act": 3,
+   "level": 37,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Blackjaw, the Remnant"
+   ],
+   "rewards": [
+    {
+     "from": "Blackjaw",
+     "reward": "+10% to Fire Resistance",
+     "points": 0
+    }
+   ],
+   "note": "%10 Fire Resistance (Blackjaw)",
+   "bossSlugs": [
+    "blackjaw-the-remnant"
+   ],
+   "steps": []
+  },
+  {
+   "id": "G3_6_2",
+   "name": "Jiquani's Sanctum",
+   "act": 3,
+   "level": 38,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Zicoatl, Warden of the Core"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "zicoatl-warden-of-the-core"
+   ],
+   "steps": []
+  },
+  {
+   "id": "G3_7",
+   "name": "The Azak Bog",
+   "act": 3,
+   "level": 40,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Ignagduk, the Bog Witch"
+   ],
+   "rewards": [
+    {
+     "from": "Ignagduk",
+     "reward": "+30 to Spirit",
+     "points": 0
+    }
+   ],
+   "note": "+30 Spirit (Ignagduk) + Charm seçimi",
+   "bossSlugs": [
+    "ignagduk-the-bog-witch"
+   ],
+   "steps": []
+  },
+  {
+   "id": "G3_8",
+   "name": "The Drowned City",
+   "act": 3,
+   "level": 40,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [],
+   "steps": [
+    {
+     "quest": "Legacy of the Vaal",
+     "main": true,
+     "text": "Temple of the Sun God'un girişi kilitli. The Drowned City'nin ötesindeki Aggorat'ta bir anahtar ara.",
+     "text_en": "The entrance to the Temple of the Sun God is locked. Search for a key in the Aggorat beyond The Drowned City."
+    }
+   ]
+  },
+  {
+   "id": "G3_9",
+   "name": "The Molten Vault",
+   "act": 3,
+   "level": 41,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Mektul, the Forgemaster"
+   ],
+   "rewards": [],
+   "note": "Uncut Skill Gem + Artificer's Orb + Reforging Bench",
+   "bossSlugs": [
+    "mektul-the-forgemaster"
+   ],
+   "steps": [
+    {
+     "quest": "Treasures of Utzaal",
+     "main": false,
+     "text": "Oswald, üzerinde Monkey heykelleri olan binalara dikkat etmeni söyledi. The Molten Vault'u ara.",
+     "text_en": "Oswald has told you to keep a look out for buildings with Monkey statues on them. Search for The Molten Vault."
+    }
+   ]
+  },
+  {
+   "id": "G3_10",
+   "name": "The Trial of Chaos",
+   "act": 3,
+   "level": 38,
+   "town": false,
+   "waypoint": false,
+   "bosses": [
+    "Uxmal, the Beastlord",
+    "Chetza, the Feathered Plague",
+    "Bahlak, the Sky Seer",
+    "The Trialmaster"
+   ],
+   "rewards": [],
+   "note": "2 Ascendancy puanı",
+   "bossSlugs": [
+    "uxmal-the-beastlord",
+    "chetza-the-feathered-plague",
+    "bahlak-the-sky-seer",
+    "the-trialmaster"
+   ],
+   "steps": [
+    {
+     "quest": "The Trials of Chaos",
+     "main": true,
+     "text": "Bir Trial of Chaos'a katılmak için Inscribed Ultimatum'u Temple of Chaos'a getir.",
+     "text_en": "Bring the Inscribed Ultimatum to the Temple of Chaos to participate in a Trial of Chaos."
+    }
+   ]
+  },
+  {
+   "id": "G3_10_Airlock",
+   "name": "The Temple of Chaos",
+   "act": 3,
+   "level": 38,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [],
+   "steps": [
+    {
+     "quest": "The Trials of Chaos",
+     "main": true,
+     "text": "Bir Trial of Chaos'a katılmak için Inscribed Ultimatum'u Temple of Chaos'a getir.",
+     "text_en": "Bring the Inscribed Ultimatum to the Temple of Chaos to participate in a Trial of Chaos."
+    }
+   ]
+  },
+  {
+   "id": "G3_11",
+   "name": "Apex of Filth",
+   "act": 3,
+   "level": 41,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "The Queen of Filth"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "the-queen-of-filth"
+   ],
+   "steps": []
+  },
+  {
+   "id": "G3_12",
+   "name": "Temple of Kopec",
+   "act": 3,
+   "level": 42,
+   "town": false,
+   "waypoint": false,
+   "bosses": [
+    "Ketzuli, High Priest of the Sun"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "ketzuli-high-priest-of-the-sun"
+   ],
+   "steps": []
+  },
+  {
+   "id": "G3_14",
+   "name": "Utzaal",
+   "act": 3,
+   "level": 43,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Viper Napuatzi"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "viper-napuatzi"
+   ],
+   "steps": []
+  },
+  {
+   "id": "G3_15",
+   "name": "Library of Kamasa",
+   "act": 3,
+   "level": 43,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [],
+   "steps": []
+  },
+  {
+   "id": "G3_16",
+   "name": "Aggorat",
+   "act": 3,
+   "level": 44,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [
+    {
+     "from": "Blood Sacrifice",
+     "reward": "+2 Weapon Set Passive Skill Points",
+     "points": 2
+    }
+   ],
+   "note": "Blood Sacrifice: 2 weapon set puanı",
+   "bossSlugs": [],
+   "steps": [
+    {
+     "quest": "Legacy of the Vaal",
+     "main": true,
+     "text": "Temple of the Sun God'un girişi kilitli. The Drowned City'nin ötesindeki Aggorat'ta bir anahtar ara.",
+     "text_en": "The entrance to the Temple of the Sun God is locked. Search for a key in the Aggorat beyond The Drowned City."
+    }
+   ]
+  },
+  {
+   "id": "G3_17",
+   "name": "The Black Chambers",
+   "act": 3,
+   "level": 45,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Doryani, Royal Thaumaturge",
+    "Doryani's Triumph"
+   ],
+   "rewards": [],
+   "note": "Act sonu boss'u",
+   "bossSlugs": [
+    "doryani-royal-thaumaturge",
+    "doryanis-triumph"
+   ],
+   "steps": []
+  },
+  {
+   "id": "G4_town",
+   "name": "Kingsmarch",
+   "act": 4,
+   "level": 53,
+   "town": true,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "steps": []
+  },
+  {
+   "id": "G4_1_1",
+   "name": "Isle of Kin",
+   "act": 4,
+   "level": 46,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "The Blind Beast"
+   ],
+   "rewards": [
+    {
+     "from": "Blind Beast",
+     "reward": "+2 Weapon Set Passive Skill Points",
+     "points": 2
+    }
+   ],
+   "note": "2 weapon set puanı (Blind Beast)",
+   "bossSlugs": [
+    "the-blind-beast"
+   ],
+   "steps": []
+  },
+  {
+   "id": "G4_1_2",
+   "name": "Volcanic Warrens",
+   "act": 4,
+   "level": 47,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Krutog, Lord of Kin"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "krutog-lord-of-kin"
+   ],
+   "steps": [
+    {
+     "quest": "Land of the Kin",
+     "main": true,
+     "text": "Volcanic Warrens'a gir.",
+     "text_en": "Enter the Volcanic Warrens."
+    },
+    {
+     "quest": "Trial of the Ancestors",
+     "main": false,
+     "text": "Free the man trapped in a cage in the Volcanic Warrens.",
+     "text_en": "Free the man trapped in a cage in the Volcanic Warrens."
+    }
+   ]
+  },
+  {
+   "id": "G4_2_1",
+   "name": "Kedge Bay",
+   "act": 4,
+   "level": 46,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [],
+   "steps": [
+    {
+     "quest": "Dark Mists",
+     "main": true,
+     "text": "Kedge Bay'e gitmek için Makoru ile konuş.",
+     "text_en": "Speak to Makoru to travel to Kedge Bay."
+    }
+   ]
+  },
+  {
+   "id": "G4_2_2",
+   "name": "Journey's End",
+   "act": 4,
+   "level": 47,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Captain Hartlin"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "captain-hartlin"
+   ],
+   "steps": [
+    {
+     "quest": "Dark Mists",
+     "main": true,
+     "text": "Journey's End'e gir.",
+     "text_en": "Enter Journey's End."
+    }
+   ]
+  },
+  {
+   "id": "G4_3_1",
+   "name": "Whakapanu Island",
+   "act": 4,
+   "level": 46,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Great White One"
+   ],
+   "rewards": [],
+   "note": "Shark Fin → Kaom's / Rakiata's Lesson",
+   "bossSlugs": [
+    "great-white-one"
+   ],
+   "steps": [
+    {
+     "quest": "Whakapanu Island",
+     "main": false,
+     "text": "Bu ada oldukça yemyeşil görünüyor. Whakapanu Island'ı keşfet.",
+     "text_en": "This island seems to be quite lush. Explore Whakapanu Island."
+    },
+    {
+     "quest": "Tribal Medicine",
+     "main": false,
+     "text": "Kaimana senden bir Shark Fin bulmanı istedi. Whakapanu Island'a git ve bir tane ara.",
+     "text_en": "Kaimana has requested that you obtain a Shark Fin. Travel to Whakapanu Island and search for one."
+    }
+   ]
+  },
+  {
+   "id": "G4_3_2",
+   "name": "Singing Caverns",
+   "act": 4,
+   "level": 47,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Diamora, the Song of Death"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "diamora-the-song-of-death"
+   ],
+   "steps": [
+    {
+     "quest": "Whakapanu Island",
+     "main": false,
+     "text": "Singing Caverns'e gir.",
+     "text_en": "Enter the Singing Caverns."
+    },
+    {
+     "quest": "Hostile Takeover",
+     "main": false,
+     "text": "Kingsmarch'ta biriyle Singing Caverns hakkında konuş.",
+     "text_en": "Speak to someone in Kingsmarch about the Singing Caverns."
+    }
+   ]
+  },
+  {
+   "id": "G4_4_1",
+   "name": "Eye of Hinekora",
+   "act": 4,
+   "level": 46,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [
+    {
+     "from": "Silent Hall",
+     "reward": "5% increased Maximum Mana",
+     "points": 0
+    },
+    {
+     "from": "Tribal Medicine",
+     "reward": "Seçmeli ödül (build rehberine bak)",
+     "points": 0
+    }
+   ],
+   "note": "%5 maksimum Mana (Silent Hall)",
+   "bossSlugs": [],
+   "steps": []
+  },
+  {
+   "id": "G4_4_2",
+   "name": "Halls of the Dead",
+   "act": 4,
+   "level": 47,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Yama The White"
+   ],
+   "rewards": [
+    {
+     "from": "Tawhoa's Test",
+     "reward": "Seçmeli ödül (build rehberine bak)",
+     "points": 0
+    },
+    {
+     "from": "Tasalio's Test",
+     "reward": "Seçmeli ödül (build rehberine bak)",
+     "points": 0
+    },
+    {
+     "from": "Ngamahu's Test",
+     "reward": "Seçmeli ödül (build rehberine bak)",
+     "points": 0
+    }
+   ],
+   "note": "Üç test: dövme seçimleri",
+   "bossSlugs": [
+    "yama-the-white"
+   ],
+   "steps": [
+    {
+     "quest": "Trial of the Ancestors",
+     "main": false,
+     "text": "Halls of the Dead'i bul.",
+     "text_en": "Locate the Halls of the Dead."
+    }
+   ]
+  },
+  {
+   "id": "G4_4_3",
+   "name": "Trial of the Ancestors",
+   "act": 4,
+   "level": 51,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [
+    {
+     "from": "Hinekora",
+     "reward": "+2 Weapon Set Passive Skill Points",
+     "points": 2
+    }
+   ],
+   "note": "Tattoo of Hinekora: 2 weapon set puanı",
+   "bossSlugs": [],
+   "steps": []
+  },
+  {
+   "id": "G4_5_1",
+   "name": "Abandoned Prison",
+   "act": 4,
+   "level": 46,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [
+    {
+     "from": "Goddess of Justice",
+     "reward": "Seçmeli ödül (build rehberine bak)",
+     "points": 0
+    }
+   ],
+   "note": "",
+   "bossSlugs": [],
+   "steps": []
+  },
+  {
+   "id": "G4_5_2",
+   "name": "Solitary Confinement",
+   "act": 4,
+   "level": 47,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "The Prisoner"
+   ],
+   "rewards": [],
+   "note": "Amulet seçimi + Uncut Skill Gem",
+   "bossSlugs": [
+    "the-prisoner"
+   ],
+   "steps": [
+    {
+     "quest": "Abandoned Prison",
+     "main": false,
+     "text": "Solitary Confinement'a gir.",
+     "text_en": "Enter Solitary Confinement."
+    }
+   ]
+  },
+  {
+   "id": "G4_7",
+   "name": "Shrike Island",
+   "act": 4,
+   "level": 46,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Scourge of the Skies"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "scourge-of-the-skies"
+   ],
+   "steps": [
+    {
+     "quest": "Shrike Island",
+     "main": true,
+     "text": "Shrike Island'ı keşfet.",
+     "text_en": "Explore Shrike Island."
+    }
+   ]
+  },
+  {
+   "id": "G4_8a",
+   "name": "Arastas",
+   "act": 4,
+   "level": 52,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [],
+   "steps": [
+    {
+     "quest": "The Search",
+     "main": true,
+     "text": "Arastas'a git.",
+     "text_en": "Travel to Arastas."
+    },
+    {
+     "quest": "Utopia",
+     "main": true,
+     "text": "Arastas'a git.",
+     "text_en": "Travel to Arastas."
+    }
+   ]
+  },
+  {
+   "id": "G4_9_",
+   "name": "Isle of Decay",
+   "act": 4,
+   "level": 53,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [],
+   "steps": []
+  },
+  {
+   "id": "G4_10",
+   "name": "The Excavation",
+   "act": 4,
+   "level": 52,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Benedictus, First Herald of Utopia"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "benedictus-first-herald-of-utopia"
+   ],
+   "steps": [
+    {
+     "quest": "The Search",
+     "main": true,
+     "text": "Excavation'a gir.",
+     "text_en": "Enter the Excavation."
+    }
+   ]
+  },
+  {
+   "id": "G4_11_1a",
+   "name": "Ngakanu",
+   "act": 4,
+   "level": 53,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [],
+   "steps": [
+    {
+     "quest": "The Search",
+     "main": true,
+     "text": "Ngakanu'ya yelken açmak için Rhodri ile konuş.",
+     "text_en": "Speak to Rhodri to sail to Ngakanu."
+    },
+    {
+     "quest": "Tribal Medicine",
+     "main": false,
+     "text": "Ngakanu'yu keşfet.",
+     "text_en": "Explore Ngakanu."
+    }
+   ]
+  },
+  {
+   "id": "G4_11_2",
+   "name": "Heart of the Tribe",
+   "act": 4,
+   "level": 53,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Tavakai, the Chieftain"
+   ],
+   "rewards": [],
+   "note": "The Search görevinin son boss'u",
+   "bossSlugs": [
+    "tavakai-the-chieftain"
+   ],
+   "steps": [
+    {
+     "quest": "The Search",
+     "main": true,
+     "text": "Heart of the Tribe'ı bul.",
+     "text_en": "Find the Heart of the Tribe."
+    }
+   ]
+  },
+  {
+   "id": "G4_13",
+   "name": "Plunder's Point",
+   "act": 4,
+   "level": 53,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [],
+   "steps": [
+    {
+     "quest": "The Runeseeker",
+     "main": false,
+     "text": "Canavarları ve hazineyi gün yüzüne çıkarmak için Explosives'i Plunder's Point'in dört bir yanına yerleştir.",
+     "text_en": "Place the Explosives throughout Plunder's Point to unearth monsters and treasure."
+    }
+   ]
+  },
+  {
+   "id": "G4_14",
+   "name": "Brinerot Cove",
+   "act": 4,
+   "level": 53,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [],
+   "steps": []
+  },
+  {
+   "id": "G5_town",
+   "name": "The Hideaway",
+   "act": 5,
+   "level": 60,
+   "town": true,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "steps": []
+  },
+  {
+   "id": "G5_1",
+   "name": "Oriath Harbour",
+   "act": 5,
+   "level": 54,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Odyg, the Watch Sergeant"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "odyg-the-watch-sergeant"
+   ],
+   "steps": []
+  },
+  {
+   "id": "G5_2",
+   "name": "Slums of Theopolis",
+   "act": 5,
+   "level": 54,
+   "town": false,
+   "waypoint": false,
+   "bosses": [
+    "Ursea, Matron of the Slumborn"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "ursea-matron-of-the-slumborn"
+   ],
+   "steps": [
+    {
+     "quest": "The Siege of Oriath",
+     "main": true,
+     "text": "Enter the Slums of Theopolis.",
+     "text_en": "Enter the Slums of Theopolis."
+    }
+   ]
+  },
+  {
+   "id": "G5_3_1",
+   "name": "The Cisterns",
+   "act": 5,
+   "level": 55,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "The Vermin Lord"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "the-vermin-lord"
+   ],
+   "steps": [
+    {
+     "quest": "The Siege of Oriath",
+     "main": true,
+     "text": "Find the entrance to the Cisterns.",
+     "text_en": "Find the entrance to the Cisterns."
+    },
+    {
+     "quest": "Restoring the Supply",
+     "main": false,
+     "text": "Cisterns'e gir.",
+     "text_en": "Enter the Cisterns."
+    },
+    {
+     "quest": "The Rat Eater",
+     "main": false,
+     "text": "Locate the Forbidden Treasure in the Cisterns.",
+     "text_en": "Locate the Forbidden Treasure in the Cisterns."
+    }
+   ]
+  },
+  {
+   "id": "G5_4",
+   "name": "Den of Pleasure",
+   "act": 5,
+   "level": 59,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Armando, the Showman"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "armando-the-showman"
+   ],
+   "steps": [
+    {
+     "quest": "Pleasure and Pain",
+     "main": false,
+     "text": "Locate the Den of Pleasure.",
+     "text_en": "Locate the Den of Pleasure."
+    },
+    {
+     "quest": "The Rat Eater",
+     "main": false,
+     "text": "Speak to Rafe to learn what he might know about the Den of Pleasure.",
+     "text_en": "Speak to Rafe to learn what he might know about the Den of Pleasure."
+    }
+   ]
+  },
+  {
+   "id": "G5_5",
+   "name": "Plaza of Patrons",
+   "act": 5,
+   "level": 55,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "The Profane Colossus"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "the-profane-colossus"
+   ],
+   "steps": [
+    {
+     "quest": "The Siege of Oriath",
+     "main": true,
+     "text": "Find the entrance to the Plaza of Patrons.",
+     "text_en": "Find the entrance to the Plaza of Patrons."
+    }
+   ]
+  },
+  {
+   "id": "G5_6",
+   "name": "The Grand Arena",
+   "act": 5,
+   "level": 56,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Thrax, Cyclops of Trarthus"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "thrax-cyclops-of-trarthus"
+   ],
+   "steps": [
+    {
+     "quest": "Dear Veronica",
+     "main": false,
+     "text": "Locate the Grand Arena.",
+     "text_en": "Locate the Grand Arena."
+    }
+   ]
+  },
+  {
+   "id": "G5_7",
+   "name": "Eternal Pantheon",
+   "act": 5,
+   "level": 56,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Phanos, Last Disciple of Auria"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "phanos-last-disciple-of-auria"
+   ],
+   "steps": [
+    {
+     "quest": "The Siege of Oriath",
+     "main": true,
+     "text": "Find the entrance to the Eternal Pantheon.",
+     "text_en": "Find the entrance to the Eternal Pantheon."
+    }
+   ]
+  },
+  {
+   "id": "G5_8_1",
+   "name": "The Hallowed Tombs",
+   "act": 5,
+   "level": 56,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Caelus, Blighted Knight"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "caelus-blighted-knight"
+   ],
+   "steps": [
+    {
+     "quest": "The Siege of Oriath",
+     "main": true,
+     "text": "Enter the Hallowed Tombs.",
+     "text_en": "Enter the Hallowed Tombs."
+    }
+   ]
+  },
+  {
+   "id": "G5_8_2",
+   "name": "Blighted Crypt",
+   "act": 5,
+   "level": 58,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Heart of the Blight"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "heart-of-the-blight"
+   ],
+   "steps": [
+    {
+     "quest": "The Blighted",
+     "main": false,
+     "text": "Travel to the Blighted Crypt.",
+     "text_en": "Travel to the Blighted Crypt."
+    },
+    {
+     "quest": "The Rat Eater",
+     "main": false,
+     "text": "Speak to Rafe to learn what he might know about the Blighted Crypt.",
+     "text_en": "Speak to Rafe to learn what he might know about the Blighted Crypt."
+    }
+   ]
+  },
+  {
+   "id": "G5_9",
+   "name": "Gardens of Cecilia",
+   "act": 5,
+   "level": 57,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [],
+   "steps": [
+    {
+     "quest": "The Siege of Oriath",
+     "main": true,
+     "text": "Find the entrance to the Gardens of Cecilia.",
+     "text_en": "Find the entrance to the Gardens of Cecilia."
+    }
+   ]
+  },
+  {
+   "id": "G5_10",
+   "name": "Fallen Estates",
+   "act": 5,
+   "level": 57,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [],
+   "steps": [
+    {
+     "quest": "The Siege of Oriath",
+     "main": true,
+     "text": "Find the entrance to the Fallen Estates.",
+     "text_en": "Find the entrance to the Fallen Estates."
+    }
+   ]
+  },
+  {
+   "id": "G5_11",
+   "name": "Estate of the High Templar",
+   "act": 5,
+   "level": 58,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Siro, the Tortured Beast"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "siro-the-tortured-beast"
+   ],
+   "steps": [
+    {
+     "quest": "The Siege of Oriath",
+     "main": true,
+     "text": "Enter the Estate of the High Templar.",
+     "text_en": "Enter the Estate of the High Templar."
+    }
+   ]
+  },
+  {
+   "id": "G5_12",
+   "name": "The Undercroft",
+   "act": 5,
+   "level": 58,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [],
+   "steps": [
+    {
+     "quest": "The Siege of Oriath",
+     "main": true,
+     "text": "Enter the Undercroft.",
+     "text_en": "Enter the Undercroft."
+    }
+   ]
+  },
+  {
+   "id": "G5_13",
+   "name": "Cradle of the Nine",
+   "act": 5,
+   "level": 59,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Paulius, Protector of the Nine"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "paulius-protector-of-the-nine"
+   ],
+   "steps": [
+    {
+     "quest": "The Siege of Oriath",
+     "main": true,
+     "text": "Enter the Cradle of the Nine.",
+     "text_en": "Enter the Cradle of the Nine."
+    }
+   ]
+  },
+  {
+   "id": "G5_14",
+   "name": "The Procession Hall",
+   "act": 5,
+   "level": 59,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Nero, Pontifex of Utopia"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "nero-pontifex-of-utopia"
+   ],
+   "steps": [
+    {
+     "quest": "The Siege of Oriath",
+     "main": true,
+     "text": "Enter the Procession Hall.",
+     "text_en": "Enter the Procession Hall."
+    }
+   ]
+  },
+  {
+   "id": "G5_15",
+   "name": "Noble Terraces",
+   "act": 5,
+   "level": 60,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Magnus, Gavel of the Saviour"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "magnus-gavel-of-the-saviour"
+   ],
+   "steps": [
+    {
+     "quest": "The Siege of Oriath",
+     "main": true,
+     "text": "Enter the Noble Terraces.",
+     "text_en": "Enter the Noble Terraces."
+    }
+   ]
+  },
+  {
+   "id": "G5_16",
+   "name": "Square of the Saviour",
+   "act": 5,
+   "level": 60,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Lumerius, the Saviour"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "lumerius-the-saviour"
+   ],
+   "steps": [
+    {
+     "quest": "The Siege of Oriath",
+     "main": true,
+     "text": "Enter the Square of the Saviour.",
+     "text_en": "Enter the Square of the Saviour."
+    }
+   ]
+  },
+  {
+   "id": "G6_town",
+   "name": "All That Remains",
+   "act": 6,
+   "level": 64,
+   "town": true,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "steps": []
+  },
+  {
+   "id": "G6_1",
+   "name": "Corrupted Expanse",
+   "act": 6,
+   "level": 61,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [],
+   "steps": [
+    {
+     "quest": "The Edge of Oblivion",
+     "main": true,
+     "text": "Enter the Corrupted Expanse.",
+     "text_en": "Enter the Corrupted Expanse."
+    }
+   ]
+  },
+  {
+   "id": "G6_2",
+   "name": "Asala's Dream",
+   "act": 6,
+   "level": 61,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Asala, the Divine Sekhema"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "asala-the-divine-sekhema"
+   ],
+   "steps": [
+    {
+     "quest": "Saving the Sekhema",
+     "main": true,
+     "text": "Enter Asala's Dream.",
+     "text_en": "Enter Asala's Dream."
+    }
+   ]
+  },
+  {
+   "id": "G6_3",
+   "name": "Doryani's Dream",
+   "act": 6,
+   "level": 61,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Doryani, the Prodigium"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "doryani-the-prodigium"
+   ],
+   "steps": [
+    {
+     "quest": "Saving the Thaumaturge",
+     "main": true,
+     "text": "Enter Doryani's Dream.",
+     "text_en": "Enter Doryani's Dream."
+    }
+   ]
+  },
+  {
+   "id": "G6_4",
+   "name": "Tavakai's Dream",
+   "act": 6,
+   "level": 61,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Tavakai, the Ngakuramakoi"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "tavakai-the-ngakuramakoi"
+   ],
+   "steps": [
+    {
+     "quest": "Saving the Chieftain",
+     "main": true,
+     "text": "Enter Tavakai's Dream.",
+     "text_en": "Enter Tavakai's Dream."
+    }
+   ]
+  },
+  {
+   "id": "G6_5",
+   "name": "Oriana's Dream",
+   "act": 6,
+   "level": 63,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "Oriana, the Fractured"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "oriana-the-fractured"
+   ],
+   "steps": [
+    {
+     "quest": "The Edge of Oblivion",
+     "main": true,
+     "text": "Find a way to access Oriana's Dream.",
+     "text_en": "Find a way to access Oriana's Dream."
+    }
+   ]
+  },
+  {
+   "id": "G6_6_1",
+   "name": "Domain of the Beast",
+   "act": 6,
+   "level": 64,
+   "town": false,
+   "waypoint": true,
+   "bosses": [],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [],
+   "steps": [
+    {
+     "quest": "The Edge of Oblivion",
+     "main": true,
+     "text": "Enter the Domain of the Beast.",
+     "text_en": "Enter the Domain of the Beast."
+    }
+   ]
+  },
+  {
+   "id": "G6_6_2",
+   "name": "Nexus of Nightmare",
+   "act": 6,
+   "level": 64,
+   "town": false,
+   "waypoint": true,
+   "bosses": [
+    "The Beast"
+   ],
+   "rewards": [],
+   "note": "",
+   "bossSlugs": [
+    "the-beast"
+   ],
+   "steps": [
+    {
+     "quest": "The Edge of Oblivion",
+     "main": true,
+     "text": "Enter the Nexus of Nightmare.",
+     "text_en": "Enter the Nexus of Nightmare."
+    }
+   ]
+  }
+ ],
+ "quests": [
+  {
+   "act": 1,
+   "name": "Reaching Clearfell",
+   "type": "main",
+   "summary": "You have slain the Bloated Miller and received a reward from Renly.",
+   "rewards": [
+    "Uncut Skill Gem (Level 1)"
+   ]
+  },
+  {
+   "act": 1,
+   "name": "Treacherous Ground",
+   "type": "optional",
+   "summary": "You have slain the Devourer and have received a reward from Renly.",
+   "rewards": [
+    "Uncut Support Gem"
+   ]
+  },
+  {
+   "act": 1,
+   "name": "Secrets in the Dark",
+   "type": "main",
+   "summary": "You have released a dark entity called the Hooded One from the Tree of Souls.",
+   "rewards": [
+    "Runed Spikes"
+   ]
+  },
+  {
+   "act": 1,
+   "name": "The Mysterious Shade",
+   "type": "main",
+   "summary": "You have found Count Lachlann's ring and helped revive the Hooded One.",
+   "rewards": []
+  },
+  {
+   "act": 1,
+   "name": "Finding the Forge",
+   "type": "optional",
+   "summary": "You have returned the Smithing Tools to Renly and he has restored his salvage bench to its former glory.",
+   "rewards": []
+  },
+  {
+   "act": 1,
+   "name": "The Lost Lute",
+   "type": "optional",
+   "summary": "You have returned Una's lute to her and gained two Weapon Set Passive Skill Points from her reward.",
+   "rewards": [
+    "Book of Specialisation"
+   ]
+  },
+  {
+   "act": 1,
+   "name": "Sorrow Among Stones",
+   "type": "main",
+   "summary": "You have reunited Lachlann with his family.",
+   "rewards": [
+    "Uncut Support Gem"
+   ]
+  },
+  {
+   "act": 1,
+   "name": "Ominous Altars",
+   "type": "optional",
+   "summary": "You have cleansed the Ritual Altars for Finn and he has rewarded you with an Uncut Support Gem.",
+   "rewards": [
+    "Ruby Charm",
+    "Sapphire Charm",
+    "Topaz Charm"
+   ]
+  },
+  {
+   "act": 2,
+   "name": "The Trail of Corruption",
+   "type": "main",
+   "summary": "You have pursued the Beast across the Vastiri Outskirts and defeated Jamanra, the Abomination in combat.",
+   "rewards": [
+    "Uncut Skill Gem",
+    "The Horn of the Vastiri"
+   ]
+  },
+  {
+   "act": 1,
+   "name": "The Mad Wolf of Ogham",
+   "type": "main",
+   "summary": "You have slain the Mad Wolf, freeing the Ezomytes from Count Geonor's reign.",
+   "rewards": [
+    "Uncut Support Gem"
+   ]
+  },
+  {
+   "act": 2,
+   "name": "Earning Passage",
+   "type": "main",
+   "summary": "You have rescued the Ardura Caravan and earned passage upon it.",
+   "rewards": [
+    "Uncut Skill Gem"
+   ]
+  },
+  {
+   "act": 2,
+   "name": "The City of Seven Waters",
+   "type": "main",
+   "summary": "You have found the Essence of Water at the heart of Keth.",
+   "rewards": [
+    "Uncut Support Gem"
+   ]
+  },
+  {
+   "act": 2,
+   "name": "A Theft of Ivory",
+   "type": "main",
+   "summary": "You have returned the Mastodon Tusks to the Ardura for safekeeping.",
+   "rewards": [
+    "Uncut Support Gem"
+   ]
+  },
+  {
+   "act": 2,
+   "name": "A Crown of Stone",
+   "type": "main",
+   "summary": "The Flame Ruby has been retrieved from the Titan Grotto and given to Zarka.",
+   "rewards": [
+    "Uncut Support Gem"
+   ]
+  },
+  {
+   "act": 2,
+   "name": "The Forgotten Prisoner",
+   "type": "main",
+   "summary": null,
+   "rewards": []
+  },
+  {
+   "act": 2,
+   "name": "Back in the Bottle",
+   "type": "main",
+   "summary": null,
+   "rewards": []
+  },
+  {
+   "act": 2,
+   "name": "Tradition's Toll",
+   "type": "optional",
+   "summary": "You searched Deshar and found a final letter. Shambrin burned it without reading it, but intends to secretly remember the person that wrote it.",
+   "rewards": [
+    "Book of Specialisation"
+   ]
+  },
+  {
+   "act": 2,
+   "name": "Ancient Vows",
+   "type": "optional",
+   "summary": "You have inserted the Sun Clan and Kabala Clan Relics and can now choose to side with one of the Clans and receive a permanent reward.",
+   "rewards": []
+  },
+  {
+   "act": 2,
+   "name": "Ascent to Power",
+   "type": "main",
+   "summary": "You have completed the Trial of the Sekhemas and have obtained Ascendancy Passive Points as a reward.",
+   "rewards": [
+    "Urn Relic",
+    "Balbala's Barya"
+   ]
+  },
+  {
+   "act": 3,
+   "name": "Legacy of the Vaal",
+   "type": "main",
+   "summary": "You have captured the foremost Vaal expert on the Beast, and brought him to the present to aid you now.",
+   "rewards": [
+    "Waystone (Tier 1)"
+   ]
+  },
+  {
+   "act": 3,
+   "name": "The Slithering Dead",
+   "type": "optional",
+   "summary": "You have found a venom vial in the The Venom Crypts and Servi has rewarded you.",
+   "rewards": [
+    "Venom Draught of Stone",
+    "Venom Draught of the Veil",
+    "Venom Draught of Clarity",
+    "Artificer's Orb"
+   ]
+  },
+  {
+   "act": 3,
+   "name": "Treasures of Utzaal",
+   "type": "optional",
+   "summary": "You have delivered The Hammer of Kamasa to Oswald and have been rewarded with an Uncut Skill Gem, Artificer's Orb, Gold and access to the Forgemaster's Bench.",
+   "rewards": [
+    "Uncut Skill Gem",
+    "Artificer's Orb"
+   ]
+  },
+  {
+   "act": 3,
+   "name": "Tribal Vengeance",
+   "type": "optional",
+   "summary": "You have slain Ignagduk, the Bog Witch and have been rewarded with a Flask.",
+   "rewards": [
+    "Thawing Charm",
+    "Staunching Charm",
+    "Antidote Charm",
+    "Dousing Charm",
+    "Grounding Charm"
+   ]
+  },
+  {
+   "act": 4,
+   "name": "The Search",
+   "type": "main",
+   "summary": "You have helped the Hooded One reforge the Weapon. Tavakai has been cured but the search must continue.",
+   "rewards": [
+    "Boat Charter"
+   ]
+  },
+  {
+   "act": 4,
+   "name": "The Blind Beast",
+   "type": "optional",
+   "summary": null,
+   "rewards": [
+    "Sulphite Potion",
+    "Uncut Skill Gem"
+   ]
+  },
+  {
+   "act": 4,
+   "name": "Shrike Island",
+   "type": "main",
+   "summary": "You have killed The Scourge of the Skies.",
+   "rewards": [
+    "Ruby Ring",
+    "Sapphire Ring",
+    "Topaz Ring",
+    "Amethyst Ring",
+    "Uncut Skill Gem"
+   ]
+  },
+  {
+   "act": 4,
+   "name": "Land of the Kin",
+   "type": "main",
+   "summary": "You have slain Krutog.",
+   "rewards": []
+  },
+  {
+   "act": 4,
+   "name": "Utopia",
+   "type": "main",
+   "summary": "You have explored Arastas and have found nothing of interest... for now.",
+   "rewards": []
+  },
+  {
+   "act": 4,
+   "name": "Whakapanu Island",
+   "type": "optional",
+   "summary": "You have slain Diamora.",
+   "rewards": [
+    "Uncut Skill Gem"
+   ]
+  },
+  {
+   "act": 4,
+   "name": "Abandoned Prison",
+   "type": "optional",
+   "summary": "You have slain the Prisoner.",
+   "rewards": [
+    "Amber Amulet",
+    "Jade Amulet",
+    "Lapis Amulet",
+    "Uncut Skill Gem"
+   ]
+  },
+  {
+   "act": 4,
+   "name": "The Prisoner",
+   "type": "master",
+   "summary": "Use a Ballista.",
+   "rewards": []
+  },
+  {
+   "act": 4,
+   "name": "Tribal Medicine",
+   "type": "optional",
+   "summary": "You have obtained a Shark Fin for Kaimana and have been given a reward for your aid.",
+   "rewards": [
+    "Kaom's Lesson",
+    "Rakiata's Lesson"
+   ]
+  },
+  {
+   "act": 4,
+   "name": "Dark Mists",
+   "type": "main",
+   "summary": "You have survived the mist and slain Omniphobia, Fear Manifest.",
+   "rewards": [
+    "Verisium Spikes"
+   ]
+  },
+  {
+   "act": 4,
+   "name": "The Runeseeker",
+   "type": "optional",
+   "summary": "You have found and uncovered the buried secrets of Plunder's Point.",
+   "rewards": [
+    "Verisium"
+   ]
+  },
+  {
+   "act": 4,
+   "name": "Trial of the Ancestors",
+   "type": "optional",
+   "summary": "You have freed Matiki and completed the Trial of the Ancestors. You already have the reward from completing Cruel Difficulty.",
+   "rewards": [
+    "Tattoo of Hinekora"
+   ]
+  },
+  {
+   "act": 5,
+   "name": "The Siege of Oriath",
+   "type": "main",
+   "summary": "You have defeated Lumerius but the Beast still remains.",
+   "rewards": []
+  },
+  {
+   "act": 5,
+   "name": "Infiltrating Oriath",
+   "type": "main",
+   "summary": null,
+   "rewards": []
+  },
+  {
+   "act": 5,
+   "name": "Restoring the Supply",
+   "type": "optional",
+   "summary": "You have restarted the Waterwheel and have already been rewarded for your help.",
+   "rewards": [
+    "Mysterious Vial"
+   ]
+  },
+  {
+   "act": 5,
+   "name": "Dear Veronica",
+   "type": "optional",
+   "summary": "You have defeated Thrax, Cyclops of Trarthus and have been given a reward for returning Veronica.",
+   "rewards": [
+    "Book of Specialisation"
+   ]
+  },
+  {
+   "act": 5,
+   "name": "Pinned Down",
+   "type": "main",
+   "summary": null,
+   "rewards": [
+    "Reefsteel Greaves",
+    "Flared Boots",
+    "Flax Sandals",
+    "Covered Sabatons",
+    "Weaver Leggings",
+    "Steelpoint Shoes"
+   ]
+  },
+  {
+   "act": 5,
+   "name": "Pleasure and Pain",
+   "type": "optional",
+   "summary": "You have defeated Armando, the Showman and have cleansed the Den of Pleasure.",
+   "rewards": [
+    "Rogue's Marker"
+   ]
+  },
+  {
+   "act": 5,
+   "name": "The Blighted",
+   "type": "optional",
+   "summary": "You have destroyed the Heart of the Blight and consumed the Gemcrust Skull.",
+   "rewards": [
+    "Uncut Skill Gem"
+   ]
+  },
+  {
+   "act": 3,
+   "name": "The Trials of Chaos",
+   "type": "main",
+   "summary": "You have completed the Trialmaster's Challenges and have earned 2 Ascendancy Points.",
+   "rewards": [
+    "Chimeral Inscribed Ultimatum"
+   ]
+  },
+  {
+   "act": 1,
+   "name": "The Hunt Begins",
+   "type": "optional",
+   "summary": "You have learned about Azmeri Spirits and defeated the Hunted Monster.",
+   "rewards": []
+  },
+  {
+   "act": 2,
+   "name": "The Trial of Time",
+   "type": "master",
+   "summary": "Enter the Confluence to begin the Trial of Time.",
+   "rewards": []
+  },
+  {
+   "act": 1,
+   "name": "Blank Runes",
+   "type": "optional",
+   "summary": null,
+   "rewards": [
+    "Lesser Desert Rune",
+    "Lesser Glacial Rune",
+    "Lesser Storm Rune",
+    "Lesser Iron Rune"
+   ]
+  },
+  {
+   "act": 4,
+   "name": "Greater Blank Runes",
+   "type": "optional",
+   "summary": null,
+   "rewards": [
+    "Greater Desert Rune",
+    "Greater Glacial Rune",
+    "Greater Storm Rune",
+    "Greater Iron Rune",
+    "Greater Body Rune",
+    "Greater Mind Rune"
+   ]
+  },
+  {
+   "act": 4,
+   "name": "Tawhoa's Test",
+   "type": "optional",
+   "summary": "You have passed Tawhoa's Test and have been rewarded justly.",
+   "rewards": [
+    "Dexterity Tattoo of Tawhoa",
+    "Lightning Tattoo of Tawhoa"
+   ]
+  },
+  {
+   "act": 4,
+   "name": "Tasalio's Test",
+   "type": "optional",
+   "summary": "You have passed Tasalio's Test and have been rewarded justly.",
+   "rewards": [
+    "Intelligence Tattoo of Tasalio",
+    "Cold Tattoo of Tasalio"
+   ]
+  },
+  {
+   "act": 4,
+   "name": "Ngamahu's Test",
+   "type": "optional",
+   "summary": "You have passed Ngamahu's Test and have been rewarded justly.",
+   "rewards": [
+    "Strength Tattoo of Ngamahu",
+    "Fire Tattoo of Ngamahu"
+   ]
+  },
+  {
+   "act": 4,
+   "name": "Siren Pearl",
+   "type": "optional",
+   "summary": null,
+   "rewards": [
+    "Pearlescent Amulet"
+   ]
+  },
+  {
+   "act": 1,
+   "name": "Cracks in the Earth",
+   "type": "main",
+   "summary": null,
+   "rewards": [
+    "Uncut Support Gem"
+   ]
+  },
+  {
+   "act": 4,
+   "name": "Hostile Takeover",
+   "type": "optional",
+   "summary": "You have cleared the Shoreline and unlocked the Shoreline Hideout.",
+   "rewards": []
+  },
+  {
+   "act": 2,
+   "name": "The Well of Souls",
+   "type": "optional",
+   "summary": "You have found the Well of Souls and can now reveal Desecrated Modifiers.",
+   "rewards": []
+  },
+  {
+   "act": 4,
+   "name": "Follow Tavakai",
+   "type": "master",
+   "summary": "Follow Tavakai.",
+   "rewards": []
+  },
+  {
+   "act": 1,
+   "name": "Ancient Beacons",
+   "type": "main",
+   "summary": "You have cleansed Ancient Beacons, built and opened your first Temple.",
+   "rewards": []
+  },
+  {
+   "act": 4,
+   "name": "Fate of the Vaal",
+   "type": "main",
+   "summary": "You have defeated Atziri, the Red Queen... but you failed to stop the Vaal Cataclysm.",
+   "rewards": []
+  },
+  {
+   "act": 6,
+   "name": "Saving the Sekhema",
+   "type": "main",
+   "summary": "You have shattered the Beast's hold over Asala's mind and have safely saved her.",
+   "rewards": []
+  },
+  {
+   "act": 6,
+   "name": "Saving the Thaumaturge",
+   "type": "main",
+   "summary": "You have shattered the Beast's hold over Doryani's mind and have safely saved him.",
+   "rewards": []
+  },
+  {
+   "act": 6,
+   "name": "Saving the Chieftain",
+   "type": "main",
+   "summary": "You have shattered the Beast's hold over Tavakai's mind and have safely saved him.",
+   "rewards": []
+  },
+  {
+   "act": 6,
+   "name": "The Edge of Oblivion",
+   "type": "main",
+   "summary": "You have slain the Beast. The Hooded One has returned it to the Beast Seed and destroyed it, but at the cost of his life. Wraeclast is safe from the Beast, once and for all.",
+   "rewards": []
+  },
+  {
+   "act": 1,
+   "name": "Grim Portents",
+   "type": "optional",
+   "summary": "Complete Rituals in these areas:{0}.",
+   "rewards": []
+  },
+  {
+   "act": 1,
+   "name": "Grave Tidings",
+   "type": "optional",
+   "summary": "Complete Rituals in these areas:{0}.",
+   "rewards": []
+  },
+  {
+   "act": 2,
+   "name": "Desert Omens",
+   "type": "optional",
+   "summary": "Complete Rituals in these areas:{0}.",
+   "rewards": []
+  },
+  {
+   "act": 2,
+   "name": "Ash and Bone",
+   "type": "optional",
+   "summary": "Complete Rituals in these areas:{0}.",
+   "rewards": []
+  },
+  {
+   "act": 3,
+   "name": "Savage Wilds",
+   "type": "optional",
+   "summary": "Complete Rituals in these areas:{0}.",
+   "rewards": []
+  },
+  {
+   "act": 3,
+   "name": "Blood Offerings",
+   "type": "optional",
+   "summary": "Complete Rituals in these areas:{0}.",
+   "rewards": []
+  },
+  {
+   "act": 4,
+   "name": "Blood in the Water",
+   "type": "optional",
+   "summary": "Complete Rituals in these areas:{0}.",
+   "rewards": []
+  },
+  {
+   "act": 4,
+   "name": "Tidal Omens",
+   "type": "optional",
+   "summary": "Complete Rituals in these areas:{0}.",
+   "rewards": []
+  },
+  {
+   "act": 1,
+   "name": "A Call to Arms",
+   "type": "main",
+   "summary": "You have rallied Ogham to your cause. The battlefield shall fear the prowess of your army.",
+   "rewards": [
+    "Crimson Copper",
+    "Crimson Leather"
+   ]
+  },
+  {
+   "act": 1,
+   "name": "The Restless Dead",
+   "type": "main",
+   "summary": "The cemetery is quiet once more.",
+   "rewards": []
+  },
+  {
+   "act": 2,
+   "name": "Taming the Serpents",
+   "type": "main",
+   "summary": "The Serpent Clan stronghold now flies your banner.",
+   "rewards": []
+  },
+  {
+   "act": 2,
+   "name": "What Lies Sealed",
+   "type": "main",
+   "summary": "You have defeated the Sanguar Acolyte.",
+   "rewards": []
+  },
+  {
+   "act": 3,
+   "name": "Leading the Lost",
+   "type": "main",
+   "summary": "The lost now look to you to lead them.",
+   "rewards": []
+  },
+  {
+   "act": 3,
+   "name": "Blood Among the Filth",
+   "type": "main",
+   "summary": "You have defeated the Sanguar Acolyte.",
+   "rewards": []
+  },
+  {
+   "act": 4,
+   "name": "March of the Kinfolk",
+   "type": "main",
+   "summary": "The Kinfolk now march to the beat of your drums.",
+   "rewards": []
+  },
+  {
+   "act": 4,
+   "name": "The Way of War",
+   "type": "main",
+   "summary": "The Karui now respect your way of war.",
+   "rewards": []
+  },
+  {
+   "act": 4,
+   "name": "Blood Behind Bars",
+   "type": "main",
+   "summary": "You have defeated the Sanguar Acolyte.",
+   "rewards": []
+  },
+  {
+   "act": 5,
+   "name": "Eternal Servants",
+   "type": "main",
+   "summary": "The undying servants serve a new master.",
+   "rewards": []
+  },
+  {
+   "act": 5,
+   "name": "Blood Beneath the Tombs",
+   "type": "main",
+   "summary": "You have defeated the Sanguar Acolyte.",
+   "rewards": []
+  },
+  {
+   "act": 1,
+   "name": "Forged in Blood",
+   "type": "main",
+   "summary": "You have recovered the Reforging Hammer and used Varric's Reforging Bench.",
+   "rewards": [
+    "Crimson Copper",
+    "Bone Wand",
+    "Shortbow",
+    "Clay Trap",
+    "Crone Knife",
+    "Broadsword",
+    "Bastard Sword",
+    "Tense Crossbow",
+    "Smithing Hammer",
+    "Oak Greathammer",
+    "Long Quarterstaff",
+    "Ironhead Spear",
+    "Nettle Talisman",
+    "Gelid Staff"
+   ]
+  },
+  {
+   "act": 5,
+   "name": "The Rat Eater",
+   "type": "optional",
+   "summary": "You have followed up on everything Rafe told you about.",
+   "rewards": []
+  },
+  {
+   "act": 1,
+   "name": "Prospero's Offer",
+   "type": "main",
+   "summary": null,
+   "rewards": [
+    "Prospero's Coin"
+   ]
+  }
+ ]
+}

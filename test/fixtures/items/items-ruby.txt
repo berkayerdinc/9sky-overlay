@@ -1,0 +1,13 @@
+Item Class: Jewels
+Rarity: Rare
+Cataclysm Vessel
+Ruby
+--------
+Item Level: 79
+--------
+12% increased Melee Damage
+10% increased Damage with Maces
+9% increased Warcry Cooldown Recovery Rate
+9% increased Skill Effect Duration
+--------
+Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.

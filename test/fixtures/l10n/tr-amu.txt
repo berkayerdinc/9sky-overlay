@@ -1,0 +1,18 @@
+Eşya Sınıfı: Kolye
+Nadirlik: Nadir
+Kader Halkası
+Laciverttaşı Kolye
+--------
+Gerektirir: Seviye 45
+--------
+Eşya Seviyesi: 60
+--------
+[Intelligence|Zekâya] +12 (örtük)
+--------
+Tüm [Spell|büyü] yeteneklerinin seviyesine +2
+Ruha +38
+[Fire|Ateş] Direncine %+26
+Maksimum manaya +62
+%35 Büyü Hasarı artışı
+--------
+Bozulmuş

@@ -1,0 +1,43 @@
+/* Pages that fill the window (Crafting, Ekonomi, Loot filtresi, Market): their root .dolu draws its own band, so the shell's
+   band and sheet step aside. The shell's rules are unlayered; only !important reaches them from here. */
+.sayfa:has(.dolu) > .ygb { display: none !important; }
+.sayfa:has(.dolu) > .syg { padding: 0 !important; overflow: hidden !important; background: none !important; border-radius: 0 !important; mask: none !important; }
+.dolu { position: absolute; inset: 0; display: flex; flex-direction: column; min-width: 0; }
+.dolu > .ygb { position: relative; z-index: 5; gap: 10px; flex-wrap: nowrap; }
+.dolu img.cur { flex: none; object-fit: contain; }
+
+/* Listbox (LISTE in crafting/view.js): the closed box is .acl of alem.css, the open list is a sheet with an optional search field. */
+.ls > button { max-width: 100%; }
+.ls > button > span { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lsa { z-index: 30; }
+.lsk { position: absolute; z-index: 30; display: flex; flex-direction: column; background: var(--kat); border-radius: 16px; box-shadow: 0 16px 40px #0008; overflow: hidden; }
+.lsk .lsq { flex: none; height: 42px; margin: 8px 8px 2px; padding: 0 14px; border-radius: 10px; background: var(--ortu); font-size: 15px; min-width: 0; }
+.lsk .lsq::placeholder { color: var(--yazi2); opacity: 1; }
+.dolu .ls .lsk ul { position: relative; inset: auto; min-width: 0; max-height: none; flex: 1; min-height: 0; overflow: hidden auto; padding: 6px; background: none; box-shadow: none; border-radius: 0; }
+.dolu .ls .lsk li { height: auto; min-height: 38px; padding: 5px 10px 5px 12px; gap: 10px; justify-content: flex-start; font-size: 15px; line-height: 20px; white-space: normal; }
+.lsk li > span { flex: 1; min-width: 0; } .lsk li > small { font-size: 13px; color: var(--yazi2); white-space: nowrap; } .lsk li > img { width: 28px; height: 28px; object-fit: contain; flex: none; }
+.lsk p { padding: 10px 16px 14px; color: var(--yazi2); }
+
+/* Crafting */
+.svi { display: flex; align-items: center; height: 40px; border-radius: 20px; background: var(--kat); padding-left: 16px; font-weight: 600; white-space: nowrap; }
+.svi input { width: 34px; height: 30px; margin-left: 6px; text-align: center; border-radius: 8px; background: var(--ortu); font-weight: 700; }
+.svi .acl > button { padding: 0 10px 0 6px; background: none; gap: 0; } .svi .acl > button:hover { background: color-mix(in oklab, var(--kat), var(--isik) 16%); }
+.crb { display: block; padding: 32px 40px; } .crb .gs { max-width: 420px; margin-top: 16px; }
+.crx .obs button[aria-disabled]:hover { background: none; }
+.crx .cw1.rsz { padding-inline: 16px; } .cw1 .oi { height: 72px; } .cw1 .gyok { position: absolute; left: 12px; top: 8px; }
+.cx .wl { display: block; } .cx .wl + .wl { margin-top: 1px; } .wl.odl { color: #e9d9a6; } .wl.deadly { color: #ff8a82; } .wl.warn { color: #ffd45e; } .wl.good { color: #7fe0a6; }
+.wl small { display: inline-flex; align-items: center; gap: 3px; margin-left: 7px; font: 700 13px/18px system-ui, sans-serif; vertical-align: 1px; }
+.cm .cx { overflow-wrap: anywhere; } .cm .ck .ic { color: #8a8a8a; }
+.cyk { margin-top: 8px; color: var(--yazi2); } .cyk b { color: var(--yazi); } .tnm { display: inline-flex; align-items: center; gap: 5px; margin-left: 4px; color: var(--yazi); } .tnm .ic { color: var(--idare); }
+.cdr.idare { color: var(--idare); }
+.sni { width: 40px; height: 40px; display: grid; place-items: center; flex: none; color: var(--isik); }
+.sny { color: var(--yazi2); } .sny b { color: var(--yazi); font-weight: 700; }
+.hdl { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; font-size: 14.5px; line-height: 20px; } .hdl > .ic { color: var(--idare); margin-right: -10px; } .crx .hdl .lk { margin-top: 0; }
+.crx .snh { font-size: 16px; line-height: 22px; font-weight: 700; margin: 18px 0 4px; }
+.snl.way li { grid-template-columns: minmax(0, 1fr) auto 46px; } .snl .wl { display: inline; margin: 0; } .snl .wl + .wl::before { content: ", "; } .snl .wl.odl { color: var(--yazi); }
+.ist { display: grid; gap: 10px; } .ist li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: start; line-height: 21px; } .ist li img.cur { margin-top: 1px; } .ist .sny { margin-left: 8px; }
+.ist li img.cur:not(:first-child) { display: inline-block; margin: 0; vertical-align: -3px; } .unq { color: var(--unique); font-weight: 700; }
+.gcl > li.yeni0 { background: var(--kat); } .gcl p:not(.gb0, .gr0, .gsn) { align-items: start; }
+.gcb { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; } .hrc { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; } .hrc span { display: inline-flex; align-items: center; gap: 4px; }
+@media (max-width: 1100px) { .dolu > .ygb:has(~ .crx) { flex-wrap: wrap; padding: 12px 24px 14px; min-height: 0; align-items: center; } .dolu > .ygb:has(~ .crx) h1 { font-size: 34px; line-height: 38px; } }
+@media (max-width: 900px) { .dolu > .ygb:has(~ .crx) .bos { flex-basis: 40px; } .dolu > .ygb:has(~ .crx) .svi { height: 36px; font-size: 14px; } }

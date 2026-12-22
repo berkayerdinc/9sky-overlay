@@ -1,0 +1,12 @@
+Item Class: Wands
+Rarity: Rare
+Grim Song
+Withered Wand
+--------
+Requires: Level 22, 38 Int
+--------
+Item Level: 30
+--------
++1 to Level of all Chaos Spell Skills
+12% increased Spell Damage
++20 to maximum Mana

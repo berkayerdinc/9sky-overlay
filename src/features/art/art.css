@@ -1,0 +1,11 @@
+/* The drawing layer: canvases fill the screen, a line in the world's light says it is open; the toolbar is .czm (alem.css). */
+html, body { width: 100vw; height: 100vh; overflow: hidden; user-select: none; background: rgba(0, 0, 0, .012); }
+canvas { position: absolute; inset: 0; width: 100vw; height: 100vh; }
+#live { cursor: crosshair; } body.t-text #live { cursor: text; } body.t-image #live { cursor: move; }
+#frame { position: absolute; inset: 0; border: 3px solid var(--isik); opacity: .7; pointer-events: none; }
+#ust { position: absolute; top: 16px; left: 12px; right: 12px; display: grid; justify-items: center; gap: 10px; pointer-events: none; } #bar { pointer-events: auto; max-width: 100%; border-radius: 34px; } .grp { display: flex; align-items: center; gap: 4px; } #bar hr { margin: 0 8px; } #bar .rn { width: 28px; height: 28px; margin: 0 2px; }
+#bar .yv { position: relative; } #bar .yv .k { position: absolute; right: 5px; bottom: 3px; font: 700 12px/13px "TikTok Sans", sans-serif; font-style: normal; opacity: .75; } #bar .yv:disabled { opacity: .3; pointer-events: none; } .ters .ic { transform: scaleX(-1); } #bar .sz { width: 40px; height: 40px; border-radius: 20px; } #bar .sz i { display: block; border-radius: 50%; background: currentColor; }
+#hint { padding: 0 16px; border-radius: 18px; background: var(--ortu); color: var(--yazi); font-size: 14px; line-height: 36px; font-weight: 550; }
+#toast { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; align-items: center; max-width: 80vw; min-height: 52px; padding: 8px 12px 8px 22px; border-radius: 26px; background: var(--ortu); color: var(--yazi); font-weight: 600; } #toast[hidden] { display: none; } #toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 8px; }
+.txt { position: absolute; min-width: 40px; background: rgba(0, 0, 0, .25); border: 1px dashed rgba(255, 255, 255, .5); outline: none; resize: none; overflow: hidden; padding: 0 2px; margin: 0; font-family: "TikTok Sans", sans-serif; font-weight: 700; line-height: 1.2; white-space: pre; }
+@media (max-width: 1180px) { #bar { flex-wrap: wrap; } }

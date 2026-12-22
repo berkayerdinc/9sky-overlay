@@ -1,0 +1,10 @@
+Gegenstandsklasse: Bögen
+Seltenheit: Selten
+Sturmschrei
+Krummbogen
+--------
+Physischer Schaden: 20-40
+Kritische Trefferchance: 5,00%
+Angriffe pro Sekunde: 1,20
+--------
+Gegenstandsstufe: 60

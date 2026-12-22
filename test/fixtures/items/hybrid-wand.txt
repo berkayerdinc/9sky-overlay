@@ -1,0 +1,14 @@
+Item Class: Wands
+Rarity: Rare
+Grim Song
+Withered Wand
+--------
+Requires: Level 70
+--------
+Item Level: 80
+--------
+Grants Skill: Level 19 Chaos Bolt
+--------
+26% more Spell Damage
++43 to maximum Mana
++21% to Fire Resistance

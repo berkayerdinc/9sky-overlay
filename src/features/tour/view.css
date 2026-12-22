@@ -1,0 +1,9 @@
+/* Walkthrough: the light on one place (.hole) and the step card (.tkr) come from alem/alem.css. */
+.hole, .tkr { z-index: 80; } .hole.yok { box-shadow: 0 0 0 2000px color-mix(in srgb, var(--gece) 80%, transparent); } .sagda { margin-left: auto; }
+
+/* The real card, drawn in the panel at 62 %: it takes the panel's colours. */
+.tkk { width: 273px; height: min(420px, calc(100vh - 120px)); overflow: hidden; }
+.tkk .pnc { width: 440px; max-height: none; box-shadow: none; zoom: .62; } .tkk .pnc.tr { width: 440px; }
+.tkk .kic, .tkk .tkay { overflow: hidden; } .tkk:has(.pnc.tr) { height: auto; -webkit-mask: none; mask: none; }
+.tkk img.cur { display: inline-block; vertical-align: -3px; } .tkk .fy2 img.cur { flex: none; } .tkk .dgr b, .tkk .ilr b, .tkk .str .p { display: inline-flex; align-items: center; gap: 5px; } .tkk .dgr .ac img.cur { width: 15px; height: 15px; vertical-align: -2px; }
+.tkk .ead { font-weight: 650; } .tkk .sre { margin-left: auto; } .tkk .tk1 .sat .buyuk { flex: 1; } .tkk .yv.by { width: 52px; height: 52px; border-radius: 26px; background: var(--kat); } .tkk .tk1 .cps { margin: 8px -10px 0; } .tkk .tk1 .cps .dg { height: 36px; }

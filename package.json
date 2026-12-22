@@ -1,0 +1,98 @@
+{
+  "name": "9sky-overlay",
+  "productName": "9SKY Overlay",
+  "version": "1.0.0",
+  "description": "Path of Exile 2 overlay: price checks, build coaching and trade requests",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/run.mjs",
+    "dist:win": "node scripts/pack-src.mjs && electron-builder --win nsis --x64",
+    "verify-live": "node scripts/verify-live.mjs"
+  },
+  "author": "9SKY",
+  "license": "GPL-3.0-only",
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "0.28.2"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "linkedom": "^0.18.15"
+  },
+  "build": {
+    "appId": "com.ninthskygames.overlay",
+    "productName": "9SKY Overlay",
+    "copyright": "© 2026 9SKY",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      {
+        "from": ".pack/src",
+        "to": "src"
+      },
+      "data/**/*",
+      "builds/**/*",
+      "native/**/*",
+      "package.json",
+      "!**/*.map"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "9SKY-Overlay-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowElevation": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "9SKY Overlay",
+      "uninstallDisplayName": "9SKY Overlay",
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    },
+    "publish": null,
+    "electronLanguages": [
+      "en-US",
+      "tr"
+    ],
+    "toolsets": {
+      "nsis": "1.2.1"
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableCookieEncryption": true,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    }
+  },
+  "overrides": {
+    "linkedom": {
+      "htmlparser2": "^12.0.0"
+    },
+    "electron-updater": {
+      "semver": "^7.8.6"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/berkayerdinc/9sky-overlay.git"
+  },
+  "homepage": "https://ninthskygames.com/en/poe2/overlay"
+}

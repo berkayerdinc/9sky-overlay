@@ -1,0 +1,17 @@
+Item Class: Two Hand Maces
+Rarity: Rare
+Doom Smash
+Temple Maul
+--------
+Physical Damage: 120-210 (augmented)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.20
+--------
+Requires: Level 60
+--------
+Item Level: 82
+--------
+150% increased Physical Damage
+Adds 20 to 35 Physical Damage
++3 to Level of all Melee Skills
++40 to Strength

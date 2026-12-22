@@ -1,0 +1,15 @@
+Item Class: Wands
+Rarity: Rare
+Doom Whisper
+Withered Wand
+--------
+Requires: Level 28, 46 Int
+--------
+Item Level: 40
+--------
++2 to Level of all Chaos Spell Skills
++1 to Level of all Spell Skills
+34% increased Spell Damage
+14% increased Cast Speed
++38 to maximum Mana
++18% to Chaos Resistance

@@ -1,0 +1,20 @@
+name: Bug report
+description: Something doesn't work, or a price looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened?, description: What did you do, what did you expect, what did you see? }
+    validations: { required: true }
+  - type: textarea
+    id: item
+    attributes: { label: Item text, description: "If it's about an item: press Ctrl+C on it in the game and paste here.", render: text }
+  - type: input
+    id: version
+    attributes: { label: Overlay version, placeholder: "0.9.24 (Settings, bottom)" }
+    validations: { required: true }
+  - type: input
+    id: system
+    attributes: { label: Windows version and game language, placeholder: "Windows 11, English" }
+  - type: markdown
+    attributes: { value: "Issues are public. Please don't post your account name, e-mail or anything private." }

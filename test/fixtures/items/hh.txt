@@ -1,0 +1,15 @@
+Item Class: Belts
+Rarity: Unique
+Headhunter
+Heavy Belt
+--------
+Requires: Level 50
+--------
+Item Level: 80
+--------
+30% increased Stun Threshold (implicit)
+--------
++44 to maximum Life
++21 to Strength
++24 to Dexterity
+When you kill a Rare Monster, you gain its Modifiers for 60 seconds

@@ -1,0 +1,15 @@
+Item Class: Boots
+Rarity: Unique
+Bones of Ullr
+Lattice Sandals
+--------
+Energy Shield: 41 (augmented)
+--------
+Requires: Level 16, 25 Int
+--------
+Item Level: 28
+--------
+12% increased Movement Speed
+52% increased Energy Shield
++34 to maximum Life
+26% increased Reservation Efficiency of Skills which create Undead Minions

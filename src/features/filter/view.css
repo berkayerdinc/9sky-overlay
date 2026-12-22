@@ -1,0 +1,35 @@
+/* Loot filtresi: the item on the ground on the left, its rule on the right. The full-window root (.dolu) and the listbox are in crafting/view.css. */
+.dolu .flg { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .dolu .fltek { grid-template-columns: minmax(0, 1fr); }
+.flg .onz { padding: 28px 24px 32px 40px; } .flg .blk { overflow: visible; display: flex; flex-direction: column; min-width: 0; }
+.flg h3 { font-size: 18px; line-height: 24px; margin: 26px 0 6px; }
+.fon { position: relative; background: radial-gradient(ellipse at 50% 62%, #2b2620, #100d0a 72%); height: 200px; padding: 16px; }
+.yer1 { position: relative; z-index: 1; white-space: normal; max-width: 100%; }
+.fli { position: absolute; left: 50%; bottom: 50%; width: 10px; height: 50%; margin-left: -5px; background: linear-gradient(to top, var(--c), transparent); opacity: .75; }
+.flm { position: absolute; right: 16px; top: 14px; width: 32px; height: 32px; display: grid; place-items: center; }
+.fles { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-top: 18px; } .fles .nad { margin-top: 4px; } .fles .drm { font-size: 15px; line-height: 24px; }
+.flal { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; } .flal > span:first-child { color: var(--yazi2); }
+.flg .say .yv:disabled { opacity: .4; cursor: default; }
+.flgr { display: grid; gap: 2px; margin-top: 4px; }
+.flb { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; width: calc(100% + 24px); margin-left: -12px; padding: 9px 12px; border-radius: 12px; text-align: left; } .flb:hover { background: color-mix(in oklab, var(--kat) 60%, transparent); } .flb[aria-pressed=true] { background: var(--kat); } .flb .y2 { min-width: 0; overflow-wrap: anywhere; }
+.flk1 { font-weight: 650; } .flk1.giz { color: var(--yazi2); }
+.flc { display: grid; gap: 6px; padding: 8px 0 6px; } .flc li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 10px; align-items: start; } .flc li > .y2 { max-width: 170px; text-align: right; overflow-wrap: anywhere; } .flc li > span:first-of-type { overflow-wrap: anywhere; }
+.flc .ic { margin-top: 2px; } .flc .iyi .ic { color: var(--iyi); } .flc .zayif .ic { color: var(--zayif); } .flc .idare .ic { color: var(--idare); }
+.flbos { height: 100%; display: grid; align-content: center; justify-items: start; gap: 12px; max-width: 420px; } .flbos .ic { color: var(--isik); } .flbos p { font-size: 17px; line-height: 25px; }
+.flsk { flex: none; padding: 22px 40px 10px 20px; } .flsk .sec { max-width: 100%; }
+.flic { flex: 1; min-height: 0; overflow: hidden auto; padding: 10px 40px 24px 20px; } .flbs1 { margin-top: 14px; }
+.flic .baslik { margin-bottom: 8px; } .flic .baslik .y2 { overflow-wrap: anywhere; min-width: 0; }
+.flbic { gap: 0; } .flbic > li { min-height: 50px; gap: 16px; } .flbic > .alt1 { min-height: 44px; color: var(--yazi2); } .flg2 { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px 12px; } .flbic .sec { background: var(--gece); }
+.flr { padding: 0 12px; font-weight: 550; } .flr small { font-size: 13px; color: var(--yazi2); } .flsw { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1px #ffffff40; } .flsw.yok { background: linear-gradient(135deg, transparent 46%, var(--yazi3) 46% 54%, transparent 54%); box-shadow: inset 0 0 0 1.5px var(--yazi3); }
+.flp > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 2px 0 12px; } .flsb { width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 1px #ffffff40; } .flsb:hover, .flsb[aria-pressed=true] { box-shadow: inset 0 0 0 1px #ffffff40, 0 0 0 2px var(--ortu), 0 0 0 4px var(--isik); } .flh { width: 118px; height: 36px; background: var(--gece); padding: 0 14px; }
+.flno { width: 12px; height: 12px; border-radius: 50%; flex: none; } .flse { flex: none; }
+.flay { margin-top: 18px; } .flay.yalin { margin-left: -10px; margin-top: 10px; } .flay + p { margin-top: 8px; }
+.flsrc { margin-top: 8px; padding: 14px 16px; border-radius: 14px; background: var(--gece); font: 14px/21px ui-monospace, Consolas, monospace; color: var(--yazi2); white-space: pre-wrap; overflow-wrap: anywhere; } .flsrc span { display: inline-block; min-width: 48px; color: var(--yazi3); user-select: none; }
+.flic .sat, .flyok .sat { margin-top: 16px; } .flok { display: flex; gap: 10px; margin-top: 18px; font-weight: 650; } .flok .ic { color: var(--iyi); }
+.flau { display: grid; gap: 2px; margin: 16px -12px 0; } .flau button { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; padding: 9px 12px; border-radius: 12px; text-align: left; } .flau button:hover { background: color-mix(in oklab, var(--kat) 60%, transparent); } .flau button > span > b, .flkn b { display: block; font-weight: 650; } .flau .y2 { font-size: 14px; } .flau .y2 img { display: inline-block; vertical-align: -3px; } .flto { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.flkn { margin-top: 12px; } .flkn li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; } .flkn .y2 { font-size: 14px; }
+.flyol { overflow-wrap: anywhere; font-weight: 550; } .flu { display: flex; gap: 8px; align-items: center; } .flu .ic { color: var(--idare); } .fluy { margin-top: 8px; display: grid; gap: 4px; } .fluy b { margin-right: 10px; }
+.flic kbd, .flyok kbd { font-size: 16px; line-height: 38px; padding: 0 16px; border-radius: 12px; }
+.flks { flex: none; padding: 14px 40px 22px 20px; border-top: 1px solid color-mix(in oklab, var(--cizgi) 55%, transparent); } .flks .sat { margin: 0; } .flks p { margin-top: 10px; font-size: 14px; line-height: 20px; } .flks code { font: 600 14px ui-monospace, Consolas, monospace; color: var(--yazi); } .flde { display: inline-flex; gap: 7px; align-items: center; } .flde .ic { color: var(--idare); }
+.flyok { padding: 36px 40px 40px; } .flyok > h2 { font-size: 40px; line-height: 42px; font-weight: 800; letter-spacing: -.025em; } .flyok h3 { font-size: 18px; margin-top: 34px; } .flbk { margin-top: 30px; } .flyok .gs { max-width: 420px; margin-top: 16px; }
+@media (max-width: 1100px) { .flg .onz { padding-left: 28px; } .flsk .sec button { padding: 0 10px; } .flsk, .flic, .flks { padding-right: 24px; } }
+@media (max-width: 900px) { .dolu .flg { grid-template-columns: minmax(0, 330px) minmax(0, 1fr); } .flg .onz { padding: 22px 16px 24px 24px; } .fon { height: 170px; } .flsk { padding: 18px 20px 8px 12px; } .flsk .sec button { padding: 0 8px; font-size: 14px; } .flic { padding: 8px 20px 20px 12px; } .flks { padding: 12px 20px 16px 12px; } .flc li { grid-template-columns: 18px minmax(0, 1fr); } .flc li > .y2 { grid-column: 2; text-align: left; max-width: none; } .flbic .sec button { padding: 0 10px; } .flyok { padding: 26px 24px; } .flyok > h2 { font-size: 32px; line-height: 36px; } }

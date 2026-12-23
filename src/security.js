@@ -8,13 +8,15 @@ const KEYS = require("./update-keys.json");
 /* ---------- updates ---------- */
 /** The exact bytes that are signed: a changed version, file name, size or hash breaks the signature. */
 const updateText = (u) => JSON.stringify(["9sky-overlay", String(u.version), String(u.file), Number(u.size), String(u.sha512)]);
+/** The file an installed app updates from: the installer on Windows, the zipped app on a Mac (people download the .dmg). */
+const releaseFile = (version, platform = process.platform) => (platform === "darwin" ? `9SKY-Overlay-${version}-mac.zip` : `9SKY-Overlay-Setup-${version}.exe`);
 /** null when `info` (latest.yml) is a release signed by us, else the reason it isn't. */
-function untrusted(info, keys = KEYS) {
+function untrusted(info, keys = KEYS, platform = process.platform) {
   try {
     if (!/^\d+\.\d+\.\d+$/.test(info?.version ?? "")) return "version";
     if (info.packages || !Array.isArray(info.files) || info.files.length !== 1) return "files";
     const f = info.files[0];
-    if (f.url !== `9SKY-Overlay-Setup-${info.version}.exe` || info.path !== f.url) return "file name";
+    if (f.url !== releaseFile(info.version, platform) || info.path !== f.url) return "file name";
     if (Buffer.from(String(f.sha512), "base64").length !== 64 || info.sha512 !== f.sha512) return "hash";
     const key = Object.hasOwn(keys, info.sky?.key) ? keys[info.sky.key] : null;
     if (!key || typeof info.sky.sig !== "string") return "no signature";
@@ -90,4 +92,4 @@ function lockDown({ app, ipcMain, session, srcDir }) {
 /** One chat line for the game: no line breaks or control characters (each would send another line), at most 500 characters. */
 const chatLine = (s) => String(s ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ").trimStart().slice(0, 500);
 
-module.exports = { updateText, untrusted, sameFile, linkRule, lockDown, ownPage, chatLine };
+module.exports = { releaseFile, updateText, untrusted, sameFile, linkRule, lockDown, ownPage, chatLine };

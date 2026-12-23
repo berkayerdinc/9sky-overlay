@@ -1,13 +1,14 @@
 {
   "name": "9sky-overlay",
   "productName": "9SKY Overlay",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Path of Exile 2 overlay: price checks, build coaching and trade requests",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
     "test": "node test/run.mjs",
     "dist:win": "node scripts/pack-src.mjs && electron-builder --win nsis --x64",
+    "dist:mac": "node scripts/pack-src.mjs && electron-builder --mac dmg --arm64",
     "verify-live": "node scripts/verify-live.mjs"
   },
   "author": "9SKY",
@@ -53,6 +54,32 @@
       "icon": "build/icon.ico",
       "artifactName": "9SKY-Overlay-Setup-${version}.${ext}"
     },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.utilities",
+      "artifactName": "9SKY-Overlay-${version}-mac.${ext}",
+      "minimumSystemVersion": "13.0",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "notarize": false,
+      "extendInfo": {
+        "NSHumanReadableCopyright": "© 2026 9SKY"
+      }
+    },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
@@ -80,6 +107,30 @@
       "enableCookieEncryption": true,
       "enableEmbeddedAsarIntegrityValidation": true,
       "onlyLoadAppFromAsar": true
+    },
+    "dmg": {
+      "title": "9SKY Overlay",
+      "background": "build/dmg/arka.tiff",
+      "icon": "build/icon.png",
+      "iconSize": 104,
+      "iconTextSize": 13,
+      "window": {
+        "width": 720,
+        "height": 480
+      },
+      "contents": [
+        {
+          "x": 170,
+          "y": 300,
+          "type": "file"
+        },
+        {
+          "x": 550,
+          "y": 336,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
     }
   },
   "overrides": {

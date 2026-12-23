@@ -52,8 +52,8 @@ export function register(ctx) {
   }
   function open() {
     if (win && !win.isDestroyed()) { push(); win.showInactive(); ctx.send("cheatsheet", list()); return; }
-    win = new BrowserWindow({ ...bounds(), frame: false, transparent: true, resizable: false, focusable: false, skipTaskbar: true, alwaysOnTop: true, show: false, hasShadow: false, webPreferences: { preload: path.join(ctx.ROOT, "src/preload.js") } });
-    win.setAlwaysOnTop(true, "screen-saver");
+    win = new BrowserWindow({ ...ctx.PANEL, ...bounds(), frame: false, transparent: true, resizable: false, focusable: false, skipTaskbar: true, alwaysOnTop: true, show: false, hasShadow: false, webPreferences: { preload: path.join(ctx.ROOT, "src/preload.js") } });
+    ctx.overGame(win).setAlwaysOnTop(true, "screen-saver");
     win.setIgnoreMouseEvents(true, { forward: true });
     ctx.reapWhenHidden(win, 5 * 60e3);
     win.loadFile(path.join(ctx.ROOT, "src/features/cheatsheet/sheet.html"));

@@ -6,6 +6,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const sec = require("./security.js");
+const mac = require("./mac.js");
+mac.shortcuts(globalShortcut);
 sec.lockDown({ app, ipcMain, session, srcDir: __dirname }); // before any handler or window
 
 let mod; // ESM helpers (item.js, log.js)
@@ -294,8 +296,15 @@ function watchClipboard() {
   clipboard.readText().then((t) => { lastClip = t ?? ""; busy = false; }, () => { busy = false; });
   // On Windows the clipboard is read only while Path of Exile 2 is running (checked every 5 s); with
   // the game closed nothing is read. When the game starts, what is already copied counts as old.
-  let gameOn = process.platform !== "win32";
-  if (!gameOn) {
+  // The same on a Mac, by the list of running programs. (Development runs without the game: always on.)
+  let gameOn = !app.isPackaged && process.platform !== "win32";
+  if (!gameOn && mac.MAC) {
+    const look = () => mac.running((on) => {
+      if (on && !gameOn) { clipboard.readText().then((t) => { lastClip = t ?? ""; gameOn = true; }, () => { gameOn = true; }); if (!state.logFile || !fs.existsSync(state.logFile)) startLog(); }
+      else if (!on) gameOn = false;
+    });
+    look(); setInterval(look, 5000);
+  } else if (!gameOn) {
     const look = () => require("node:child_process").execFile("tasklist", ["/FO", "CSV", "/NH"], { windowsHide: true, maxBuffer: 4 << 20 }, (err, out) => {
       const on = !err && /"PathOfExile[^"]*\.exe"/i.test(out);
       if (on && !gameOn) { clipboard.readText().then((t) => { lastClip = t ?? ""; gameOn = true; }, () => { gameOn = true; }); gameStarted(); }
@@ -536,8 +545,8 @@ function showPopup(v) {
   const w = 440, h = 600;
   const x = Math.min(p.x + 24, d.x + d.width - w - 8), y = Math.min(Math.max(p.y - 20, d.y + 8), d.y + d.height - h - 8);
   if (!pop || pop.isDestroyed()) {
-    pop = new BrowserWindow({ width: w, height: h, x, y, frame: false, transparent: true, resizable: false, focusable: false, skipTaskbar: true, alwaysOnTop: true, show: false, webPreferences: { preload: path.join(__dirname, "preload.js") } });
-    pop.setAlwaysOnTop(true, "screen-saver");
+    pop = new BrowserWindow({ ...mac.PANEL, width: w, height: h, x, y, frame: false, transparent: true, resizable: false, focusable: false, skipTaskbar: true, alwaysOnTop: true, show: false, webPreferences: { preload: path.join(__dirname, "preload.js") } });
+    mac.overGame(pop).setAlwaysOnTop(true, "screen-saver");
     reapWhenHidden(pop, 3 * 60e3);
     // Click-through except over the action buttons: the popup tells us when the mouse is on them.
     pop.setIgnoreMouseEvents(true, { forward: true });
@@ -678,8 +687,8 @@ function createWindow() {
   if (!state.tall) { const k = state.collapsed && state.fullBounds ? "fullBounds" : "bounds", b = state[k], a = b && screen.getDisplayMatching(b).workArea; if (b && !(k === "bounds" && state.collapsed)) state[k] = { ...b, height: Math.min(Math.max(b.height, Math.round(b.width * 0.688)), a.height - 16) }; state.tall = true; save(); }
   state.pinnedWin ??= true;
   const b = state.pinnedWin ? pinnedAt(state.bounds) : state.bounds;
-  win = new BrowserWindow({ ...b, minWidth: MIN_W, minHeight: 200, frame: false, transparent: true, alwaysOnTop: true, skipTaskbar: false, title: "9SKY Overlay", webPreferences: { preload: path.join(__dirname, "preload.js") } });
-  win.setAlwaysOnTop(true, "screen-saver");
+  win = new BrowserWindow({ ...mac.PANEL, ...b, minWidth: MIN_W, minHeight: 200, frame: false, transparent: true, alwaysOnTop: true, skipTaskbar: false, title: "9SKY Overlay", webPreferences: { preload: path.join(__dirname, "preload.js") } });
+  mac.overGame(win).setAlwaysOnTop(true, "screen-saver");
   win.loadFile(path.join(__dirname, "ui.html"));
   const keep = () => { state.bounds = win.getBounds(); save(); };
   win.on("moved", keep); win.on("resized", keep);
@@ -707,7 +716,7 @@ const hooks = {};
 async function loadFeatureMains() {
   const ctx = { hooks, ipcMain, app, BrowserWindow, screen, globalShortcut, clipboard, shell, dialog, net, session, path, fs, ROOT, SITE, USER, load, mod,
     get state() { return state; }, save: () => save(), send: (ch, d) => send(ch, d), flash: (m) => flash(m), L: (a, b) => L(a, b), lang: () => state.lang ?? "tr",
-    artOf, reapWhenHidden, alem: () => alem(), onLog: (fn) => logSubs.push(fn), mainWindow: () => win, tradeInit: () => tradeInit(), openTradeSite: (u) => openTradeSite(u), visited: (l) => trades?.visit({ ...l, league: mod.trade.marketData?.().league, art: artOf(l.item) }), queued: (fn) => queued(fn), chat: () => chat, lastItem: () => lastJudged?.item ?? null };
+    artOf, reapWhenHidden, PANEL: mac.PANEL, overGame: mac.overGame, macGameDir: mac.MAC ? mac.gameDir : null, alem: () => alem(), onLog: (fn) => logSubs.push(fn), mainWindow: () => win, tradeInit: () => tradeInit(), openTradeSite: (u) => openTradeSite(u), visited: (l) => trades?.visit({ ...l, league: mod.trade.marketData?.().league, art: artOf(l.item) }), queued: (fn) => queued(fn), chat: () => chat, lastItem: () => lastJudged?.item ?? null };
   for (const name of featureList()) {
     const f = path.join(FEATURE_DIR, name, "main.mjs");
     if (!fs.existsSync(f)) continue;
@@ -746,8 +755,8 @@ function showTradeWin() {
     const area = screen.getPrimaryDisplay().workArea;
     const pos = state.tradeWinPos ?? { x: area.x + area.width - 420, y: area.y + 90 };
     // Not focusable: clicking it leaves the focus in the game, so the chat commands land there.
-    tradeWin = new BrowserWindow({ x: pos.x, y: pos.y, width: 400, height: 220, frame: false, transparent: true, resizable: false, focusable: false, skipTaskbar: true, alwaysOnTop: true, show: false, webPreferences: { preload: path.join(__dirname, "preload.js") } });
-    tradeWin.setAlwaysOnTop(true, "screen-saver");
+    tradeWin = new BrowserWindow({ ...mac.PANEL, x: pos.x, y: pos.y, width: 400, height: 220, frame: false, transparent: true, resizable: false, focusable: false, skipTaskbar: true, alwaysOnTop: true, show: false, webPreferences: { preload: path.join(__dirname, "preload.js") } });
+    mac.overGame(tradeWin).setAlwaysOnTop(true, "screen-saver");
     reapWhenHidden(tradeWin, 5 * 60e3);
     tradeWin.loadFile(path.join(__dirname, "tradewin.html"));
     tradeWin.webContents.on("did-finish-load", () => { sendTrades(); tradeWin.showInactive(); });
@@ -769,7 +778,7 @@ ipcMain.handle("trade-act", async (_e, id, cmd) => {
   trades.touch(id);
   const res = await chat.send(make(r));
   if (res.ok) { if (cmd === "sold") trades.cancel(id); return { ok: true }; }
-  return { ok: false, msg: res.error === "windows" ? L("Komutlar yalnızca Windows'ta oyuna yazılır.", "Commands are typed into the game on Windows only.") : res.error === "nogame" ? L("Oyun penceresi bulunamadı.", "The game window wasn't found.") : L("Komut gönderilemedi, tekrar dene.", "The command couldn't be sent, try again.") };
+  return { ok: false, msg: res.error === "windows" ? L("Mac'te sohbet komutlarını henüz oyuna yazamıyoruz: Windows'ta çalışıyor.", "On a Mac we can't type chat commands into the game yet: this works on Windows.") : res.error === "nogame" ? L("Oyun penceresi bulunamadı.", "The game window wasn't found.") : L("Komut gönderilemedi, tekrar dene.", "The command couldn't be sent, try again.") };
 });
 // Trade history for the Ticaret view: rows, totals per currency for a period, CSV export.
 ipcMain.handle("trade-history", (_e, days) => ({ history: trades.history(), summary: mod.trades.summary(trades.history(), days) }));
@@ -791,7 +800,8 @@ const tr = () => (state.lang ?? "tr") === "tr";
 const L = (t, e) => (tr() ? t : e);
 let tray = null;
 function createTray() {
-  tray = new Tray(nativeImage.createFromPath(path.join(__dirname, "tray.png")));
+  const pic = nativeImage.createFromPath(path.join(__dirname, "tray.png"));
+  tray = new Tray(mac.MAC ? pic.resize({ height: 18 }) : pic); // the Mac menu bar is 22 pt tall
   tray.setToolTip("9SKY Overlay");
   const menu = () => Menu.buildFromTemplate([
     { label: tr() ? "Göster / gizle" : "Show / hide", click: () => (win.isVisible() && !win.isMinimized() ? win.hide() : (win.restore(), win.show())) },
@@ -838,8 +848,9 @@ function startUpdater() {
   updater.allowDowngrade = false;
   updater.allowPrerelease = false;
   updater.disableWebInstaller = true;
-  const install = updater.install.bind(updater);
-  updater.install = (...a) => { if (trusted && sec.sameFile(updater.installerPath, trusted)) return install(...a); updLog("install refused: not the signed file"); refuse(); return false; };
+  // On a Mac the system's own updater (Squirrel) swaps the app and refuses anything not signed with our Developer ID.
+  const install = updater.install?.bind(updater);
+  if (install) updater.install = (...a) => { if (trusted && sec.sameFile(updater.installerPath, trusted)) return install(...a); updLog("install refused: not the signed file"); refuse(); return false; };
   // R2 doesn't answer multi-range requests: the "differential" try always failed before the full download.
   updater.disableDifferentialDownload = true;
   updater.on("checking-for-update", () => updSend({ state: "checking" }));
@@ -854,7 +865,7 @@ function startUpdater() {
   // Install pressed while a newer version was still coming down: it installs as soon as that one is ready.
   updater.on("update-downloaded", (i) => {
     if (!trusted || i.version !== trusted.version || !sec.sameFile(i.downloadedFile, trusted)) { updLog("refused: the download is not the signed file"); trusted = null; return refuse(); }
-    updater.autoInstallOnAppQuit = state.autoUpdate !== false; updater.addQuitHandler();
+    updater.autoInstallOnAppQuit = state.autoUpdate !== false; updater.addQuitHandler?.();
     updSend({ state: "ready", version: i.version }); if (installWhenReady) { installWhenReady = false; updLog(`install ${i.version} (newest)`); setImmediate(() => updater.quitAndInstall(true, true)); } });
   updater.on("update-not-available", () => updSend({ state: "latest", checked: Date.now() }));
   updater.on("error", (e) => updSend({ state: "error", msg: String(e?.message ?? e).slice(0, 200) }));
@@ -1169,11 +1180,12 @@ ipcMain.handle("open", async (_e, url) => {
 });
 // The game's own Build Planner (PoE2 1.0): .build files in Documents/My Games/Path of Exile 2/BuildPlanner
 // show on the in-game passive tree (P) with a stage picker, gems by level and item notes.
-const plannerDir = () => path.join(app.getPath("documents"), "My Games", "Path of Exile 2", "BuildPlanner");
+const plannerDir = () => (mac.MAC ? path.join(mac.gameDir() ?? path.join(USER(), "game-files"), "BuildPlanner") : path.join(app.getPath("documents"), "My Games", "Path of Exile 2", "BuildPlanner"));
 ipcMain.handle("install-native", () => {
   const b = builds()[state.build];
   const src = b?.native && [path.join(ROOT, "native", b.native), userNative(b.native)].find((d) => fs.existsSync(d));
   if (!src || !fs.existsSync(src)) return { ok: false, msg: L("Bu build için oyun dosyası yok.", "This build has no game files.") };
+  if (mac.MAC && !mac.gameDir()) return { ok: false, msg: L("Oyunun klasörü bulunamadı. Path of Exile 2'yi bir kez açıp tekrar dene.", "The game's folder wasn't found. Start Path of Exile 2 once, then try again.") };
   fs.mkdirSync(plannerDir(), { recursive: true });
   const files = fs.readdirSync(src).filter((f) => f.endsWith(".build"));
   for (const f of files) fs.writeFileSync(path.join(plannerDir(), f), fs.readFileSync(path.join(src, f)));
@@ -1272,7 +1284,7 @@ function openTradeSite(url) {
   if (siteWin && !siteWin.isDestroyed()) { siteWin.loadURL(url).catch(() => {}); siteWin.show(); siteWin.focus(); return; }
   const a = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
   siteWin = new BrowserWindow({ width: Math.min(1240, a.width - 40), height: Math.min(860, a.height - 40), minWidth: 480, minHeight: 360, autoHideMenuBar: true, backgroundColor: "#0c0a08", webPreferences: { partition: "persist:poe", sandbox: true, contextIsolation: true, nodeIntegration: false } });
-  siteWin.setAlwaysOnTop(true, "screen-saver");
+  mac.overGame(siteWin).setAlwaysOnTop(true, "screen-saver");
   // No address bar: the title names the site the page really comes from, so a password is never typed blind.
   const host = () => { try { return new URL(siteWin.webContents.getURL()).host; } catch { return ""; } };
   const title = () => { if (!siteWin.isDestroyed()) siteWin.setTitle(`${L("Trade sitesi", "Trade site")} · ${host()}`); };
@@ -1291,5 +1303,5 @@ ipcMain.handle("quit", () => app.quit());
 // The panel's ✕: quits, or with "close to tray" on (Settings) hides the panel; the tray icon brings it back.
 ipcMain.handle("close-win", () => (state.closeToTray ? win.hide() : app.quit()));
 ipcMain.handle("set-close-to-tray", (_e, on) => { state.closeToTray = !!on; save(); return snapshot(); });
-ipcMain.handle("minimize", () => win.minimize());
+ipcMain.handle("minimize", () => (mac.MAC ? win.hide() : win.minimize())); // a Mac panel has no Dock tile to go to: the menu bar icon or Ctrl+Alt+H brings it back
 app.on("will-quit", () => { globalShortcut.unregisterAll(); chat?.stop(); });

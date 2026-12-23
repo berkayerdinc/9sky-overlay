@@ -4,9 +4,9 @@
 
 ### A free, open source overlay for Path of Exile 2.<br>Price checks, build coaching and trade, on top of your game.
 
-<a href="https://ninthskygames.com/en/poe2/overlay"><img src="images/btn-download.png" height="48" alt="Download for Windows"></a> &nbsp;<a href="https://discord.gg/juEWx3DKsn"><img src="images/btn-discord.png" height="48" alt="Join the Discord"></a> &nbsp;<a href="https://buymeacoffee.com/berkayerdinc"><img src="images/btn-coffee.png" height="48" alt="Buy me a coffee"></a>
+<a href="https://ninthskygames.com/en/poe2/overlay"><img src="images/btn-download.png" height="48" alt="Download for Windows"></a> &nbsp;<a href="https://ninthskygames.com/api/overlay/download?os=mac"><img src="images/btn-mac.png" height="48" alt="Download for Mac (Beta)"></a> &nbsp;<a href="https://discord.gg/juEWx3DKsn"><img src="images/btn-discord.png" height="48" alt="Join the Discord"></a> &nbsp;<a href="https://buymeacoffee.com/berkayerdinc"><img src="images/btn-coffee.png" height="48" alt="Buy me a coffee"></a>
 
-![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-00b8cc) ![Path of Exile 2 1.0](https://img.shields.io/badge/PoE2-1.0-b3372f) ![Free, no ads](https://img.shields.io/badge/free-no%20ads-2ea043) ![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-7a5cff)
+![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-00b8cc) ![macOS 13 and later, beta](https://img.shields.io/badge/macOS-13%2B%20beta-00b8cc) ![Path of Exile 2 1.0](https://img.shields.io/badge/PoE2-1.0-b3372f) ![Free, no ads](https://img.shields.io/badge/free-no%20ads-2ea043) ![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-7a5cff)
 
 [Releases](../../releases) · [What's new](CHANGELOG.md) · [Report a bug](../../issues/new/choose) · [Türkçe](#-türkçe)
 
@@ -62,12 +62,15 @@ Also inside: live economy, regex builder, cheat sheets, drawing on screen, speed
 
 ## 🚀 Install
 
-1. [**Download the installer**](https://ninthskygames.com/en/poe2/overlay) (about 115 MB) and run it. No admin rights needed.
+1. **Windows:** [download the installer](https://ninthskygames.com/en/poe2/overlay) (about 115 MB) and run it. No admin rights needed.<br>**Mac (Beta):** [download the .dmg](https://ninthskygames.com/api/overlay/download?os=mac) (about 130 MB), open it and drag the app to the Applications folder. macOS 13 or later on an M-series chip.
 2. In the game: **Options → Graphics → Display mode → Windowed Fullscreen**.
 3. Pick your build and press <kbd>Ctrl</kbd> + <kbd>C</kbd> on any item.
 
 > [!NOTE]
 > Windows SmartScreen may say "Windows protected your PC", because the installer has no paid code-signing certificate yet. Download it only from **ninthskygames.com** or from this repository's [Releases](../../releases): both are the same file, and each release lists its SHA-256 so you can compare.
+
+> [!TIP]
+> The Mac version is a beta: signed with our Apple Developer ID and checked by Apple. Trade chat commands (invite, trade, thanks) aren't typed into the game on a Mac yet. Tell us what works and what doesn't in [Issues](../../issues/new/choose) or on [Discord](https://discord.gg/juEWx3DKsn).
 
 Updates arrive by themselves. Your settings and builds stay as they are.
 
@@ -107,7 +110,7 @@ npm install
 npm start
 ```
 
-`npm test` runs every offline check. The overlay is made for Windows; it also starts on macOS and Linux for development, without the parts that talk to the game.
+`npm test` runs every offline check. The overlay is made for Windows and, as a beta, macOS; it also starts on Linux for development, without the parts that talk to the game.
 
 Two things differ from the installer: a copy you build yourself doesn't update by itself and isn't signed by us, and it reads English item texts only, because the tables for the other game languages ship with the installer. Guides load from ninthskygames.com either way.
 
@@ -124,7 +127,7 @@ You need no 9SKY account. Signing in to trade is optional and happens on pathofe
 </details>
 
 <details><summary><b>Does it work on PS5, Xbox, Mac or Linux?</b></summary><br>
-No, Windows 10 and 11 only. On a console, <a href="https://ninthskygames.com/en/poe2/vision">9SKY Vision</a> (Android) prices an item from a photo of your screen.
+There is a <b>Mac beta</b> (macOS 13 or later, M-series chip). It doesn't run on consoles or Linux. On a console, <a href="https://ninthskygames.com/en/poe2/vision">9SKY Vision</a> (Android) prices an item from a photo of your screen.
 </details>
 
 <details><summary><b>Is it open source?</b></summary><br>
@@ -141,7 +144,7 @@ A ⭐ on this page helps other players find it. Found a wrong price or have an i
 
 ## 🇹🇷 Türkçe
 
-9SKY Overlay, Path of Exile 2 için ücretsiz bir Windows overlay'idir. Eşyanın üzerinde <kbd>Ctrl</kbd> + <kbd>C</kbd>'ye bas: tahmini fiyatını ve build'ine uyup uymadığını hemen gör. Build rehberin, ana hikâye adımların ve ticaret isteklerin de oyunun üzerinde. Arayüzü Türkçe, reklamı yok, Overwolf gerekmez. Katkı vermek istersen [bir kahve ısmarlayabilirsin](https://buymeacoffee.com/berkayerdinc).
+9SKY Overlay, Path of Exile 2 için ücretsiz bir Windows ve Mac (Beta) overlay'idir. Eşyanın üzerinde <kbd>Ctrl</kbd> + <kbd>C</kbd>'ye bas: tahmini fiyatını ve build'ine uyup uymadığını hemen gör. Build rehberin, ana hikâye adımların ve ticaret isteklerin de oyunun üzerinde. Arayüzü Türkçe, reklamı yok, Overwolf gerekmez. Katkı vermek istersen [bir kahve ısmarlayabilirsin](https://buymeacoffee.com/berkayerdinc).
 
 Kodu açık: ne yaptığını, hangi isteği gönderdiğini kendin görebilirsin. Fiyat sorguları hesabını kullanmaz, giriş yalnızca resmî trade sitesi için ve isteğe bağlıdır.
 
@@ -149,9 +152,9 @@ Kodu açık: ne yaptığını, hangi isteği gönderdiğini kendin görebilirsin
 
 🎬 **[Filmi izle](https://youtu.be/KyBRN8N7ejk)** (8 dakika)
 
-**[Windows için indir](https://ninthskygames.com/tr/poe2/overlay)** · [Sürümler](../../releases) · Hata bildirimlerini Türkçe de yazabilirsin.
+**[Windows için indir](https://ninthskygames.com/tr/poe2/overlay)** · **[Mac için indir (Beta)](https://ninthskygames.com/api/overlay/download?os=mac)** · [Sürümler](../../releases) · Hata bildirimlerini Türkçe de yazabilirsin.
 
-<a href="https://ninthskygames.com/tr/poe2/overlay"><img src="images/btn-indir.png" height="48" alt="Windows için indir"></a> &nbsp;<a href="https://buymeacoffee.com/berkayerdinc"><img src="images/btn-kahve.png" height="48" alt="Bir kahve ısmarla"></a>
+<a href="https://ninthskygames.com/tr/poe2/overlay"><img src="images/btn-indir.png" height="48" alt="Windows için indir"></a> &nbsp;<a href="https://ninthskygames.com/api/overlay/download?os=mac"><img src="images/btn-mac-tr.png" height="48" alt="Mac için indir (Beta)"></a> &nbsp;<a href="https://buymeacoffee.com/berkayerdinc"><img src="images/btn-kahve.png" height="48" alt="Bir kahve ısmarla"></a>
 
 ## Credits
 

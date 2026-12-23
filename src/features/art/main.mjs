@@ -21,8 +21,8 @@ export function register(ctx) {
   function open() {
     const d = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).bounds;
     if (!win || win.isDestroyed()) {
-      win = new BrowserWindow({ ...d, frame: false, transparent: true, resizable: false, movable: false, minimizable: false, maximizable: false, fullscreenable: false, skipTaskbar: true, alwaysOnTop: true, show: false, hasShadow: false, enableLargerThanScreen: true, webPreferences: { preload: path.join(ctx.ROOT, "src/preload.js") } });
-      win.setAlwaysOnTop(true, "screen-saver");
+      win = new BrowserWindow({ ...ctx.PANEL, ...d, frame: false, transparent: true, resizable: false, movable: false, minimizable: false, maximizable: false, fullscreenable: false, skipTaskbar: true, alwaysOnTop: true, show: false, hasShadow: false, enableLargerThanScreen: true, webPreferences: { preload: path.join(ctx.ROOT, "src/preload.js") } });
+      ctx.overGame(win).setAlwaysOnTop(true, "screen-saver");
       ctx.reapWhenHidden(win, 10 * 60e3);
       win.loadFile(path.join(ctx.ROOT, "src/features/art/art.html"));
       win.webContents.on("did-finish-load", () => { push(); win.show(); win.focus(); });

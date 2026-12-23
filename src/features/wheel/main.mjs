@@ -14,8 +14,8 @@ export function register(ctx) {
     const p = screen.getCursorScreenPoint();
     const b = { x: Math.round(p.x - SIZE / 2), y: Math.round(p.y - SIZE / 2), width: SIZE, height: SIZE };
     if (!wheel || wheel.isDestroyed()) {
-      wheel = new BrowserWindow({ ...b, frame: false, transparent: true, resizable: false, focusable: false, skipTaskbar: true, alwaysOnTop: true, show: false, hasShadow: false, webPreferences: { preload: path.join(ctx.ROOT, "src/preload.js") } });
-      wheel.setAlwaysOnTop(true, "screen-saver");
+      wheel = new BrowserWindow({ ...ctx.PANEL, ...b, frame: false, transparent: true, resizable: false, focusable: false, skipTaskbar: true, alwaysOnTop: true, show: false, hasShadow: false, webPreferences: { preload: path.join(ctx.ROOT, "src/preload.js") } });
+      ctx.overGame(wheel).setAlwaysOnTop(true, "screen-saver");
       ctx.reapWhenHidden(wheel, 2 * 60e3);
       wheel.loadFile(path.join(ctx.ROOT, "src/features/wheel/wheel.html"));
       wheel.webContents.on("did-finish-load", () => { push(); wheel.showInactive(); });

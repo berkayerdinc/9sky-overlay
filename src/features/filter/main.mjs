@@ -17,8 +17,8 @@ export function register(ctx) {
 
   /* ---------- where the filters are ---------- */
   // Windows: Documents\My Games\Path of Exile 2 (Electron's Documents follows a OneDrive move).
-  // Elsewhere (development): SKY_FILTER_DIR or a test folder in the profile.
-  const gameDir = () => process.env.SKY_FILTER_DIR || cfg().dir || (process.platform === "win32" ? path.join(app.getPath("documents"), "My Games", "Path of Exile 2") : path.join(ctx.USER(), "filter-test"));
+  // Mac: ~/Library/Application Support/Path of Exile 2 (mac.js). Elsewhere (development): SKY_FILTER_DIR or a test folder in the profile.
+  const gameDir = () => process.env.SKY_FILTER_DIR || cfg().dir || (process.platform === "win32" ? path.join(app.getPath("documents"), "My Games", "Path of Exile 2") : ctx.macGameDir?.() ?? path.join(ctx.USER(), "filter-test"));
   function files() {
     const dir = gameDir();
     try {

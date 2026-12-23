@@ -62,8 +62,8 @@ export function register(ctx) {
     if (mini && !mini.isDestroyed()) return;
     const area = screen.getPrimaryDisplay().workArea;
     const x = D.mini.x ?? area.x + area.width - 250, y = D.mini.y ?? area.y + 40;
-    mini = new BrowserWindow({ x, y, width: 230, height: 92, frame: false, transparent: true, resizable: false, focusable: false, skipTaskbar: true, alwaysOnTop: true, show: false, webPreferences: { preload: path.join(ctx.ROOT, "src/preload.js") } });
-    mini.setAlwaysOnTop(true, "screen-saver");
+    mini = new BrowserWindow({ ...ctx.PANEL, x, y, width: 230, height: 92, frame: false, transparent: true, resizable: false, focusable: false, skipTaskbar: true, alwaysOnTop: true, show: false, webPreferences: { preload: path.join(ctx.ROOT, "src/preload.js") } });
+    ctx.overGame(mini).setAlwaysOnTop(true, "screen-saver");
     mini.loadFile(path.join(ctx.ROOT, "src/features/speedrun/mini.html"));
     mini.webContents.on("did-finish-load", () => { mini.webContents.send("speedrun", view()); mini.showInactive(); });
     mini.on("moved", () => { const b = mini.getBounds(); D.mini.x = b.x; D.mini.y = b.y; save(); });

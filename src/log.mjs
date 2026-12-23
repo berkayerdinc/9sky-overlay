@@ -2,6 +2,7 @@
 // trackers) follows zone and level; nothing else about the game is read.
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import { parseTradeLine } from "./trades.mjs";
 
 const CANDIDATES = [
@@ -23,6 +24,18 @@ export const steamLibraries = (vdf) => [...String(vdf).matchAll(/"path"\s+"([^"]
 /** Install folders of Path of Exile 2 in Epic manifests (JSON .item files). */
 export const epicInstalls = (manifests) => manifests.map((t) => { try { const j = JSON.parse(t); return /Path of Exile 2/i.test(j.DisplayName ?? "") ? String(j.InstallLocation ?? "").replace(/\\/g, "/") : null; } catch { return null; } }).filter(Boolean);
 export const logFromExe = (exe) => (exe ? path.join(path.dirname(exe), "logs", "Client.txt") : null);
+/*
+ * On a Mac: the native client's own folder, its Steam copy in any Steam library, and the Windows client under CrossOver.
+ * The native client writes to Cache/Logs (found by the Exiled Exchange 2 project, pull request 1099, Dec 2026).
+ */
+export function macLogs({ home = os.homedir(), exists = fs.existsSync, read = (p) => fs.readFileSync(p, "utf8"), list = (d) => fs.readdirSync(d) } = {}) {
+  const S = `${home}/Library/Application Support`, both = (d) => [`${d}/Cache/Logs/Client.txt`, `${d}/${LOG}`], out = both(`${S}/${GAME}`);
+  const libs = [`${S}/Steam`, "/Users/Shared/SteamLibrary"];
+  try { const vdf = `${S}/Steam/steamapps/libraryfolders.vdf`; if (exists(vdf)) libs.push(...steamLibraries(read(vdf))); } catch {}
+  for (const l of libs) out.push(...both(`${l}/steamapps/common/${GAME}`));
+  try { for (const b of list(`${S}/CrossOver/Bottles`)) for (const d of [`Program Files (x86)/Steam/steamapps/common/${GAME}`, `Program Files (x86)/Grinding Gear Games/${GAME}`]) out.push(`${S}/CrossOver/Bottles/${b}/drive_c/${d}/${LOG}`); } catch {}
+  return [...new Set(out)];
+}
 export function logCandidates({ exists = fs.existsSync, read = (p) => fs.readFileSync(p, "utf8"), list = (d) => fs.readdirSync(d) } = {}) {
   const out = [...CANDIDATES];
   for (const steam of ["C:/Program Files (x86)/Steam", "C:/Program Files/Steam"]) {
@@ -34,7 +47,7 @@ export function logCandidates({ exists = fs.existsSync, read = (p) => fs.readFil
   for (const d of "CDEFGH") for (const dir of [`${GAME}`, `Games/${GAME}`, `SteamLibrary/steamapps/common/${GAME}`, `Steam/steamapps/common/${GAME}`, `Epic Games/PathOfExile2`, `Program Files/Epic Games/PathOfExile2`, `Grinding Gear Games/${GAME}`]) out.push(`${d}:/${dir}/${LOG}`);
   return [...new Set(out)];
 }
-export const findLog = (io) => logCandidates(io).find((p) => (io?.exists ?? fs.existsSync)(p)) ?? null;
+export const findLog = (io) => (process.platform === "darwin" && !io ? macLogs() : logCandidates(io)).find((p) => (io?.exists ?? fs.existsSync)(p)) ?? null;
 
 // Level-ups in other game languages ("Name (Lich) artık 31. seviyede"), from the client's own
 // strings (l10n index.json → setLangs).

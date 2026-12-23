@@ -13,14 +13,14 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sky-sec-"));
 const file = path.join(dir, "x.exe"), body = Buffer.alloc(3e6, 7); fs.writeFileSync(file, body);
 const sha512 = createHash("sha512").update(body).digest("base64"), url = "9SKY-Overlay-Setup-1.2.3.exe";
 const make = (o = {}, k = mine.privateKey) => { const u = { version: "1.2.3", file: url, size: body.length, sha512 }; return { version: "1.2.3", files: [{ url, sha512, size: body.length }], path: url, sha512, sky: { key: "a", sig: sign(null, Buffer.from(S.updateText(u)), k).toString("base64") }, ...o }; };
-assert.equal(S.untrusted(make(), keys), null);
+assert.equal(S.untrusted(make(), keys, "win32"), null);
 const bad = {
   unsigned: make({ sky: undefined }), "someone else's key": make({}, other.privateKey), "unknown key id": make({ sky: { ...make().sky, key: "z" } }), "prototype key": make({ sky: { ...make().sky, key: "constructor" } }),
   "other version": make({ version: "1.2.4" }), "other hash": make({ files: [{ url, size: body.length, sha512: Buffer.alloc(64).toString("base64") }], sha512: Buffer.alloc(64).toString("base64") }),
   "hashes differ": make({ sha512: Buffer.alloc(64).toString("base64") }), "other size": make({ files: [{ url, sha512, size: 1 }] }), "other host": make({ files: [{ url: "https://evil.example/x.exe", sha512, size: body.length }] }),
   "two files": make({ files: [make().files[0], make().files[0]] }), "web installer": make({ packages: { x64: {} } }), "odd version": make({ version: "1.2.3-x" }), empty: {}, nothing: null,
 };
-for (const [k, v] of Object.entries(bad)) assert.ok(S.untrusted(v, keys), `accepted: ${k}`);
+for (const [k, v] of Object.entries(bad)) assert.ok(S.untrusted(v, keys, "win32"), `accepted: ${k}`);
 assert.ok(S.sameFile(file, make()));
 fs.appendFileSync(file, "x"); assert.ok(!S.sameFile(file, make())); body[5] = 1; fs.writeFileSync(file, body); assert.ok(!S.sameFile(file, make())); assert.ok(!S.sameFile(path.join(dir, "none"), make()));
 fs.rmSync(dir, { recursive: true });

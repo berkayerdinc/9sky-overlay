@@ -1,4 +1,4 @@
-import { uniqueRoll, playerFit, keyOf } from "./mods.mjs";
+import { uniqueRoll, playerFit, keyOf, hitLine, noVerbFire, weaponsOf, WIELD } from "./mods.mjs";
 
 // PoE2 item text (what the game puts on the clipboard on Ctrl+C) → parts, and an item → verdict
 // for the active build stage. No game memory is read: only text the player copies.
@@ -11,6 +11,20 @@ export const STATS = {
   moreSpellDamage: /(\d+)% more Spell Damage$/im,
   spellDamage: /(\d+)% increased Spell Damage$/im,
   chaosDamage: /(\d+)% increased Chaos Damage/i,
+  fireSpellLevels: /\+(\d+) to Level of all Fire Spell Skills/i,
+  coldSpellLevels: /\+(\d+) to Level of all Cold Spell Skills/i,
+  lightningSpellLevels: /\+(\d+) to Level of all Lightning Spell Skills/i,
+  physSpellLevels: /\+(\d+) to Level of all Physical Spell Skills/i,
+  minionLevels: /\+(\d+) to Level of all Minion Skills/i,
+  attackLevels: /\+(\d+) to Level of all (?:Attack|Melee) Skills/i,
+  projectileLevels: /\+(\d+) to Level of all Projectile Skills/i,
+  fireDamage: /(\d+)% increased Fire Damage$/im,
+  coldDamage: /(\d+)% increased Cold Damage$/im,
+  lightningDamage: /(\d+)% increased Lightning Damage$/im,
+  attackAdds: /Adds \d+ to (\d+) (?:Physical|Fire|Cold|Lightning|Chaos) Damage to Attacks/i,
+  attackSpeed: /(\d+)% increased Attack Speed$/im,
+  critChance: /(\d+)% increased Critical Hit Chance$/im,
+  critDamage: /(\d+)% increased Critical Damage Bonus$/im,
   castSpeed: /(\d+)% increased Cast Speed$/im,
   critSpell: /(\d+)% increased Critical Hit Chance for Spells/i,
   esFlat: /\+(\d+) to maximum Energy Shield/i,
@@ -22,6 +36,8 @@ export const STATS = {
   spirit: /\+(\d+) to Spirit/i,
   movementSpeed: /(\d+)% increased Movement Speed/i,
   intelligence: /\+(\d+) to Intelligence/i,
+  strength: /\+(\d+) to Strength/i,
+  dexterity: /\+(\d+) to Dexterity/i,
   allRes: /\+(\d+)% to all Elemental Resistances/i,
   fireRes: /\+(\d+)% to Fire Resistance/i,
   coldRes: /\+(\d+)% to Cold Resistance/i,
@@ -44,6 +60,9 @@ export const STAT_TR = {
   manaRegen: "Mana yenilenmesi", manaOnKill: "Kill'de Mana", spirit: "+Spirit", movementSpeed: "hareket hızı", intelligence: "+Intelligence",
   res: "elemental direnç (toplam)", allRes: "tüm elemental direnç", fireRes: "Fire direnci", coldRes: "Cold direnci", lightningRes: "Lightning direnci", chaosRes: "Chaos direnci",
   decay: "artmış Decay", witheredMagnitude: "Withered Magnitude", skillDuration: "Skill Duration", focusEs: "Focus'tan ES", rarity: "Rarity",
+  dps: "DPS", attackAdds: "saldırılara eklenen hasar", fireSpellLevels: "+Fire Spell seviyesi", coldSpellLevels: "+Cold Spell seviyesi", lightningSpellLevels: "+Lightning Spell seviyesi", physSpellLevels: "+Physical Spell seviyesi",
+  minionLevels: "+Minion seviyesi", attackLevels: "+Attack / Melee beceri seviyesi", projectileLevels: "+Projectile beceri seviyesi", fireDamage: "artmış Fire Damage", coldDamage: "artmış Cold Damage", lightningDamage: "artmış Lightning Damage",
+  attackSpeed: "Attack Speed", critChance: "kritik şansı", critDamage: "kritik hasarı", strength: "+Strength", dexterity: "+Dexterity",
   charmDuration: "süre", chargesUsed: "azalmış şarj kullanımı", recovery: "Recovery",
 };
 /** English labels (lang "en"). */
@@ -54,6 +73,9 @@ export const STAT_EN = {
   manaRegen: "Mana Regeneration", manaOnKill: "Mana on Kill", spirit: "+Spirit", movementSpeed: "Movement Speed", intelligence: "+Intelligence",
   res: "elemental resistance (total)", allRes: "all elemental resistances", fireRes: "Fire Resistance", coldRes: "Cold Resistance", lightningRes: "Lightning Resistance", chaosRes: "Chaos Resistance",
   decay: "increased Decay", witheredMagnitude: "Withered Magnitude", skillDuration: "Skill Duration", focusEs: "ES from Focus", rarity: "Rarity",
+  dps: "DPS", attackAdds: "added Damage to Attacks", fireSpellLevels: "+Level of Fire Spells", coldSpellLevels: "+Level of Cold Spells", lightningSpellLevels: "+Level of Lightning Spells", physSpellLevels: "+Level of Physical Spells",
+  minionLevels: "+Level of Minion Skills", attackLevels: "+Level of Attack / Melee Skills", projectileLevels: "+Level of Projectile Skills", fireDamage: "increased Fire Damage", coldDamage: "increased Cold Damage", lightningDamage: "increased Lightning Damage",
+  attackSpeed: "Attack Speed", critChance: "Critical Hit Chance", critDamage: "Critical Damage", strength: "+Strength", dexterity: "+Dexterity",
   charmDuration: "duration", chargesUsed: "reduced charges used", recovery: "Recovery",
 };
 // Slot labels the build files carry (Turkish: built-in guides and importer.mjs) → English.
@@ -118,6 +140,9 @@ export function parseItem(text) {
   for (const l of mods) { const m = l.match(DUAL_RES); if (m) { dual += Number(m[1]) * (m[3].toLowerCase() === "chaos" ? 1 : 2); if (m[3].toLowerCase() === "chaos") stats.chaosRes = (stats.chaosRes ?? 0) + Number(m[1]); } }
   stats.res = (stats.allRes ?? 0) * 3 + (stats.fireRes ?? 0) + (stats.coldRes ?? 0) + (stats.lightningRes ?? 0) + dual;
   if (!stats.res) delete stats.res;
+  // A weapon's DPS as the game shows it, all damage types together: what a guide's weapon is compared by.
+  const aps = num(/^Attacks per Second: (\d+(?:\.\d+)?)/);
+  if (aps) { const hit = all.filter((l) => /^(Physical|Elemental|Fire|Cold|Lightning|Chaos) Damage: /.test(l)).flatMap((l) => [...l.matchAll(/(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)/g)]).reduce((a, m) => a + (Number(m[1]) + Number(m[2])) / 2, 0); if (hit) stats.dps = Math.round(hit * aps); }
   return {
     itemClass, rarity, name, base, named,
     level: num(/Requires:.*?Level (\d+)/) ?? num(/^Level:? (\d+)/) ?? null,
@@ -165,6 +190,8 @@ export function guidance(item, v, price, others = [], lang = "tr") {
   if (money) { if (price?.value != null) out.push(t(`Tanesi ≈ ${price.text}.`, `≈ ${price.text} each.`)); return out; }
   if (!price) out.push(t("Fiyat aranıyor: karar vermeden önce bekle.", "Looking up the price: wait before you decide."));
   else if (price.potential && price.value == null) out.push(t("Satıcıya vermeden önce aşağıdaki potansiyele bak.", "Before you vendor it, look at its potential below."));
+  else if (price.look) out.push(price.look.weak ? t("Fiyat gelene kadar: üst seviye mod'u yok, büyük bir değer bekleme. Yine de fiyatı görmeden satıcıya verme.", "Until the price comes: it has no top-tier mod, so don't expect much. Still wait for the price before you vendor it.") : t(`Fiyat gelene kadar sakla, satıcıya verme. Güçlü yanları: ${price.look.strong.join(", ")}.`, `Keep it until the price comes, don't vendor it. What it has going for it: ${price.look.strong.join(", ")}.`));
+  else if (price.weak) return out;
   else if (price.error || price.value == null) out.push(item.rarity === "Normal" && !money ? t("Sıradan taban: yerin daralırsa satıcıya verebilirsin; yüksek seviyeli tabanlar crafting'de işe yarar.", "Plain base: vendor it if you run out of space; high-level bases are useful for crafting.") : t("Fiyatı belirsiz: satıcıya vermeden önce Markette ara ile trade'e bak.", "Price unclear: check trade with Search market before you vendor it."));
   else if (price.potential && price.value != null && price.sure) out.push(t(`Piyasa değeri ≈ ${price.text}; aşağıdaki potansiyele de bak, satıcıya verme.`, `Market value ≈ ${price.text}; look at its potential below too, don't vendor it.`));
   else if (!price.sure) {
@@ -209,8 +236,11 @@ function slotOf(build, item) {
 export function buildProfile(build, lvl) {
   const gems = (build.gems ?? []).filter((g) => inRange(g, lvl) && !g.spirit);
   const tags = new Set(), weapons = new Set(), names = [];
-  for (const g of gems) { const t = GEM_TAGS[g.skill]; if (!t) continue; names.push(g.skill); t[0].forEach((x) => tags.add(x)); t[1].forEach((x) => weapons.add(x)); }
-  if ([...tags].some((x) => x === "Attack") && !tags.has("Fire") && !tags.has("Cold") && !tags.has("Lightning") && !tags.has("Chaos")) tags.add("Physical");
+  for (const g of gems) { const t = GEM_TAGS[g.skill]; if (!t) continue; names.push(g.skill); t[0].forEach((x) => tags.add(x)); weaponsOf(t[1]).forEach((x) => weapons.add(x));
+    // An attack without an element of its own hits with Physical damage, whatever the build's other skills do.
+    if (t[0].includes("Attack") && !t[0].some((x) => /^(Buff|Persistent|Fire|Cold|Lightning|Chaos)$/.test(x))) tags.add("Physical"); }
+  // Minions the gem table has no entry for (Spectres, Companions, Djinn commands).
+  if (tags.has("Command") || tags.has("Companion") || (build.gems ?? []).some((g) => inRange(g, lvl) && /Spectre|^Companion:/.test(g.skill))) tags.add("Minion");
   return { tags, weapons, names: [...new Set(names)].slice(0, 3) };
 }
 function jewelFit(item, build, lvl, t, label) {
@@ -219,22 +249,24 @@ function jewelFit(item, build, lvl, t, label) {
   const lines = [], fit = [], miss = [];
   for (const raw of item.mods ?? []) {
     const m = String(raw).replace(/ \((implicit|rune|crafted|enchant|fractured|desecrated|augmented)\)$/, "");
-    if (!/\d/.test(m) || /^Place into|Right click/i.test(m)) continue;
-    const l = m.toLowerCase();
+    if (!/\d/.test(m) || /^Place into|Right click|^Bonded:|^Grants Skill:/i.test(m)) continue;
+    const l = noVerbFire(m.toLowerCase()), hits = hitLine(m, P, item.itemClass);
     const wpn = WEAPON_RE.find(([re]) => re.test(l));
     const need = NEED_RE.filter(([re]) => re.test(l)).map(([, k]) => k);
-    const elem = ELEM_RE.filter(([re]) => re.test(l)).map(([, k]) => k).concat(/elemental/.test(l) ? ["Fire", "Cold", "Lightning"] : []);
+    // Resistances are defence ("+35% to Cold Resistance"), not a damage type the build must deal.
+    const elem = hits || (/resist/.test(l) && !/penetrat|enem/.test(l)) ? [] : ELEM_RE.filter(([re]) => re.test(l)).map(([, k]) => k).concat(/elemental/.test(l) ? ["Fire", "Cold", "Lightning"] : []);
     let ok = true, why = "";
     if (wpn && !wpn[1].some((w) => P.weapons.has(w))) { ok = false; why = t("build bu silahı kullanmıyor", "the build doesn't use this weapon"); }
     else if (need.length && !need.some((k) => P.tags.has(k))) { ok = false; why = t(`build'de ${need.join("/")} beceri yok`, `no ${need.join("/")} skill in the build`); }
     else if (elem.length && !elem.some((k) => P.tags.has(k))) { ok = false; why = t(`build ${elem.join("/")} hasarı yapmıyor`, `the build deals no ${elem.join("/")} damage`); }
     const any = ANY_RE.test(l);
-    if (ok && (wpn || need.length || elem.length || any)) { fit.push(m); lines.push(`✓ ${m}`); }
+    if (ok && (wpn || need.length || elem.length || any || hits)) { fit.push(m); lines.push(`✓ ${m}`); }
     else if (!ok) { miss.push(m); lines.push(`✗ ${m} (${why})`); }
     else lines.push(`· ${m}`);
   }
-  const tone = fit.length >= 2 && !miss.length ? "take" : fit.length && fit.length >= miss.length ? "ok" : "skip";
+  const tone = !fit.length && !miss.length ? "info" : fit.length >= 2 && !miss.length ? "take" : fit.length && fit.length >= miss.length ? "ok" : "skip";
   lines.push(label ? t(`Build'in becerileri: ${P.names.join(", ")}. Mod'lara göre değerlendirildi (build'de bu slot için hedef yok).`, `Build skills: ${P.names.join(", ")}. Judged by its mods (the build sets no target for this slot).`) : t(`Build'in becerileri: ${P.names.join(", ")}. Jewel'ı ağaçtaki bir jewel yuvasına takarsın.`, `Build skills: ${P.names.join(", ")}. Jewels go into a jewel socket on the tree.`));
+  if (tone === "info") return { tone, title: item.name || item.base, sub: item.base, lines, rarity: item.rarity, name: item.name, base: item.base, itemClass: item.itemClass };
   const word = { take: t("UYGUN", "GOOD FIT"), ok: t("KISMEN UYGUN", "PARTLY FITS"), skip: t("BU BUILD İÇİN ZAYIF", "WEAK FOR THIS BUILD") }[tone];
   return { tone, title: `${label ?? t("Jewel", "Jewel")}: ${word} · ${fit.length}/${fit.length + miss.length}`, sub: item.name && item.base ? `${item.name} · ${item.base}` : item.base, lines, rarity: item.rarity, name: item.name, base: item.base, itemClass: item.itemClass };
 }
@@ -311,6 +343,16 @@ function judgeUncut(item, kindName, build, lvl, done, t) {
 }
 
 export function judge(item, build, lvl, pinned = {}, lang = "tr", done = {}) {
+  const v = judgeItem(item, build, lvl, pinned, lang, done);
+  // Whatever the guide plans, the player can say "I'm wearing this": boots with no target at this level and a sceptre where the
+  // guide has a shield had no slot, so no button and "Unknown" on the Roadmap (two players, 23 Dec 2026).
+  if (v && !v.slot && item && !/^Unique$/i.test(item.rarity)) {
+    const s = slotOf(build, item);
+    if (s && s !== "charm" && s !== "flask") Object.assign(v, { slot: s === "weapon" && /^Sceptres$/i.test(item.itemClass) && (pinned?.weapon ? !/^Sceptres$/i.test(pinned.weapon.itemClass ?? "") : (build?.slots ?? []).some((r) => r.slot === "offhand")) ? "offhand" : s, score: v.score ?? null, worn: pinned?.[s]?.name ?? null });
+  }
+  return v;
+}
+function judgeItem(item, build, lvl, pinned, lang, done) {
   const lines = [], t = say(lang), lbl = (k) => (lang === "en" ? STAT_EN : STAT_TR)[k] ?? k;
   if (!item) return null;
   build = build ?? {}; // no build picked yet: price and item info only
@@ -350,15 +392,33 @@ export function judge(item, build, lvl, pinned = {}, lang = "tr", done = {}) {
    * gloves, boots, rings… so the item is judged by its mods against the build's skills. "Doesn't use"
    * only where it's true: a quiver for a build without bows, a weapon type the build's skills can't use.
    */
+  // The stage's target: this level's, else the last one passed. A slot only planned for later sets no target yet (a level 5
+  // amulet was held against the endgame one); a weapon is compared with the stages that plan its class.
+  const stageOf = (r) => { const own = (r?.stages ?? []).filter((s) => !s.classes || s.classes.some((c) => c.toLowerCase() === item.itemClass.toLowerCase())); const now = own.filter((s) => inRange(s, lvl)); return (now.length > 1 ? now.reduce((a, s) => (score(item, s).s / (s.good || 6) > score(item, a).s / (a.good || 6) ? s : a)) : now[0]) ?? own.filter((s) => (s.to ?? 100) < lvl).at(-1) ?? null; };
+  // Two daggers, two weapon sets: the class serves several slots, so the item is judged for the one it suits best.
+  const fits = (r) => { const s = stageOf(r); return s ? score(item, s).s / (s.good || 6) : -1; };
+  if (ring2 && !pinned.ring && !pinned.ring2) { const r1 = (build.slots ?? []).find((r) => r.slot === "ring"); rule = fits(ring2) > fits(r1) ? ring2 : r1; }
+  if (rule && /^(weapon|offhand)/.test(rule.slot)) {
+    rule = (build.slots ?? []).filter((r) => /^(weapon|offhand)/.test(r.slot) && r.classes.some((c) => c.toLowerCase() === item.itemClass.toLowerCase()) && (!r.base || new RegExp(r.base, "i").test(item.base))).reduce((a, r) => (fits(r) > fits(a) ? r : a), rule);
+  }
+  const stage = stageOf(rule);
+  if (!stage) rule = null;
+  // A white item has no mods to judge: is it the base the guide plans now?
+  if (/^Normal$/i.test(item.rarity) && /Helmet|Body Armour|Glove|Boot|Belt|Ring|Amulet|Wand|Sta(ff|ves)|Sceptre|Bow|Quarterstaff|Spear|Mace|Sword|Axe|Dagger|Claw|Flail|Talisman|Foci|Shield|Targe|Buckler|Quiver/i.test(item.itemClass)) {
+    const plan = (build.bases ?? []).find((x) => inRange(x, lvl) && String(item.base).endsWith(x.base));
+    return { tone: "info", title: item.name || item.base, base: item.base, rarity: item.rarity, itemClass: item.itemClass, lines: plan ? [t("Rehberin bu aşamada kullandığı taban: bulduğun Orb of Transmutation ve Augmentation ile mod ekle.", "The base your guide uses at this stage: add mods with the Orbs of Transmutation and Augmentation you find.")] : [t("Beyaz taban: üzerinde değerlendirilecek mod yok.", "White base: it has no mods to judge.")] };
+  }
   if (!rule) {
     const P = buildProfile(build, lvl);
     const weaponClass = /Wand|Sta(ff|ves)|Sceptre|Bow|Crossbow|Quarterstaff|Spear|Mace|Sword|Axe|Dagger|Claw|Flail|Talisman/i.test(item.itemClass ?? "");
     if (P.names.length && /Quiver/i.test(item.itemClass ?? "") && !P.weapons.has("Bow")) return { tone: "info", title: item.name || item.base, lines: [t("Bu build yay kullanmıyor: quiver yalnızca yay build'lerine yarar. Piyasa değerine aşağıdan bak.", "This build uses no bow: quivers only serve bow builds. See its market value below.")] };
-    if (P.names.length && weaponClass && P.weapons.size && ![...P.weapons].some((w) => new RegExp(w.replace(/^(One|Two) Hand /, ""), "i").test(item.itemClass))) return { tone: "info", title: item.name || item.base, lines: [t(`Build'in becerileri bu silahı kullanmıyor (${[...P.weapons].slice(0, 3).join(", ")}). Piyasa değerine aşağıdan bak.`, `The build's skills don't use this weapon (${[...P.weapons].slice(0, 3).join(", ")}). See its market value below.`)] };
+    const hand = (w) => String(w).replace(/^(One|Two) Hand /, ""), wield = Object.entries(WIELD).find(([c]) => c.toLowerCase() === String(item.itemClass).toLowerCase())?.[1];
+    // Wands, staves and sceptres serve through their mods; a class the guide itself wields is never refused.
+    const planned = (build.wields ?? []).some((c) => c.toLowerCase() === String(item.itemClass).toLowerCase());
+    if (P.names.length && weaponClass && wield && !planned && P.weapons.size && !(/^(Wand|Staff|Sceptre)$/.test(wield) && (P.tags.has("Spell") || P.tags.has("Minion"))) && ![...P.weapons].some((w) => hand(w) === hand(wield))) return { tone: "info", title: item.name || item.base, lines: [t(`Build'in becerileri bu silahı kullanmıyor (${[...P.weapons].slice(0, 3).join(", ")}). Piyasa değerine aşağıdan bak.`, `The build's skills don't use this weapon (${[...P.weapons].slice(0, 3).join(", ")}). See its market value below.`)] };
     if (!/^Unique$/i.test(item.rarity)) { const v = jewelFit(item, build, lvl, t, item.itemClass); if (v) return v; }
     return { tone: "info", title: item.name || item.base, lines: [t("Build'de bu slot için hedef yok: piyasa değerine ve potansiyeline bak.", "The build sets no target for this slot: see its market value and potential.")] };
   }
-  const stage = rule.stages.find((st) => inRange(st, lvl)) ?? rule.stages.at(-1);
   const { s, hits, miss } = score(item, stage);
   const need = stage.need ?? [];
   const lacks = need.filter((group) => !group.some((k) => (item.stats[k] ?? 0) > 0));
@@ -366,7 +426,10 @@ export function judge(item, build, lvl, pinned = {}, lang = "tr", done = {}) {
   const prev = rule.slot === "ring" && !ring2 ? [pinned.ring, pinned.ring2].filter(Boolean).sort((a, b) => a.score - b.score)[0] : pinned[rule.slot];
   let tone = s >= (stage.good ?? 6) ? "take" : s >= (stage.ok ?? 3) ? "ok" : "skip";
   if (lacks.length) tone = "skip";
-  for (const h of hits) lines.push(`✓ ${lbl(h.stat)}: ${h.value}${h.target ? t(` (hedef ${h.target})`, ` (target ${h.target})`) : ""}`);
+  // A weapon far under the guide's DPS is no upgrade, whatever else it rolled (194 DPS against 496 read "useful", 23 Dec 2026).
+  const lowDps = hits.find((h) => h.stat === "dps" && h.target && h.value < h.target * 0.6);
+  if (lowDps) tone = "skip";
+  for (const h of hits) lines.push(`${h === lowDps ? "✗" : "✓"} ${lbl(h.stat)}: ${h.value}${h.target ? t(` (hedef ${h.target})`, ` (target ${h.target})`) : ""}`);
   for (const group of lacks) lines.push(`✗ ${t("Şart", "Required")}: ${group.map(lbl).join(t(" ya da ", " or "))}`);
   const top = miss.sort((a, b) => b.weight - a.weight).slice(0, 2);
   if (top.length && tone !== "skip") lines.push(`${t("Eksik", "Missing")}: ${top.map((m) => lbl(m.stat)).join(", ")}`);
@@ -377,7 +440,7 @@ export function judge(item, build, lvl, pinned = {}, lang = "tr", done = {}) {
       if (a || b) compare.push({ stat: w.stat, label: lbl(w.stat), now: a, worn: b, diff: a - b });
     }
   }
-  if (prev && prev.score == null) lines.push(t(`Şu an ${prev.name} takılı (unique: puanla karşılaştırılmaz).`, `You wear ${prev.name} (a unique: not compared by points).`));
+  if (prev && prev.score == null) lines.push(!prev.unique ? t(`Şu an ${prev.name} takılı.`, `You wear ${prev.name}.`) : t(`Şu an ${prev.name} takılı (unique: puanla karşılaştırılmaz).`, `You wear ${prev.name} (a unique: not compared by points).`));
   else if (prev) {
     const d = Math.round((s - prev.score) * 10) / 10;
     lines.push(lang === "en" ? (d > 0 ? `Better than what you wear (+${d} points; now ${prev.name}).` : d === 0 ? `No different from what you wear; now ${prev.name}.` : `Weaker than what you wear (${d} points); now ${prev.name}.`) : d > 0 ? `Taktığından daha iyi (+${d} puan; şu an ${prev.name}).` : `Taktığından ${d === 0 ? "farksız" : `daha zayıf (${d} puan)`}; şu an ${prev.name}.`);

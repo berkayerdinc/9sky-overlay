@@ -391,6 +391,7 @@ function fmtPrice(p) {
   return p.median == null ? (p.total ? L("Fiyatı okunamadı", "Couldn't read the price") : L("Benzer ilan yok", "No similar listings")) : `${mod.trade.fmt(p.median, p.exaltPerDiv)}${p.min ? "+" : ""}`; // a floor or its two best lines only: worth more than this
 }
 function priceCheck(item, v) {
+  clearTimeout(priceCheck.again);
   // A white base has no market price of its own, but may have potential (an Orb of Chance target, a craft base).
   if (/^(Normal)$/i.test(item.rarity) && !EXCHANGE_CLASS.test(item.itemClass) && !/Gem/i.test(item.itemClass)) {
     v.price = { note: L("Beyaz tabanın kendi piyasa fiyatı aranmaz.", "A white base has no market price of its own.") };
@@ -408,7 +409,18 @@ function priceCheck(item, v) {
   const job = EXCHANGE_CLASS.test(item.itemClass)
     ? (async () => { await tradeInit(); const n = await mod.trade.ninjaPrice(item.name || item.base); if (!n) throw new Error(L("poe.ninja'da fiyatı yok", "No price on poe.ninja")); return { kind: "ninja", ...n, exaltPerDiv: mod.trade.exaltPerDiv?.() ?? null, stack: Number((item.text?.match(/^Stack Size: ([\d,. ]+)\//m) ?? [])[1]?.replace(/\D/g, "")) || 1 }; })()
     : queued(() => mod.trade.price(item), { latest: true });
-  job.then((p) => { p.text = fmtPrice(p); myVerdict.price = p; remember(myVerdict, p); }, (e) => { myVerdict.price = { error: e.message }; })
+  job.then((p) => {
+    if (p.skipped) { myVerdict.price = { note: L("Üst seviye mod'u yok. Trade sitesindeki arama hakkın azaldığı için fiyatı aranmadı; merak edersen Markette ara.", "It has no top-tier mod. Your trade site searches are running low, so its price wasn't looked up; use Search market if you want it."), weak: true }; return; }
+    p.text = fmtPrice(p); myVerdict.price = p; remember(myVerdict, p);
+  }, (e) => {
+    myVerdict.price = { error: e.message };
+    // The site makes us wait: say what the mods show meanwhile, and price the same item by itself when the wait is over.
+    if (e.retryAt) {
+      try { myVerdict.price.look = mod.trade.quickLook(item); } catch {}
+      myVerdict.price.retryAt = e.retryAt;
+      priceCheck.again = setTimeout(() => { if (lastJudged?.v === myVerdict) priceCheck(item, myVerdict); }, Math.max(1000, e.retryAt - Date.now() + 1500));
+    }
+  })
     .then(() => advise(item, myVerdict))
     .then(() => { if (lastJudged?.v === myVerdict) { pop && !pop.isDestroyed() && popSend(myVerdict); send("judged", myVerdict); } });
 }
@@ -1028,7 +1040,7 @@ function toggleClickThrough() {
 }
 function pin(item, v) {
   // The item's own text is kept: its score is worked out again with the current reader and level (refreshPinned).
-  const rec = { name: item.name || item.base, base: item.base, score: v.score, at: state.level, stats: item.stats, text: item.text, ...(/^Unique$/i.test(item.rarity) ? { unique: true, q: v.uniqueQ?.pct ?? null } : {}) };
+  const rec = { name: item.name || item.base, base: item.base, itemClass: item.itemClass, score: v.score, at: state.level, stats: item.stats, text: item.text, ...(/^Unique$/i.test(item.rarity) ? { unique: true, q: v.uniqueQ?.pct ?? null } : {}) };
   let slot = v.slot;
   if (slot === "ring") {
     const [a, b] = [state.pinned.ring, state.pinned.ring2];

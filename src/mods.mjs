@@ -128,9 +128,31 @@ export const chanceTargets = (base) => UBASES[base] ?? [];
 const WEAPON_RE = [[/\bbows?\b/, ["Bow"]], [/crossbows?/, ["Crossbow"]], [/\bmaces?\b|\bmaul/, ["One Hand Mace", "Two Hand Mace"]], [/spears?/, ["Spear"]], [/quarterstaff|quarterstaves/, ["Quarterstaff"]], [/\bswords?\b/, ["One Hand Sword", "Two Hand Sword"]], [/\baxes?\b/, ["One Hand Axe", "Two Hand Axe"]], [/daggers?/, ["Dagger"]], [/claws?/, ["Claw"]], [/flails?/, ["Flail"]], [/wands?/, ["Wand"]], [/\bstaff|\bstaves/, ["Staff"]], [/sceptres?/, ["Sceptre"]], [/talismans?/, ["Talisman"]]];
 const NEED_RE = [[/melee/, "Melee"], [/projectile|\barrows?\b/, "Projectile"], [/\bspells?\b|cast speed/, "Spell"], [/area of effect/, "AoE"], [/duration/, "Duration"], [/minion|companion/, "Minion"], [/totem/, "Totem"], [/\btraps?\b/, "Trap"], [/grenade/, "Grenade"], [/warcr(y|ies)/, "Warcry"], [/\bcurses?\b/, "Curse"], [/\bmarks?\b/, "Mark"], [/herald/, "Herald"], [/\bslams?\b/, "Slam"], [/\bstrikes?\b/, "Strike"]];
 const ELEM_RE = [[/\bfire\b|ignite|burning/, "Fire"], [/\bcold\b|freeze|chill/, "Cold"], [/lightning|shock|electrocut/, "Lightning"], [/\bchaos\b|poison|wither/, "Chaos"], [/physical|bleed/, "Physical"]];
+/** A line without its verb "fire" ("chance to fire an additional Projectile" is not Fire damage). */
+export const noVerbFire = (l) => l.replace(/\bto fire\b|\bfires?\b(?= (an?|\d+|additional|arrows?|projectiles?|bolts?)\b)/g, "");
+const MARTIAL = /^(Bows|Crossbows|Quarterstaves|Spears|Flails|Talismans|Daggers|Claws|(One|Two) Hand (Maces|Swords|Axes))$/i;
+/**
+ * Damage an attack build uses whatever its skills convert it to: every attack hits with all the damage of its weapon,
+ * so a weapon's own damage lines, "Adds … Damage to Attacks" and "Gain …% of Damage as Extra …" serve it. Judged by the
+ * skill's element alone, a bear build with one Fire skill was told its Talisman's Physical Damage did nothing (23 Dec 2026).
+ */
+export function hitLine(line, P, itemClass = "") {
+  const l = String(line).toLowerCase();
+  if (/minion|companion|thorns|to spells|\btaken\b/.test(l)) return false;
+  if (/damage as extra .*damage/.test(l)) return P.tags.has("Attack") || P.tags.has("Spell");
+  if (!P.tags.has("Attack")) return false;
+  const martial = MARTIAL.test(itemClass ?? "");
+  if (/^adds .+ damage/.test(l)) return martial || /to attacks/.test(l) || /^(Rings|Gloves|Amulets|Quivers)$/i.test(itemClass ?? "");
+  return (martial && /^\d+(\.\d+)?% increased physical damage$/.test(l.replace(/ \(\w+\)$/, ""))) || /elemental damage with attack/.test(l);
+}
+/** The gem table's weapon words ("Any Melee Martial Weapon", "Dual Daggers") → the weapons they mean. */
+const MELEE = ["One Hand Mace", "Two Hand Mace", "Quarterstaff", "Spear", "One Hand Sword", "Two Hand Sword", "One Hand Axe", "Two Hand Axe", "Dagger", "Claw", "Flail"];
+const ANY = { "Any Martial Weapon": [...MELEE, "Talisman", "Bow", "Crossbow"], "Any Melee Martial Weapon": [...MELEE, "Talisman"], "Any Melee Martial Weapon or Unarmed": [...MELEE, "Talisman"], "Any non-Talisman Martial Weapon": [...MELEE, "Bow", "Crossbow"], "Any non-Talisman Melee Martial Weapon": MELEE, "Dagger & Parrying Shield": ["Dagger"], "Dual Daggers": ["Dagger"], "Dual Swords": ["One Hand Sword"], "Any Shield": [], "Armoured Shield": [], Unarmed: [] };
+export const weaponsOf = (list) => (list ?? []).flatMap((w) => ANY[w] ?? [w]);
 /** "fit" / "miss" / null (generic line) for one mod and one build profile. */
-export function fitOf(line, P) {
-  const l = clean(line).toLowerCase();
+export function fitOf(line, P, itemClass = "") {
+  if (hitLine(clean(line), P, itemClass)) return "fit";
+  const l = noVerbFire(clean(line).toLowerCase());
   if (/resist/.test(l)) return null; // "+20% Fire Resistance" is defence, not a fire build
   const wpn = WEAPON_RE.find(([re]) => re.test(l));
   const need = NEED_RE.filter(([re]) => re.test(l)).map(([, k]) => k);
@@ -142,19 +164,19 @@ export function fitOf(line, P) {
   return "fit";
 }
 // A weapon / quiver item class → the weapon a build's skills must use for it to be worn at all.
-const WIELD = { Quivers: "Bow", Bows: "Bow", Crossbows: "Crossbow", Quarterstaves: "Quarterstaff", Spears: "Spear", Flails: "Flail", Wands: "Wand", Staves: "Staff",
+export const WIELD = { Quivers: "Bow", Bows: "Bow", Crossbows: "Crossbow", Quarterstaves: "Quarterstaff", Spears: "Spear", Flails: "Flail", Wands: "Wand", Staves: "Staff",
   Sceptres: "Sceptre", Talismans: "Talisman", Daggers: "Dagger", Claws: "Claw", "One Hand Maces": "One Hand Mace", "Two Hand Maces": "Two Hand Mace",
   "One Hand Swords": "One Hand Sword", "Two Hand Swords": "Two Hand Sword", "One Hand Axes": "One Hand Axe", "Two Hand Axes": "Two Hand Axe" };
 /** Whether a line serves the player's own build: the skill names it serves, or null (also null on a weapon or quiver the build doesn't wield). */
 export function playerFit(line, itemClass) {
   if (!PLAYER || (WIELD[itemClass] && !PLAYER.weapons.has(WIELD[itemClass]))) return null;
-  return fitOf(line, PLAYER) === "fit" ? PLAYER.names : null;
+  return fitOf(line, PLAYER, itemClass) === "fit" ? PLAYER.names : null;
 }
 /** Best guide set for the lines: { names: [guide…], fit: [line…] } when 2+ specific lines fit one build. */
-export function guideSet(lines) {
+export function guideSet(lines, itemClass = "") {
   // Most fitting lines first; on a tie the build with the narrowest weapon choice (a mace Sunder build
   // over a Cyclone build that takes any melee weapon), since its fit says more about the item.
-  const hits = GUIDES.map((g) => ({ g, fit: lines.filter((l) => fitOf(l, g) === "fit") })).filter((x) => x.fit.length >= 2)
+  const hits = GUIDES.map((g) => ({ g, fit: lines.filter((l) => fitOf(l, g, itemClass) === "fit") })).filter((x) => x.fit.length >= 2)
     .sort((a, b) => b.fit.length - a.fit.length || (a.g.weapons.size || 99) - (b.g.weapons.size || 99));
   if (!hits.length) return null;
   const top = hits.filter((x) => x.fit.length === hits[0].fit.length).slice(0, 3);

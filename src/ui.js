@@ -16,7 +16,7 @@ const ico = (name, cls = "i") => { const u = S.build?.icons?.[name]; return u ? 
 const TITLES = { trades: "Ticaret", updates: "Güncellemeler", feedback: "Geri bildirim", security: "Güvenlik", price: "Fiyat", market: "Market", roadmap: "Yol Haritası", guide: "Ana Hikâye Rehberi", build: "Build", items: "Eşya", route: "Act Rotası", set: "Ayarlar" };
 const SLOT_TR = { wand: "Asa", focus: "Focus", staff: "Chiming Staff", body: "Gövde", helmet: "Kask", gloves: "Eldiven", boots: "Bot", ring: "Yüzük 1", ring2: "Yüzük 2", amulet: "Kolye", belt: "Kemer", jewel: "Jewel", flask: "Mana Flask", charm: "Charm" };
 
-const STAT_LBL = { chaosSpellLevels: "+Chaos Spell", spellLevels: "+tüm Spell", chaosLevels: "+Chaos beceri", moreSpellDamage: "more Spell Dmg", spellDamage: "Spell Dmg", chaosDamage: "Chaos Dmg", castSpeed: "Cast Speed", es: "ES", esFlat: "ES", esInc: "%ES", life: "Life", mana: "Mana", res: "direnç", allRes: "tüm direnç", chaosRes: "Chaos direnç", spirit: "Spirit", movementSpeed: "hareket", manaOnKill: "Kill'de Mana", decay: "Decay", intelligence: "Int", manaRegen: "Mana regen", witheredMagnitude: "Withered", skillDuration: "Süre", focusEs: "Focus ES", recovery: "Recovery", chargesUsed: "az şarj", charmDuration: "süre", critSpell: "Spell krit" };
+const STAT_LBL = { dps: "DPS", attackAdds: "Attack Dmg", attackLevels: "+Attack / Melee", projectileLevels: "+Projectile", minionLevels: "+Minion", fireSpellLevels: "+Fire Spell", coldSpellLevels: "+Cold Spell", lightningSpellLevels: "+Lightning Spell", physSpellLevels: "+Physical Spell", fireDamage: "Fire Dmg", coldDamage: "Cold Dmg", lightningDamage: "Lightning Dmg", attackSpeed: "Attack Speed", critChance: "Crit", critDamage: "Crit Dmg", strength: "Str", dexterity: "Dex", chaosSpellLevels: "+Chaos Spell", spellLevels: "+tüm Spell", chaosLevels: "+Chaos beceri", moreSpellDamage: "more Spell Dmg", spellDamage: "Spell Dmg", chaosDamage: "Chaos Dmg", castSpeed: "Cast Speed", es: "ES", esFlat: "ES", esInc: "%ES", life: "Life", mana: "Mana", res: "direnç", allRes: "tüm direnç", chaosRes: "Chaos direnç", spirit: "Spirit", movementSpeed: "hareket", manaOnKill: "Kill'de Mana", decay: "Decay", intelligence: "Int", manaRegen: "Mana regen", witheredMagnitude: "Withered", skillDuration: "Süre", focusEs: "Focus ES", recovery: "Recovery", chargesUsed: "az şarj", charmDuration: "süre", critSpell: "Spell krit" };
 // Language: quest-journal steps carry an English original (text_en); PoB-imported unique notes are generated Turkish.
 const stepText = (s) => (S.state.lang === "en" && s.text_en) || s.text;
 const whyT = (s) => (S.state.lang === "en" ? String(s ?? "").replace(/^(.+): build'in planladığı unique\.$/, (_, l) => T("{slot}: build'in planladığı unique.", { slot: T(l) })) : s);
@@ -124,7 +124,7 @@ function checks(prefix, items) { return items.map((t, i) => { const k = `${prefi
 // Ascendancy trials by order (the usual campaign point for each).
 const TRIALS = [{ lv: 22, where: "Act 2 · Trial of the Sekhemas ya da Act 3 · Trial of Chaos" }, { lv: 38, where: "Act 3 sonu · ikinci deneme" }, { lv: 60, where: "Ana hikâye sonu · üçüncü deneme" }, { lv: 75, where: "Endgame · dördüncü deneme" }];
 function slotState(s, l) {
-  const st = s.stages.find((x) => inR(x, l)) ?? s.stages.at(-1);
+  const st = s.stages.find((x) => inR(x, l)) ?? s.stages.filter((x) => (x.to ?? 100) < l).at(-1) ?? s.stages[0];
   const P = S.state.pinned;
   // Two ring slots (Yüzük 1 / Yüzük 2), each judged with its own ring. Builds made before had one "ring" slot for both.
   const oneRing = s.slot === "ring" && !(S.build?.slots ?? []).some((x) => x.slot === "ring2");
@@ -132,9 +132,9 @@ function slotState(s, l) {
   // A record saved before 0.7.2 has no text to score again: it counts as unknown until it is copied once more.
   const stale = worn.some((w) => w.stale);
   // A worn unique has no points against the slot's stat targets: the player chose it (often what the guide wants).
-  const scored = worn.filter((w) => !w.unique);
+  const scored = worn.filter((w) => !w.unique && w.score != null), plain = worn.some((w) => !w.unique && w.score == null); // plain: worn, but the guide sets no target for it
   const score = scored.length && !stale ? Math.min(...scored.map((w) => w.score ?? 0)) : null;
-  const tone = worn.length && !scored.length && !stale ? "good" : score == null ? "none" : score >= st.good ? "good" : score >= st.ok ? "ok" : "bad";
+  const tone = plain && !stale ? "ok" : worn.length && !scored.length && !stale ? "good" : score == null ? "none" : score >= st.good ? "good" : score >= st.ok ? "ok" : "bad";
   return { st, worn, score, tone, stale };
 }
 /*

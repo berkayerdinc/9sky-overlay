@@ -7,7 +7,7 @@
     "{n} ölümcül mod": "{n} deadly mods", "1 ölümcül mod": "1 deadly mod", "Dikkatli gir": "Go in carefully", "Girebilirsin": "Safe to run", "Canlı fiyat aranıyor": "Looking up live prices",
     "Senin eşyan en az": "Yours is worth at least", "Güvenilir": "Reliable", "Orta güvenilir": "Fairly reliable", "Az güvenilir": "Not reliable", "{a} ilan, {b} satıcı": "{a} listings, {b} sellers", "Hızlı": "Quick", "Sabırlı": "Patient",
     "Kesin": "Exact", "En ucuz ilanlar": "Cheapest listings", "sv {n}": "ilvl {n}", "kalite {n}": "quality {n}", "Benzer ilan yok": "No similar listing", "Bu, değersiz demek değil. En az önemsediğin satırın işaretini kaldır, yeniden fiyatla.": "That doesn't mean it's worthless. Untick the line you care about least and price it again.",
-    "sn sonra": "s to go", "Trade sitesinin istek sınırı doldu": "The trade site's request limit is reached", "Süre dolunca aynı eşyada tekrar Ctrl+C yap.": "Press Ctrl+C on the item again when the time is up.", "Hazır: aynı eşyada tekrar Ctrl+C yap.": "Ready: press Ctrl+C on the item again.",
+    "sonra": "to go", "Trade sitesinin istek sınırı doldu": "The trade site's request limit is reached", "Süre dolunca fiyatı kendisi gelir, bir şey yapma. Kart kapanırsa Eşyalar sayfasında görürsün.": "The price comes by itself when the time is up, nothing to do. If the card closes, find it on the Items page.", "Fiyat şimdi aranıyor.": "Looking up the price now.",
     "7 günde": "in 7 days", "Saatte {n} divine değerinde el değiştiriyor.": "{n} divine worth changes hands per hour.", "Mod'a tıkla, işaretle: bir dahaki waystone'da işaretli gelir.": "Click a mod to mark it: it comes marked on the next waystone.",
     "Ölümcül": "Deadly", "Dikkat": "Careful", "İyi": "Good", "İşaretle": "Mark", "Fiziksel DPS": "Physical", "Toplam DPS": "Total DPS", "Yakın kopyalar": "Copies with close rolls", "En iyi roll": "Best roll", "En zayıf": "Weakest", "Eski eşyan": "Your worn item", "Kapat": "Close", "poe.ninja fiyatı": "poe.ninja price",
   });
@@ -61,12 +61,13 @@
     if (v.sell && !v.floor) o.push(`<div class="on"><dt>${T("Önerilen satış")}</dt><dd><span>${T("Hızlı")}</span><b class="ys">${a(v.sell.quick)}</b></dd>${v.sell.patient ? `<dd><span>${T("Sabırlı")}</span><b>${a(v.sell.patient)}</b></dd>` : "<dd></dd>"}</div>`);
     return `<dl class="dgr num">${o.join("")}</dl>${u ? `<p class="p2 krl">${curIco("chaos", 18)}${T("Benzer eşyaların satıcılarının %{p}'i chaos istiyor: ilanını chaos ile gir.", { p: u.share })}</p>` : ""}`;
   }
+  const sure = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`; // 345 → 5:45
   let sinir = null, aranan = null; // rate-limit countdown; the stat lines as the player ticks them
   function fiyat(v) {
     const p = v.price;
     if (!p || ariyor) return `<section class="g"><div class="fy2">${bos(96, 40)}<span class="sg">${T("Canlı fiyat aranıyor")}</span></div><div class="gs gzr" role="progressbar" aria-label="${T("Canlı fiyat aranıyor")}"><i></i></div></section>`;
     if (p.error) {
-      if (sinir != null) return `<section class="g"><div class="fy2"><b class="num" id="sn">${sinir}</b><i>${T("sn sonra")}</i><span class="sg">${T("Trade sitesinin istek sınırı doldu")}</span></div><div class="gs"><i id="snb" style="width:${Math.min(100, sinir / 60 * 100)}%"></i></div><p class="y2 p">${T(sinir ? "Süre dolunca aynı eşyada tekrar Ctrl+C yap." : "Hazır: aynı eşyada tekrar Ctrl+C yap.")}</p></section>`;
+      if (sinir != null) return `<section class="g"><div class="fy2"><b class="num" id="sn">${sure(sinir)}</b><i>${T("sonra")}</i><span class="sg">${T("Trade sitesinin istek sınırı doldu")}</span></div><div class="gs"><i id="snb" style="width:${Math.min(100, sinir / sinirTam * 100)}%"></i></div><p class="y2 p">${T(sinir ? "Süre dolunca fiyatı kendisi gelir, bir şey yapma. Kart kapanırsa Eşyalar sayfasında görürsün." : "Fiyat şimdi aranıyor.")}</p></section>`;
       return `<section class="g"><p class="uyr">${I("alert-fill", 20)}<span>${esc(p.error)}</span></p></section>`;
     }
     if (p.note) return `<section class="g"><p class="y2 p">${esc(p.note)}</p></section>`;
@@ -101,7 +102,7 @@
   const harita = (v) => { const m = v.mapMods ?? []; return m.length ? `<section class="g mml">${[...m].sort((a, b) => (b.tag === "deadly") - (a.tag === "deadly")).map((x) => { const w = WT[x.tag] ?? WT.none; return `<button data-mapkey="${esc(x.key)}"><span class="drm ${w[0]}">${I(w[2], 16)}${T(w[1])}</span>${esc(x.line)}</button>`; }).join("")}<p class="p2 y2">${T("Mod'a tıkla, işaretle: bir dahaki waystone'da işaretli gelir.")}</p></section>` : ""; };
   const silah = (w) => (w ? `<section class="g"><div class="dps1 num"><div><b>${num(w.dps)}</b>${T("Toplam DPS")}</div><div><b>${num(w.pdps ?? 0)}</b>${T("Fiziksel")}</div><div><b>${num(w.edps ?? 0)}</b>${T("Elemental")}</div></div><p class="p2 y2">${[w.dps20 ? T("%20 kalitede: {t} toplam, {p} fiziksel. Trade sitesi silahları %20 kaliteye göre listeler.", { t: num(w.dps20), p: num(w.pdps20 ?? 0) }) : "", [T("Saniyede {a} saldırı", { a: num(w.aps, 2) }), w.crit != null ? T("Kritik %{c}", { c: num(w.crit) }) : "", w.quality ? T("Kalite %{q}", { q: w.quality }) : ""].filter(Boolean).join(", ")].filter(Boolean).join(" ")}</p></section>` : "");
 
-  let V = null, ariyor = false, tik = null, fitT = null, lastH = 0;
+  let sinirTam = 60, V = null, ariyor = false, tik = null, fitT = null, lastH = 0;
   function ciz() {
     const v = V, p = v.price, [k, uzun, renk = ""] = karar(v), ninja = p?.kind === "ninja", ek = String(v.title ?? "").match(/·\s*([^·]+)$/)?.[1], gem = !!v.uncut;
     const nd = [...(v.lines ?? []).filter(isCmp), ...(v.lines ?? []).filter((l) => !isCmp(l))].slice(0, 6).map(satir), L = [...nd, ...(v.advice ?? []).map((x) => ["yap", x]), ...(v.potential ?? []).map((x) => ["pot", x])];
@@ -124,7 +125,9 @@
     // main.js opens each new item's window at 600 px: report the height again even when it equals the last item's.
     lastH = 0; V = v; ariyor = false; aranan = null; S.state.lang = v.lang === "en" ? "en" : "tr"; document.documentElement.lang = S.state.lang; alemKur(v.alem);
     clearInterval(tik); sinir = v.price?.error ? +(String(v.price.error).match(/(\d+) (sn|s\b|sec)/)?.[1] ?? NaN) : NaN; if (Number.isNaN(sinir)) sinir = null;
-    if (sinir != null) tik = setInterval(() => { sinir = Math.max(0, sinir - 1); const b = document.getElementById("sn"); if (b) { b.textContent = sinir; document.getElementById("snb").style.width = `${Math.min(100, sinir / 60 * 100)}%`; } if (!sinir) { clearInterval(tik); ciz(); } }, 1000);
+    if (sinir != null && v.price.retryAt) sinir = Math.max(0, Math.ceil((v.price.retryAt - Date.now()) / 1000));
+    sinirTam = Math.max(1, sinir ?? 1);
+    if (sinir != null) tik = setInterval(() => { sinir = Math.max(0, sinir - 1); const b = document.getElementById("sn"); if (b) { b.textContent = sure(sinir); document.getElementById("snb").style.width = `${Math.min(100, sinir / sinirTam * 100)}%`; } if (!sinir) { clearInterval(tik); ciz(); } }, 1000);
     if (!ayni) { const k = document.querySelector(".kic"); if (k) k.scrollTop = 0; }
     ciz();
   });

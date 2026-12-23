@@ -98,6 +98,17 @@ function limitError(sec) {
   e.retryAt = Date.now() + sec * 1000;
   return e;
 }
+/** How much of the site's search allowance is left right now (0–1), by its tightest rule and with our margin. */
+export function room() {
+  const l = LIM.get("search"), now = Date.now();
+  if (!l) return 1;
+  if (l.until > now) return 0;
+  return Math.max(0, Math.min(1, ...l.rules.filter(([, period]) => period >= 60).map(([max, period]) => {
+    const inWin = l.hits.filter((t) => now - t < period * 1000).length, st = l.site?.[period];
+    const since = st && now - st.at < period * 1000 ? st.hits + l.hits.filter((t) => t > st.at).length : 0, cap = Math.max(1, Math.floor(max * 0.8));
+    return (cap - Math.max(inWin, since)) / cap;
+  })));
+}
 /** When each kind of trade request is free again (ms timestamps; 0 = now). */
 export const limits = () => Object.fromEntries([...LIM].map(([k, l]) => [k, l.until > Date.now() ? l.until : 0]));
 
@@ -295,15 +306,16 @@ export function propsOf(item) {
    * The trade site indexes weapon DPS and armour numbers at 20% quality (as Exiled Exchange 2 notes), so a
    * 0% copy searched by its own numbers matched weaker items. Quality adds to the item's local "increased"
    * lines: shown = (base + flat) × (1 + (inc + q) / 100), so at 20% it is shown × (1 + (inc + 20)/100) / (1 + (inc + q)/100).
+   * Weapons since 1.0: quality multiplies the damage on its own (an Alpha Talisman, base 71-107, +49-76, 182% increased, 20%
+   * quality shows 406-619 = 120-183 × 2.82 × 1.2), so there it is shown × 1.2 / (1 + q/100).
    * A corrupted item can't take quality any more: its own numbers stay.
    */
   const q = out.quality ?? 0;
   // The numbers as the item is now (the Ctrl+C window shows both); the ones below may become 20% quality numbers.
   if (out.dps) { out.dpsNow = out.dps; out.pdpsNow = out.pdps; out.edpsNow = out.edps; }
   if (q < 20 && !item.corrupted) {
-    const inc = (re) => (item.mods ?? []).reduce((a, l) => { const m = String(l).match(re); return a + (m ? Number(m[1]) : 0); }, 0);
     const at20 = (v, i) => Math.round(v * (1 + (i + 20) / 100) / (1 + (i + q) / 100) * 10) / 10;
-    if (out.pdps) { const i = inc(/^(\d+)% increased Physical Damage(?: \(\w+\))?$/); out.pdps = at20(out.pdps, i); out.dps = Math.round((out.pdps + out.edps + (aps ? chaos * aps : 0)) * 10) / 10; out.q20 = true; }
+    if (out.pdps) { out.pdps = Math.round(out.pdps * 1.2 / (1 + q / 100) * 10) / 10; out.dps = Math.round((out.pdps + out.edps + (aps ? chaos * aps : 0)) * 10) / 10; out.q20 = true; }
     // Local defence lines ("40% increased Armour and Evasion") count for each defence they name.
     const DEF = { ar: /Armour/, ev: /Evasion/, es: /Energy Shield/ };
     for (const k of ["ar", "ev", "es"]) if (out[k]) {
@@ -510,7 +522,7 @@ function smartSelect(item, model, P) {
   }
   // Every other line: tier against what this item level can roll, a guide build set, or skill levels.
   const rest = rows.filter((r) => !drop.has(r) && !r.absorbed);
-  const set = guideSet(rest.filter((r) => r.kind === "explicit" || r.kind === "desecrated" || r.kind === "fractured").map((r) => r.line));
+  const set = guideSet(rest.filter((r) => r.kind === "explicit" || r.kind === "desecrated" || r.kind === "fractured").map((r) => r.line), item.itemClass);
   for (const r of rest) {
     const mine = playerFit(r.line ?? "", item.itemClass);
     // Rares are searched by category, so the base's implicit differs between listings: one the player's build uses is searched.
@@ -703,6 +715,9 @@ export async function price(item, picks = null) {
   const model = picked(itemModel(item), picks);
   const key = `${league}|${picks ? "picked|" : ""}${JSON.stringify(toQuery(model))}`, hit = PCACHE.get(key);
   if (hit && Date.now() - hit.at < 10 * 60e3) return { ...hit.r, cached: true };
+  // Half the allowance gone: a rare with no strong mod is not worth one of the searches left (a whole stash copied in a row
+  // ended in a ten-minute wait for the item that mattered). "Markette ara" still searches it.
+  if (!picks && room() < 0.5 && quickLook(item)?.weak) return { skipped: true };
   const r = await priceFresh(item, model, !!picks);
   PCACHE.set(key, { at: Date.now(), r });
   if (PCACHE.size > 50) PCACHE.delete(PCACHE.keys().next().value);
@@ -730,11 +745,22 @@ function groupsOf(rows, need) {
   if (rest.length && need > 0) out.push(need >= rest.length ? { type: "and", on: true, rows: rest } : { type: "count", on: true, min: need, rows: rest });
   return out.length ? out : [{ type: "and", on: true, rows: [] }];
 }
+/** What the item's own mods say while no price can be searched: its strong lines (no request sent), or that it has none. */
+export function quickLook(item) {
+  if (!/^Rare$/i.test(item.rarity) || item.unidentified) return null;
+  const m = itemModel(item), minor = /Attribute Requirements|Light Radius|to (Strength|Dexterity|Intelligence)$|Accuracy|Thorns/i; // never why an item sells
+  const rows = (m.stats[0]?.rows ?? []).filter((r) => !minor.test(r.text ?? r.line) && (r.pseudo ? r.strong : r.kind !== "implicit" && r.kind !== "rune" && (isKey(r) || (r.tier != null && r.tier - r.bestTier <= 1))));
+  // Without a strong line only worn gear can be called weak: a weapon sells for its DPS, a waystone or tablet for other things.
+  const P = propsOf(item), dps = P.aps && P.dpsNow ? [`${Math.round(P.dpsNow)} DPS`] : [];
+  if (!rows.length && !dps.length && (P.aps || !/^(armour|accessory|jewel)/.test(CATEGORY[item.itemClass] ?? ""))) return null;
+  return { weak: !rows.length && !dps.length, strong: dps.concat(rows.sort((a, b) => strength(b) - strength(a)).slice(0, 3 - dps.length).map((r) => String(r.text ?? r.line).replace(/ \((\w+)\)$/, ""))) };
+}
 async function priceFresh(item, model, byHand) {
   const unique = /^Unique$/i.test(item.rarity), plain = /^Normal$/i.test(item.rarity);
   const on = (model.stats[0]?.rows ?? []).filter((r) => r.on);
   const modsRead = (item.mods ?? []).some((l) => /\d/.test(l) && !/^(Place into|Right click|Corrupted|Mirrored)/i.test(l));
   const mapF = Object.values(model.filters.map_filters ?? {}).some((x) => x.on);
+  const tight = room() < 0.5; // fewer widening searches when the allowance runs low
   let lacks = false; // the price comes from items without one of its strong mods: a minimum
   let basis = unique || plain || item.unidentified || on.length || mapF ? "exact" : modsRead ? "base" : "exact";
   let used = model, r, rollsN = 0;
@@ -793,7 +819,7 @@ async function priceFresh(item, model, byHand) {
    */
   if (basis === "exact" && !byHand && !unique && on.length && r.vals.length < 3) {
     const strongIds = new Set(on.filter(isStrong).map((x) => x.id)), all = strongIds.size ? strongIds : new Set(on.map((x) => x.id)), n = all.size;
-    const steps = [[n, 0.8, "similar", n], ...(n >= 3 ? [[n - 1, 0.7, "similar", n]] : []), ...(n >= 3 ? [[2, 0.8, "core", 2]] : [])];
+    const steps = [[n, 0.8, "similar", n], ...(n >= 3 && !tight ? [[n - 1, 0.7, "similar", n]] : []), ...(n >= 3 ? [[2, 0.8, "core", 2]] : [])];
     for (const [need, f, b, keep] of steps) {
       const sim = widened(model, f);
       let rows = sim.stats[0].rows.filter((x) => x.on && all.has(x.id));
@@ -806,7 +832,7 @@ async function priceFresh(item, model, byHand) {
     }
   }
   // Still nobody: the same base with no mods, the floor its mods add to.
-  if (!unique && !byHand && !mapF && !plain && r.vals.length === 0 && (on.length || basis === "base")) {
+  if (!tight && !unique && !byHand && !mapF && !plain && r.vals.length === 0 && (on.length || basis === "base")) {
     const floor = structuredClone(model); for (const x of floor.stats[0].rows) x.on = false;
     const r4 = await sellersOf(floor);
     if (r4.vals.length) { r = r4; used = floor; basis = "floor"; }
@@ -993,6 +1019,9 @@ export function fmt(div, exPerDiv) {
 // A build stat key (item.mjs STATS) → the trade site's mod text (numbers as #, no sign); "pseudo." ids are used as they are.
 const STAT_TEXT = {
   chaosSpellLevels: "# to Level of all Chaos Spell Skills", spellLevels: "# to Level of all Spell Skills", chaosLevels: "# to Level of all Chaos Skills",
+  fireSpellLevels: "# to Level of all Fire Spell Skills", coldSpellLevels: "# to Level of all Cold Spell Skills", lightningSpellLevels: "# to Level of all Lightning Spell Skills", physSpellLevels: "# to Level of all Physical Spell Skills",
+  minionLevels: "# to Level of all Minion Skills", projectileLevels: "# to Level of all Projectile Skills", fireDamage: "#% increased Fire Damage", coldDamage: "#% increased Cold Damage", lightningDamage: "#% increased Lightning Damage",
+  attackSpeed: "#% increased Attack Speed", critChance: "#% increased Critical Hit Chance", critDamage: "#% increased Critical Damage Bonus", strength: "# to Strength", dexterity: "# to Dexterity",
   spellDamage: "#% increased Spell Damage", moreSpellDamage: "#% more Spell Damage", es: "# to maximum Energy Shield", chaosDamage: "#% increased Chaos Damage", castSpeed: "#% increased Cast Speed", critSpell: "#% increased Critical Hit Chance for Spells",
   esFlat: "# to maximum Energy Shield", esInc: "#% increased Energy Shield", life: "# to maximum Life", mana: "# to maximum Mana", manaRegen: "#% increased Mana Regeneration Rate",
   manaOnKill: "Recover #% of maximum Mana on Kill", spirit: "# to Spirit", movementSpeed: "#% increased Movement Speed", intelligence: "# to Intelligence",
@@ -1007,21 +1036,22 @@ const ARMOUR = /^armour\./;
 
 /** A slot target (its wanted stats at this level) → a trade query: the right category, items you can wear now, most of the wanted stats. */
 export function slotQuery(slot, stage, level) {
-  const category = slot.classes.map((c) => CATEGORY[c]).find(Boolean) ?? null;
+  const category = (stage.classes ?? slot.classes).map((c) => CATEGORY[c]).find(Boolean) ?? null;
   const filters = [];
   for (const w of stage.want.slice().sort((a, b) => b.weight - a.weight)) {
-    const t = STAT_TEXT[w.stat];
+    // The same target reads "Attack Skills" on a weapon and "Melee Skills" on an amulet or gloves.
+    const t = w.stat === "attackLevels" ? `# to Level of all ${/^weapon/.test(category ?? "") ? "Attack" : "Melee"} Skills` : STAT_TEXT[w.stat];
     if (!t) continue;
     let id = t.startsWith("pseudo.") ? t : null;
     if (!id) { const e = stats?.get(tpl(t)); id = e && ((category && ARMOUR.test(category) && e.explicitLocal) || e.explicit || e.implicit); }
     if (id && !filters.some((f) => f.id === id)) filters.push({ id, value: { min: w.target } });
     if (filters.length === 5) break;
   }
-  const need = filters.length <= 2 ? filters.length : Math.ceil(filters.length * 0.6);
+  const need = filters.length <= 2 ? filters.length : Math.ceil(filters.length * 0.6), dps = stage.want.find((w) => w.stat === "dps")?.target;
   return {
     status: { option: "securable" },
     stats: filters.length ? [{ type: "count", value: { min: need }, filters }] : [{ type: "and", filters: [] }],
-    filters: { type_filters: { filters: { rarity: { option: "nonunique" }, ...(category ? { category: { option: category } } : {}) } }, ...(level ? { req_filters: { filters: { lvl: { max: level } } } } : {}) },
+    filters: { type_filters: { filters: { rarity: { option: "nonunique" }, ...(category ? { category: { option: category } } : {}) } }, ...(dps ? { equipment_filters: { filters: { dps: { min: dps } } } } : {}), ...(level ? { req_filters: { filters: { lvl: { max: level } } } } : {}) },
   };
 }
 export const uniqueQuery = (name) => ({ status: { option: "securable" }, name, filters: { type_filters: { filters: { rarity: { option: "unique" } } } } });

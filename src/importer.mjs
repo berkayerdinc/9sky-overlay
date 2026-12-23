@@ -5,6 +5,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
 import { DOMParser } from "linkedom";
 import { STATS } from "./item.mjs";
+import { WIELD, weaponsOf } from "./mods.mjs";
 
 const DATA = new URL("../data/", import.meta.url);
 const load = (f) => JSON.parse(readFileSync(new URL(f, DATA), "utf8"));
@@ -94,7 +95,8 @@ function parseItemText(text) {
   const runes = rest.filter((l) => /\{rune\}/.test(l)).map((l) => l.replace(/\{[^}]*\}/g, ""));
   const sockets = (rest.find((l) => /^Sockets:/.test(l))?.match(/S/g) ?? []).length;
   const socketed = rest.filter((l) => /^Rune:/.test(l)).map((l) => l.slice(5).trim());
-  return { rarity: rarity[0] + rarity.slice(1).toLowerCase(), name, base, mods, ...(runes.length ? { runes } : {}), ...(sockets ? { sockets } : {}), ...(socketed.length ? { socketed } : {}) };
+  const quality = Number(rest.find((l) => /^Quality: /.test(l))?.match(/\d+/)?.[0] ?? 0);
+  return { rarity: rarity[0] + rarity.slice(1).toLowerCase(), name, base, mods, ...(quality ? { quality } : {}), ...(runes.length ? { runes } : {}), ...(sockets ? { sockets } : {}), ...(socketed.length ? { socketed } : {}) };
 }
 
 /* ---------- campaign choices ---------- */
@@ -186,10 +188,27 @@ const SLOT_BY_POB = { "Weapon 1": "weapon", "Weapon 2": "offhand", "Weapon 1 Swa
 const NATIVE_SLOT = { weapon: "Weapon1", offhand: "Offhand1", weapon2: "Weapon2", helmet: "Helm1", body: "BodyArmour1", gloves: "Gloves1", boots: "Boots1", amulet: "Amulet1", ring: "Ring1", ring2: "Ring2", belt: "Belt1", flask: "Flask1", charm: "Charm1" };
 const SLOT_LABEL = { weapon: "Silah", offhand: "Sol el", weapon2: "2. set silah", offhand2: "2. set sol el", helmet: "Kask", body: "Gövde zırhı", gloves: "Eldiven", boots: "Bot", amulet: "Kolye", ring: "Yüzük 1", ring2: "Yüzük 2", belt: "Kemer", flask: "Flask", charm: "Charm" };
 const SLOT_CLASSES = { helmet: ["Helmets"], body: ["Body Armours"], gloves: ["Gloves"], boots: ["Boots"], amulet: ["Amulets"], ring: ["Rings"], ring2: ["Rings"], belt: ["Belts"], flask: ["Life Flasks", "Mana Flasks"], charm: ["Charms"] };
-const WEAPON_CLASS = [[/Wand/i, "Wands"], [/Staff/i, "Staves"], [/Quarterstaff/i, "Quarterstaves"], [/Crossbow/i, "Crossbows"], [/Bow/i, "Bows"], [/Sceptre/i, "Sceptres"], [/Spear/i, "Spears"], [/Flail/i, "Flails"], [/Talisman/i, "Talismans"], [/Focus/i, "Foci"], [/Buckler/i, "Bucklers"], [/Shield/i, "Shields"], [/Quiver/i, "Quivers"], [/Dagger/i, "Daggers"], [/Claw/i, "Claws"], [/Mace|Maul|Hammer|Club/i, "Maces"], [/Sword|Blade|Sabre/i, "Swords"], [/Axe|Cleaver|Chopper/i, "Axes"]];
-const WEIGHT = { chaosSpellLevels: 4, spellLevels: 4, chaosLevels: 4, moreSpellDamage: 3, spellDamage: 2, chaosDamage: 2, castSpeed: 2, es: 2.5, esFlat: 1, esInc: 1.5, life: 2, res: 2, allRes: 1, chaosRes: 1, spirit: 2, movementSpeed: 3, manaOnKill: 3, mana: 0.5, manaRegen: 1, intelligence: 0.5 };
-const statsOf = (mods) => {
-  const s = {};
+// Every weapon and off-hand base → [item class, physical min, max, attacks per second] (game data; by name: "Gothic Maul" says no class).
+const WBASES = load("weapon-bases.json"), GEM_TAGS = load("gem-tags.json");
+const baseOf = (item) => WBASES[item.base] ?? WBASES[Object.keys(WBASES).filter((b) => String(item.base).includes(b)).sort((a, b) => b.length - a.length)[0]] ?? null; // a magic item's base sits inside its name
+const WEIGHT = { dps: 6, attackLevels: 4, projectileLevels: 4, minionLevels: 4, fireSpellLevels: 4, coldSpellLevels: 4, lightningSpellLevels: 4, physSpellLevels: 4, fireDamage: 1.5, coldDamage: 1.5, lightningDamage: 1.5, attackAdds: 2, attackSpeed: 1.5, critChance: 1, critDamage: 1, strength: 0.5, dexterity: 0.5, chaosSpellLevels: 4, spellLevels: 4, chaosLevels: 4, moreSpellDamage: 3, spellDamage: 2, chaosDamage: 2, castSpeed: 2, es: 2.5, esFlat: 1, esInc: 1.5, life: 2, res: 2, allRes: 1, chaosRes: 1, spirit: 2, movementSpeed: 3, manaOnKill: 3, mana: 0.5, manaRegen: 1, intelligence: 0.5 };
+/** "+(31-35)% to Fire Resistance": a PoB's planned range counts as its middle (its targets were lost before). */
+const mid = (l) => String(l).replace(/\((-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)\)/g, (_, a, b) => String(Math.round((Number(a) + Number(b)) / 2)));
+/** DPS of a planned weapon: (base + added) × (1 + increased) × (1 + quality), plus its elemental damage, × attack speed. */
+function dpsOf(item) {
+  const w = baseOf(item);
+  if (!w || w.length < 4) return null;
+  let phys = (w[1] + w[2]) / 2, ele = 0, inc = 0, as = 0;
+  for (const raw of [...item.mods, ...(item.runes ?? [])]) {
+    const l = mid(raw), add = l.match(/^Adds (\d+(?:\.\d+)?) to (\d+(?:\.\d+)?) (\w+) Damage$/i), p = l.match(/^(\d+(?:\.\d+)?)% increased Physical Damage$/i), a = l.match(/^(\d+(?:\.\d+)?)% increased Attack Speed$/i);
+    if (add) { const v = (Number(add[1]) + Number(add[2])) / 2; if (/physical/i.test(add[3])) phys += v; else ele += v; }
+    if (p) inc += Number(p[1]);
+    if (a) as += Number(a[1]);
+  }
+  return Math.round((phys * (1 + inc / 100) * (1 + (item.quality ?? 0) / 100) + ele) * w[3] * (1 + as / 100));
+}
+const statsOf = (raw) => {
+  const mods = raw.map(mid), s = {};
   for (const [k, re] of Object.entries(STATS)) for (const l of mods) { const m = l.match(re); if (m) s[k] = (s[k] ?? 0) + Number(m[1]); }
   s.res = (s.allRes ?? 0) * 3 + (s.fireRes ?? 0) + (s.coldRes ?? 0) + (s.lightningRes ?? 0);
   if (!s.res) delete s.res;
@@ -215,8 +234,8 @@ function nativeSkills(gems) {
   return out;
 }
 
-/** Raised when built builds change shape: installed guide builds are rebuilt once (main.js refreshGuideBuilds). 2: stage ranges. 3: two ring slots. 5: gear (slots planned as uniques). */
-export const IMPORTER_REV = 5;
+/** Raised when built builds change shape: installed guide builds are rebuilt once (main.js refreshGuideBuilds). 2: stage ranges. 3: two ring slots. 5: gear (slots planned as uniques). 6: weapon DPS and attack stats as targets, item classes per stage. */
+export const IMPORTER_REV = 6;
 export function makeBuild({ id, name, source, link, className, ascendancyId, stages, guide = null }) {
   const cls = TREE.classes.find((c) => c.name === className) ?? TREE.classes.find((c) => c.ascendancies.some((a) => a.id === ascendancyId)) ?? null;
   const asc = cls?.ascendancies.find((a) => a.id === ascendancyId) ?? (stages[0]?.ascendClassId ? cls?.ascendancies[stages[0].ascendClassId - 1] : null) ?? null;
@@ -243,12 +262,14 @@ export function makeBuild({ id, name, source, link, className, ascendancyId, sta
   const slotMap = new Map(), uniques = [];
   // Slots the PoB fills with a unique, per slot (both rings, flasks, charms…) over the PoB's level range: slot targets
   // above only come from rare items, so an all-unique build (Radiant Grief leveling) had no "what to wear" row at all.
-  const gear = [];
+  const gear = [], wields = new Set(), bases = []; // bases: the base type each stage plans per slot
   stages.forEach((s, i) => {
     for (const { slot, item, from: f, to: t } of s.slots) {
       const key = SLOT_BY_POB[slot] ?? null;
       if (!key) continue;
       const range = [f ?? ranges[i][0], t ?? ranges[i][1]];
+      const wb = SLOT_CLASSES[key] ? null : baseOf(item);
+      if (wb) wields.add(wb[0]);
       // The runes the guide puts in its sockets travel with the slot / unique (Yol Haritası → Rünler).
       if (/unique/i.test(item.rarity)) {
         const u = uniques.find((x) => x.name === item.name);
@@ -258,14 +279,19 @@ export function makeBuild({ id, name, source, link, className, ascendancyId, sta
         if (g) g.to = Math.max(g.to, range[1]); else gear.push({ slot: key, label: SLOT_LABEL[key], name: item.name, from: range[0], to: range[1] });
         continue;
       }
+      const bn = wb ? Object.keys(WBASES).filter((b) => String(item.base).includes(b)).sort((a, b) => b.length - a.length)[0] : item.base, pb = bases.find((x) => x.slot === key && x.base === bn && x.to >= range[0] - 1);
+      if (pb) pb.to = Math.max(pb.to, range[1]); else if (!/Flask|Charm/.test(slot)) bases.push({ slot: key, base: bn, from: range[0], to: range[1] });
       const st = statsOf(item.mods);
-      const want = Object.entries(st).filter(([k]) => WEIGHT[k]).map(([k, v]) => ({ stat: k, target: Math.max(1, Math.round(v * 0.7)), weight: WEIGHT[k] }));
+      // A weapon the stage's attacks hit with is compared by its DPS (a caster's weapon by its mods).
+      if (wb && s.gems.some((g) => GEM_TAGS[g.skill]?.[0].includes("Attack") && weaponsOf(GEM_TAGS[g.skill][1]).some((w) => WIELD[wb[0]] === w))) { const d = dpsOf(item); if (d) { st.dps = d; delete st.attackSpeed; } } // its speed is inside its DPS
+      const want = Object.entries(st).filter(([k]) => WEIGHT[k]).map(([k, v]) => ({ stat: k, target: Math.max(1, Math.round(v * (k === "dps" ? 1 : 0.7))), weight: WEIGHT[k] }));
       if (!want.length) continue;
-      const classes = SLOT_CLASSES[key] ?? (WEAPON_CLASS.find(([re]) => re.test(item.base))?.[1] ? [WEAPON_CLASS.find(([re]) => re.test(item.base))[1]] : null);
+      const classes = SLOT_CLASSES[key] ?? (wb ? (/Shield|Targe/.test(wb[0]) ? [wb[0], "Shields"] : [wb[0]]) : null);
       if (!classes) continue;
-      const r = slotMap.get(key) ?? { slot: key, label: SLOT_LABEL[key], classes, stages: [] };
+      const r = slotMap.get(key) ?? { slot: key, label: SLOT_LABEL[key], classes: [], stages: [] };
+      for (const c of classes) if (!r.classes.includes(c)) r.classes.push(c); // a build that changes weapon type while leveling
       const good = Math.round(want.reduce((a, w) => a + w.weight, 0) * 0.7 * 10) / 10;
-      r.stages.push({ from: range[0], to: range[1], need: [], want, good, ok: Math.round(good * 0.5 * 10) / 10, note: `${shown(i)}: ${item.base}`, ...(item.socketed?.length ? { runes: item.socketed } : {}) });
+      r.stages.push({ from: range[0], to: range[1], ...(wb ? { classes } : {}), need: [], want, good, ok: Math.round(good * 0.5 * 10) / 10, note: `${shown(i)}: ${item.base}`, ...(item.socketed?.length ? { runes: item.socketed } : {}) });
       slotMap.set(key, r);
     }
   });
@@ -288,7 +314,7 @@ export function makeBuild({ id, name, source, link, className, ascendancyId, sta
   const ascNotables = [...new Set(stages.flatMap((s) => s.nodes).filter((x) => TREE.nodes[x]?.[2] && TREE.nodes[x][1] === "notable"))].map((x) => TREE.nodes[x][0]);
   const build = {
     id, name, class: cls?.name ?? className ?? "", ascendancy: asc?.name ?? "", patch: "1.0", source, guide: link ?? "", imported: true, importerRev: IMPORTER_REV,
-    reminders: [], gemPicks: [], gems, uniques, slots: [...slotMap.values()], gear, tree: [], treeStages, icons,
+    reminders: [], gemPicks: [], gems, uniques, slots: [...slotMap.values()], gear, wields: [...wields], bases, tree: [], treeStages, icons,
     ascendancyOrder: ascNotables.map((n, k) => ({ trial: k + 1, name: n })), acts: {},
     art: asc ? { ascendancy: `${SITE}/img/poe2/ascendancy/${asc.name.toLowerCase().replace(/[^a-z]+/g, "-")}.webp` } : {},
   };

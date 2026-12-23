@@ -53,6 +53,7 @@ export function toEnglish(text, code) {
   // both sides plain, so "Physischer Schaden: 20-40" → "Physical Damage: 20-40".
   const H = (d.hPlain ??= Object.fromEntries(Object.entries(d.h).flatMap(([k, v]) => [[k, plain(v)], [plain(k), plain(v)]])));
   const levelWords = Object.entries(H).filter(([, en]) => en === "Level").map(([loc]) => loc);
+  const reqWords = Object.entries(H).filter(([, en]) => en.trim() === "Requires:").map(([loc]) => loc.trim());
   const blocks = String(text).replace(/\r/g, "").split(/\n-{4,}\n/).map((b) => b.split("\n"));
   const head = blocks[0];
   let rarity = "Normal";
@@ -81,8 +82,9 @@ export function toEnglish(text, code) {
       if (H[l]) { o.push(H[l]); continue; }
       const s = stat(d, l);
       if (s) { mods++; const t = s.tag ? (H[s.tag] ?? s.tag).toLowerCase() : null; o.push({ line: s.out, tag: t && TAGS.has(t) ? t : s.tag ? "?" : null }); continue; }
-      const i = l.indexOf(": ");
-      const label = i > 0 ? H[l.slice(0, i)] : null;
+      // The label with its own colon ("Gerektirdiği: ", "Prérequis : ", "装備条件：") is its own table entry.
+      const i = l.indexOf(": "), req = reqWords.some((w) => l.startsWith(w));
+      const label = req ? "Requires" : i > 0 ? H[l.slice(0, i)] : null;
       if (label === "Requires") {
         const lv = levelWords.map((w) => l.match(new RegExp(`${w}\\s*(\\d+)|(\\d+)\\s*${w}`))).find(Boolean);
         o.push(lv ? `Requires: Level ${lv[1] ?? lv[2]}` : "Requires:");

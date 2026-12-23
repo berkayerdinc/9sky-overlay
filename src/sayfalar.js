@@ -82,7 +82,7 @@ const svAralik = (x) => ((x.to ?? 100) >= 100 ? T("sv {l}+", { l: x.from ?? 1 })
 /** One gem with its supports: ticks at the player's level, what changes when looking at another one. */
 function bpGem(g, git, f, once) {
   const yeni = f ? f.yeni.includes(g) : !git && g.from > 1 && S.state.level - g.from <= 2, gu = f?.gunc.includes(g), es = gu ? once.find((x) => x.skill === g.skill)?.supports ?? [] : [], cik = gu ? es.filter((s) => !g.supports.includes(s)) : [];
-  const bas = `<span class="gi">${gemR(g.skill, 64)}${git ? "" : TIK()}</span><span><b>${esc(g.skill)}</b><em class="num">${yeni || gu ? `<span class="yn">${T(yeni ? "yeni" : "güncellenir")}</span> · ` : ""}Set ${esc(g.set)}${g.spirit ? " · Spirit" : ""} · ${svAralik(g)}</em></span>`;
+  const bas = `<span class="gi">${gemR(g.skill, 64)}${git ? "" : TIK()}</span><span><b>${esc(g.skill)}</b><em class="num">${yeni || gu ? `<span class="yn">${T(yeni ? "yeni" : "güncellenir")}</span> · ` : ""}${[setAd(g, BP.t), g.spirit ? "Spirit" : "", svAralik(g)].filter(Boolean).join(" · ")}</em></span>`;
   return `<li>${git ? `<div class="gb">${bas}</div>` : `<button class="gb" role="checkbox" aria-checked="${!!sock()[`${g.skill}|*`]}" data-g="${esc(g.skill)}|*">${bas}</button>`}<ul class="ds">${g.supports.map((s) => `<li>${git ? `<span class="${gu && !es.includes(s) ? "yns" : ""}">${gemR(s, 22)}${esc(s)}</span>` : `<button role="checkbox" aria-checked="${!!sock()[`${g.skill}|${s}`]}" data-g="${esc(g.skill)}|${esc(s)}">${TIK()}${gemR(s, 22)}<span>${esc(s)}</span></button>`}</li>`).join("")}${cik.map((s) => `<li><span class="cks">${gemR(s, 22)}<span>${esc(s)} ${T("çıkar")}</span></span></li>`).join("")}</ul>${g.note ? `<p class="gn">${esc(g.note)}</p>` : ""}</li>`;
 }
 /** Every gem setup of the build in order: what comes, what changes and what leaves. */
@@ -103,9 +103,9 @@ const BPI = {
   },
   agac(b) {
     const L = b.treeStages ?? [], s = stageNow(b, BP.t), git = BP.t !== S.state.level; if (!s) return `<h2 class="t26">${T("Bu build ağaç aşaması vermiyor")}</h2>`;
-    const ana = s.notables.filter((n) => !s.set1Notables.includes(n) && !s.set2Notables.includes(n)), al = !!S.state.done[`tree:${s.part}`], u = s.to ?? s.level, sat = (ad, x) => (x.length ? `<div><dt>${ad}</dt><dd>${x.map(esc).join(", ")}</dd></div>` : "");
+    const ana = s.notables.filter((n) => !s.set1Notables.includes(n) && !s.set2Notables.includes(n) && !s.set3Notables?.includes(n)), al = !!S.state.done[`tree:${s.part}`], u = s.to ?? s.level, sat = (ad, x) => (x.length ? `<div><dt>${ad}</dt><dd>${x.map(esc).join(", ")}</dd></div>` : "");
     return `<div class="agb"><span class="dv num">${s.points}</span><span><b class="t18">${T("puan")}<span class="y2 num"> / 123</span></b><br><span class="y2 num">${T("Aşama {a} / {n}", { a: s.part, n: L.length })}, ${trMi() ? `sv ${u}${eTr(u)} kadar` : `up to level ${u}`}</span></span><span class="bos"></span>${git ? simdiDg() : `<button class="dg ${al ? "yalin" : ""}" data-k="tree:${s.part}" aria-pressed="${al}">${al ? `${I("checkbox-circle-fill", 18)}${T("Dağıtıldı")}` : T("Dağıttım")}</button>`}${disDg(s.url, T("9SKY ağacında aç"), "ana")}</div>
-      <dl class="agd num">${sat(T("{n} yeni düğüm", { n: s.newCount }), ana.length ? ana : [T("Küçük düğümler")])}${sat(T("Silah Seti 1"), s.set1Notables)}${sat(T("Silah Seti 2"), s.set2Notables)}</dl>${s.respec ? `<p class="uyr1">${I("alert-fill", 18)}<span>${T("Respec: birkaç düğüm silah seti ağaçlarına taşınıyor.")}</span></p>` : ""}
+      <dl class="agd num">${sat(T("{n} yeni düğüm", { n: s.newCount }), ana.length ? ana : [T("Küçük düğümler")])}${s.setPoints ? [1, 2, 3].map((k) => (s.setPoints[k - 1] ? sat(T(`Silah Seti ${k}`), s[`set${k}Notables`].length ? s[`set${k}Notables`] : [T("{n} küçük düğüm", { n: s.setPoints[k - 1] })]) : "")).join("") : sat(T("Silah Seti 1"), s.set1Notables) + sat(T("Silah Seti 2"), s.set2Notables)}</dl>${s.respec ? `<p class="uyr1">${I("alert-fill", 18)}<span>${T("Respec: birkaç düğüm silah seti ağaçlarına taşınıyor.")}</span></p>` : ""}
       <section class="blm"><h3>${T("Bütün aşamalar")}</h3><ul class="sira">${L.map((x) => `<li class="ags${x === s ? " on" : ""}"><button data-sfsv="${x.level}"${x === s ? ' aria-current="true"' : ""}><span class="nn">${x.level}</span><span class="agn">${[...new Set(x.notables)].map(esc).join(", ") || T("Küçük düğümler")}</span><span class="sag num">${S.state.done[`tree:${x.part}`] ? `<span class="drm iyi">${I("checkbox-circle-fill", 16)}</span> ` : ""}${T("{n} puan", { n: x.points })}</span></button><button class="yv" data-open="${esc(x.url)}" aria-label="${T("9SKY ağacında aç")}: ${T("Aşama {p}", { p: x.part })}" data-ip="${T("9SKY ağacında aç")}">${I("external-link-line", 18)}</button></li>`).join("")}</ul></section>`;
   },
   asc(b) {
@@ -176,7 +176,7 @@ const bende = (slug) => S.builds.find((b) => b.id === `9sky-${slug}`) ?? S.build
 const psSite = (x) => { const v = bende(x.slug); return { k: `s:${x.slug}`, ad: rehberAd(x), id: dunyaId(x.ascendancy, x.class), alt: [x.ascendancy || T("Leveling"), x.stages ? T("{n} aşama", { n: x.stages }) : ""], uzun: [x.class, x.ascendancy, x.stages ? T("{n} aşama", { n: x.stages }) : ""], url: x.url, slug: x.slug, var: v, cls: x.class }; };
 const psOwn = (b) => { const x = (siteList ?? []).find((y) => bende(y.slug)?.id === b.id); return { k: `b:${b.id}`, ad: b.name, id: dunyaId(b.asc, x?.class), alt: [b.asc, b.source ? T(b.source) : ""], uzun: [b.asc, b.source ? T(b.source) : ""], url: x?.url, var: b, sil: b.imported }; };
 /** The base class of what the log calls the character ("Lich" → Witch). */
-const anaSinif = (c) => (SNF.includes(c) ? c : (siteList ?? []).find((x) => x.ascendancy === c)?.class ?? (S.build && [S.build.ascendancy, S.build.class].includes(c) ? S.build.class : null));
+const anaSinif = (c) => (SNF.includes(c) ? c : c === "Abyssal Lich" ? "Witch" : (siteList ?? []).find((x) => x.ascendancy === c)?.class ?? (S.build && [S.build.ascendancy, S.build.class].includes(c) ? S.build.class : null));
 function psListe(suz) {
   const L = siteList ?? [], c = String(S.state.cls ?? ""), a = c ? anaSinif(c) : null;
   if (suz === "ben") return S.builds.map(psOwn);
@@ -254,6 +254,8 @@ function epKarar(v) {
   if (/^Uncut/.test(v.title ?? "")) { const g = String(v.lines?.[0] ?? "").match(/^→ ([^:]+):/); return [g ? g[1] : "", "tak"]; }
   if (p?.kind === "ninja" || (!v.lines?.length && !v.advice?.length)) return ["", ""];
   if (/^(take|ok)$/.test(v.tone) && (v.lines ?? []).some((l) => /şimdilik sakla|keep it for now/.test(l))) return [T("Sakla"), "dikkat"];
+  if (v.kayit) return [T("Kaydedildi"), "tak"];
+  if (v.rightBase) return [T("Doğru taban"), "dikkat"];
   if (v.tone === "take") return [T(/Gem|Currency/i.test(v.rarity ?? "") ? "Kullan" : "Tak"), "tak"];
   if (p?.value?.floor) return [T("Ucuza verme"), "ucuz"];
   if (v.tone === "ok") return /^(Tak|Wear)$/.test(v.title ?? "") ? [T("Tak"), "tak"] : [T("İşe yarar"), "dikkat"];

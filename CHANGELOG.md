@@ -2,6 +2,31 @@
 
 Every version of 9SKY Overlay, newest first. The app updates itself; the [download page](https://ninthskygames.com/en/poe2/overlay) always has the newest installer.
 
+## 1.0.3
+*2026-12-24*
+
+- If you play in Turkish or another language, your class is now recognised. A Witch shown as "Cadı" was told that an Infernalist build wasn't for her.
+- The base your guide asks for is no longer marked "Don't wear it". If its mods are weak, the card says "Right base": wear it until you find a better one.
+- Weapon sets: you can see which set each skill is used from, and the passives of each set. The Master at Arms' third set is there too. Where a guide names no set, it no longer says "Set 1".
+- The passive tree no longer counts weapon set passives twice.
+- In minion builds the Sceptre card warns you: taking it off removes its Spirit, and your minions can disappear.
+- On a weapon that doesn't fit, the card says what your guide wants in each hand at that stage.
+- While you save what you wear, the card no longer judges the item. It says "Saved".
+- Six new builds: Lightning Arrow Deadeye, Flicker Strike Knight, Lightning Spear Amazon, Poison Blade Vortex Pathfinder, Ice Wolf Shaman, Blade of Night Acolyte.
+
+## 1.0.1
+*2026-12-23*
+
+- The Ctrl+C card now agrees with the guide: your weapon's damage counts for your build whatever its type. On some builds the card wrongly said "the build deals no Physical damage".
+- Your weapon's DPS is compared with the weapon the guide uses at that level: "DPS: 731 (target 496)". Attack, Melee, Projectile, Minion and elemental Spell levels are targets now too.
+- Fire, Cold, Lightning and Chaos Resistances no longer count against an item.
+- Builds that use a quarterstaff or "any melee weapon" are no longer told their weapon doesn't fit.
+- Gear you find during the acts is judged by that level's targets, not by endgame ones.
+- The "I'm wearing this" button is on every item now. When the guide had no target for a slot, or planned something else there (a shield where you hold a sceptre), the button was missing and the Roadmap said "Unknown".
+- When the trade site makes you wait, the price comes by itself when the time is up; no need to press Ctrl+C again. Meanwhile the card says whether to keep the item. It also searches less, so you'll wait less often.
+- Weapon DPS at 20% quality now follows how quality works in 1.0.
+- If you play in a language other than English, an item's required level is read correctly.
+
 ## 1.0.0
 *2026-12-23*
 

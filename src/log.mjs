@@ -52,8 +52,12 @@ export const findLog = (io) => (process.platform === "darwin" && !io ? macLogs()
 // Level-ups in other game languages ("Name (Lich) artık 31. seviyede"), from the client's own
 // strings (l10n index.json → setLangs).
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-let LEVELS = [];
-export function setLangs(log) {
+let LEVELS = [], CHARS = {};
+/** A class or ascendancy as the log of this game language writes it ("Cadı", "Hexe") → its English name, the one the
+ *  guides use. A Turkish client's Witch was told that an Infernalist build isn't hers (a player, 24 Dec 2026). */
+export const className = (c) => (c == null ? c : CHARS[String(c).trim()] ?? c);
+export function setLangs(log, chars) {
+  CHARS = chars ?? CHARS;
   LEVELS = Object.values(log ?? {}).map((l) => l.level).filter(Boolean).map((t) => new RegExp(`\\] : ${esc(t).replace("\\{0\\}", "(?<name>.+?) \\((?<cls>[^)]+)\\)").replace("\\{1\\}", "(?<level>\\d+)")}`));
 }
 
@@ -115,8 +119,8 @@ function parseLineInner(line) {
   let m = line.match(/Generating level (\d+) area "([^"]+)"/);
   if (m) return { type: "area", id: m[2], areaLevel: Number(m[1]) };
   m = line.match(/\] : (.+?) \(([^)]+)\) is now level (\d+)/); // "(Gemling Legionnaire)": classes can have spaces
-  if (m) return { type: "level", name: m[1], cls: m[2], level: Number(m[3]) };
-  for (const re of LEVELS) { m = line.match(re); if (m) return { type: "level", name: m.groups.name, cls: m.groups.cls, level: Number(m.groups.level) }; }
+  if (m) return { type: "level", name: m[1], cls: className(m[2]), level: Number(m[3]) };
+  for (const re of LEVELS) { m = line.match(re); if (m) return { type: "level", name: m.groups.name, cls: className(m.groups.cls), level: Number(m.groups.level) }; }
   // Only the player's own client writes this, right after the player spends a passive point: the
   // level-up just before it was our character's (a party member's never is followed by it).
   if (/\] Successfully allocated passive skill/.test(line)) return { type: "passive" };

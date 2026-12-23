@@ -3,7 +3,7 @@
   let S = { state: { lang: "tr" } };
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   Object.assign(EN, {
-    "Tak": "Wear it", "Kullan": "Use it", "Sakla": "Keep it", "İşe yarar": "Useful", "Takma": "Don't wear it", "Sat": "Sell it", "Ucuza verme": "Don't undersell", "Fiyatına bak": "Check its price", "Değeri düşük": "Low value",
+    "Tak": "Wear it", "Kullan": "Use it", "Sakla": "Keep it", "İşe yarar": "Useful", "Takma": "Don't wear it", "Kaydedildi": "Saved", "Doğru taban": "Right base", "Sat": "Sell it", "Ucuza verme": "Don't undersell", "Fiyatına bak": "Check its price", "Değeri düşük": "Low value",
     "{n} ölümcül mod": "{n} deadly mods", "1 ölümcül mod": "1 deadly mod", "Dikkatli gir": "Go in carefully", "Girebilirsin": "Safe to run", "Canlı fiyat aranıyor": "Looking up live prices",
     "Senin eşyan en az": "Yours is worth at least", "Güvenilir": "Reliable", "Orta güvenilir": "Fairly reliable", "Az güvenilir": "Not reliable", "{a} ilan, {b} satıcı": "{a} listings, {b} sellers", "Hızlı": "Quick", "Sabırlı": "Patient",
     "Kesin": "Exact", "En ucuz ilanlar": "Cheapest listings", "sv {n}": "ilvl {n}", "kalite {n}": "quality {n}", "Benzer ilan yok": "No similar listing", "Bu, değersiz demek değil. En az önemsediğin satırın işaretini kaldır, yeniden fiyatla.": "That doesn't mean it's worthless. Untick the line you care about least and price it again.",
@@ -39,6 +39,8 @@
     if (p?.kind === "ninja" || (!v.lines?.length && !v.advice?.length)) return ["", 0];
     // Good for the build but above the player's level: it can't be worn yet.
     if (/^(take|ok)$/.test(v.tone) && (v.lines ?? []).some((l) => /şimdilik sakla|keep it for now/.test(l))) return [T("Sakla"), 0, "dikkat"];
+    if (v.kayit) return [T("Kaydedildi"), 0, "tak"];
+    if (v.rightBase) return [T("Doğru taban"), 0, "dikkat"];
     if (v.tone === "take") return [T(/Gem|Currency/i.test(v.rarity ?? "") ? "Kullan" : "Tak"), 0, "tak"];
     if (p?.value?.floor) return [T("Ucuza verme"), 1, "ucuz"];
     if (v.tone === "ok") return /^(Tak|Wear)$/.test(v.title ?? "") ? [T("Tak"), 0, "tak"] : [T("İşe yarar"), 0, "dikkat"];

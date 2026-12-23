@@ -109,10 +109,17 @@ function yhYer(b) {
   return `<p class="yer"><b>${esc(T(st.areaName ?? "Bölge bekleniyor"))}</b><span class="num">${st.areaName ? [act ? (act >= 7 ? "Endgame" : `Act ${act}`) : "", st.areaLevel ? T("bölge seviyesi {l}", { l: st.areaLevel }) : ""].filter(Boolean).join(", ") : T("Oyunda bir bölgeye girince burada görünür")}</span></p>
     <p class="yer2 num">${esc(b.name)}${ts && n > 1 ? `, ${T("aşama {a} / {n}", { a: ts.part, n })}` : ""}</p>${od ? `<p class="odul num">${I("skull-line", 18)}<span>${esc(od.from)}: ${esc(T(od.reward))}</span></p>` : ""}`;
 }
+/** Only a class we know and that can't become this build's is a different one: a Witch is on her way to Infernalist, an
+ *  Abyssal Lich is a Lich, and a name we can't read is never held against the player. */
+function sinifFarki(b, cls) {
+  const a = String(cls ?? "").replace(/^Abyssal Lich$/, "Lich"); if (!a || !b.class || a === b.class || a === b.ascendancy) return false;
+  if (SNF.includes(a)) return true;
+  return !!anaSinif(a); // another ascendancy
+}
 function yhBlok(b) {
   const st = S.state, l = st.level, tr = st.lang !== "en";
   if (YH.logYok && !localStorage.getItem("log-elle")) return `<h1 class="u1">${T("Oyunun kayıt dosyası bulunamadı")}</h1><p class="ack">${T("Bölgeni ve seviyeni Client.txt'den okuruz. Oyunun kurulu olduğu klasörü göster.")}</p><div class="sat"><button class="dg buyuk ana" data-id="pick">${T("Client.txt seç")}</button><button class="dg yalin" data-id="lvelle">${T("Seviyeyi elle gir")}</button></div>`;
-  const cls = String(st.cls ?? ""), fark = cls && b.class && cls !== b.class && cls !== b.ascendancy, uk = `${cls}|${b.id}`, bad = esc(b.ascendancy || b.class);
+  const cls = String(st.cls ?? ""), fark = sinifFarki(b, cls), uk = `${cls}|${b.id}`, bad = esc(b.ascendancy || b.class);
   if (fark && YH.uyariKapali !== uk && YH.T === l) return `<p class="yer"><b>${T("Oyundaki karakterin {c}", { c: esc(cls) })}</b></p><h1 class="u1">${T("Bu build {a} için", { a: bad })}</h1><p class="ack">${T("Seçili build {b}. Sınıfına uygun olanı seçersen yolun da değişir.", { b: esc(b.name) })}</p><div class="sat"><button class="dg buyuk ana" data-tab="pick">${T("Build değiştir")}</button><button class="dg yalin" data-id="uyarix" data-uk="${esc(uk)}">${T("Yine de kullan")}</button></div>`;
   if (YH.T !== l) return yhYolcu(b, YH.T);
   const is = yhIsler(b, l), s = is.find((x) => x.id === (st.capture ? "tani" : YH.cur)) ?? is[0], bas = yhYer(b) + (YH.logYok ? `<p class="odul uyari">${I("alert-fill", 18)}<span>${T("Oyunun kayıt dosyası bulunamadı")}</span><button class="dg yalin kck" data-id="pick">${T("Client.txt seç")}</button></p>` : "") + (fark ? `<p class="odul uyari">${I("alert-fill", 18)}<span>${T("Karakterin {c}, build {a} için.", { c: esc(cls), a: bad })}</span><button class="dg yalin kck" data-tab="pick">${T("Build değiştir")}</button></p>` : "");
@@ -164,7 +171,7 @@ const YHI = {
     const t = YH.T, l = S.state.level, git = t !== l, G = yhGem(b, t), f = t > l ? yhFark(b, l, t) : null, A = git ? yhGem(b, l) : [];
     const kol = (g) => {
       const yeni = f?.yeni.includes(g), gu = f?.gunc.includes(g), es = gu ? A.find((x) => x.skill === g.skill)?.supports ?? [] : [], ac = !!sock()[`${g.skill}|*`];
-      const bas = `<span class="gi">${gemR(g.skill, 64)}${git ? "" : TKK}</span><span><b>${esc(g.skill)}</b><em class="${yeni || gu ? "yn" : ""}">${yeni ? T("yeni") : gu ? T("güncellenir") : `Set ${esc(g.set)}${g.spirit ? " · Spirit" : ""}`}</em></span>`;
+      const bas = `<span class="gi">${gemR(g.skill, 64)}${git ? "" : TKK}</span><span><b>${esc(g.skill)}</b><em class="${yeni || gu ? "yn" : ""}">${yeni ? T("yeni") : gu ? T("güncellenir") : [setAd(g, t), g.spirit ? "Spirit" : ""].filter(Boolean).join(" · ")}</em></span>`;
       return `<li>${git ? `<div class="gb">${bas}</div>` : `<button class="gb" role="checkbox" aria-checked="${ac}" data-g="${esc(g.skill)}|*">${bas}</button>`}<ul class="ds">${g.supports.map((s) => `<li>${git ? `<span class="${gu && !es.includes(s) ? "yns" : ""}">${gemR(s, 22)}${esc(s)}</span>` : `<button role="checkbox" aria-checked="${!!sock()[`${g.skill}|${s}`]}" data-g="${esc(g.skill)}|${esc(s)}">${TKK}${gemR(s, 22)}<span>${esc(s)}</span></button>`}</li>`).join("")}</ul>${g.note ? `<p class="gn">${esc(g.note)}</p>` : ""}</li>`;
     };
     return `${G.length ? `<ul class="gm" style="--n:${Math.min(innerWidth < 1150 ? 6 : 8, Math.max(5, G.length))}">${G.map(kol).join("")}</ul>` : `<p class="t26">${T("Bu seviyede gem planı yok.")}</p>`}

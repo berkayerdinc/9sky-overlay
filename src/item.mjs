@@ -429,6 +429,11 @@ function judgeItem(item, build, lvl, pinned, lang, done) {
   // A weapon far under the guide's DPS is no upgrade, whatever else it rolled (194 DPS against 496 read "useful", 23 Dec 2026).
   const lowDps = hits.find((h) => h.stat === "dps" && h.target && h.value < h.target * 0.6);
   if (lowDps) tone = "skip";
+  // The guide's own base with poor mods is the right item to wear until a better copy drops, not one to throw away: 1,805 of the
+  // 1,819 bases our guides plan up to level 65 read "Don't wear it" with a weak roll (measured 24 Dec 2026).
+  const plan = (build.bases ?? []).find((x) => inRange(x, lvl) && String(item.base).endsWith(x.base) && x.slot.replace(/2$/, "") === rule.slot.replace(/2$/, "")) ?? (build.bases ?? []).find((x) => inRange(x, lvl) && String(item.base).endsWith(x.base));
+  const rightBase = tone === "skip" && !!plan && !(lowDps && lvl > 65); // in maps a weapon far under the DPS stays refused
+  if (rightBase) { tone = "ok"; const two = /2$/.test(plan.slot); lines.push(t(`✓ Rehberin bu aşamada${two ? " 2. silah setinde" : ""} istediği taban bu. Mod'ları zayıf: daha iyisini bulana kadar tak.`, `✓ This is the base your guide wants${two ? " in weapon set 2" : ""} at this stage. Its mods are weak: wear it until you find a better one.`)); }
   for (const h of hits) lines.push(`${h === lowDps ? "✗" : "✓"} ${lbl(h.stat)}: ${h.value}${h.target ? t(` (hedef ${h.target})`, ` (target ${h.target})`) : ""}`);
   for (const group of lacks) lines.push(`✗ ${t("Şart", "Required")}: ${group.map(lbl).join(t(" ya da ", " or "))}`);
   const top = miss.sort((a, b) => b.weight - a.weight).slice(0, 2);
@@ -446,10 +451,16 @@ function judgeItem(item, build, lvl, pinned, lang, done) {
     lines.push(lang === "en" ? (d > 0 ? `Better than what you wear (+${d} points; now ${prev.name}).` : d === 0 ? `No different from what you wear; now ${prev.name}.` : `Weaker than what you wear (${d} points); now ${prev.name}.`) : d > 0 ? `Taktığından daha iyi (+${d} puan; şu an ${prev.name}).` : `Taktığından ${d === 0 ? "farksız" : `daha zayıf (${d} puan)`}; şu an ${prev.name}.`);
     if (d <= 0 && tone === "take") tone = "ok";
   }
+  // Nothing fits this item here: say what the guide wants in this hand instead of leaving the player with "don't".
+  if (tone === "skip" && /^(weapon|offhand)/.test(rule.slot)) {
+    const w = ["weapon", "offhand"].map((k) => (build.bases ?? []).find((x) => x.slot === k && inRange(x, lvl))?.base ?? null);
+    if (w[0]) lines.push(t(`Rehber bu aşamada ${[w[0] && `ana elde ${w[0]}`, w[1] && `sol elde ${w[1]}`].filter(Boolean).join(", ")} istiyor.`, `At this stage your guide wants ${[w[0] && `${w[0]} in the main hand`, w[1] && `${w[1]} in the off hand`].filter(Boolean).join(" and ")}.`));
+  }
+  if (/^Sceptres$/i.test(item.itemClass) && buildProfile(build, lvl).tags.has("Minion")) lines.push(t("Sceptre Spirit verir: çıkarırsan minyonların kaybolabilir.", "A Sceptre gives Spirit: taking it off can make your minions disappear."));
   if (tooHigh) lines.push(t(`Seviye ${item.level} istiyor: şimdilik sakla.`, `Requires level ${item.level}: keep it for now.`));
   // Guide notes are written in Turkish; English shows noteEn when the build has one, else nothing.
   const note = lang === "en" ? stage.noteEn : stage.note;
   if (note) lines.push(note);
   const title = lang === "en" ? `${SLOT_EN[rule.label] ?? rule.label}: ${tone === "take" ? "TAKE" : tone === "ok" ? "USEFUL" : "WEAK FOR THIS BUILD"} · ${s} points` : `${rule.label}: ${tone === "take" ? "AL" : tone === "ok" ? "İŞE YARAR" : "BU BUILD İÇİN ZAYIF"} · ${s} puan`;
-  return { tone, title, sub: item.name && item.base && item.name !== item.base ? `${item.name} · ${item.base}` : item.base, lines, slot: rule.slot, score: s, compare, worn: prev?.name ?? null, rarity: item.rarity, name: item.name, base: item.base, itemClass: item.itemClass };
+  return { tone, rightBase, title, sub: item.name && item.base && item.name !== item.base ? `${item.name} · ${item.base}` : item.base, lines, slot: rule.slot, score: s, compare, worn: prev?.name ?? null, rarity: item.rarity, name: item.name, base: item.base, itemClass: item.itemClass };
 }

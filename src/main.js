@@ -348,7 +348,7 @@ function watchClipboard() {
     lastJudged = { item, v };
     advise(item, v);
     if (state.capture && v.slot) {
-      pin(item, v);
+      pin(item, v); v.kayit = true; // introducing what is worn: the card confirms it instead of judging it
       v.lines.unshift(L(`✔ Takılı olarak kaydedildi (${v.slot === "ring" || v.slot === "ring2" ? "yüzük" : v.slot}).`, `✔ Saved as worn (${v.slot === "ring2" ? "ring" : v.slot}).`));
     }
     // Gear setup copies every worn item in a row: no market search for those, so introducing a whole
@@ -1006,11 +1006,13 @@ app.whenReady().then(async () => {
   } catch (e) { console.error("mods data", e?.message); }
   try { mod.item.setGemTags(load(path.join(ROOT, "data", "gem-tags.json"), {}), load(path.join(ROOT, "data", "gems.json"), {})); } catch {}
   mod.l10n.setDir(path.join(ROOT, "data", "l10n"));
-  mod.log.setLangs(mod.l10n.logStrings()); mod.trades.setWords(mod.l10n.logStrings());
+  mod.log.setLangs(mod.l10n.logStrings(), mod.l10n.charNames());  mod.trades.setWords(mod.l10n.logStrings());
   // Prices and searches: a separate session kept in memory, and no cookie is ever sent or kept.
   mod.trade.setFetcher((url, opts) => session.fromPartition("trade").fetch(url, { ...opts, credentials: "omit" }));
   mod.trade.setVersion(app.getVersion());
   state = { ...state, ...load(statePath(), {}) };
+  // Characters saved before 1.0.3 carry the class in the game's language ("Cadı"): after the file is read, not before.
+  state.cls = mod.log.className(state.cls); for (const c of Object.values(state.chars ?? {})) if (c) c.cls = mod.log.className(c.cls);
   delete state.poeAccount; // up to 0.9.24: the account name, no longer read
   // Before 0.7.7 every install started on Essence Drain Lich: ask once which build they play. The Lich's
   // ticks and worn items stay saved under it, so picking it again changes nothing.

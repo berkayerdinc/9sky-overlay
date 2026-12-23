@@ -1,6 +1,32 @@
 {
   "versions": [
     {
+      "version": "1.0.3",
+      "date": "2026-12-24",
+      "notes": {
+        "tr": [
+          "Oyunu Türkçe ya da başka bir dilde oynuyorsan sınıfın artık doğru tanınıyor. Karakterin \"Cadı\" görününce Overlay, Infernalist build'inin sana uygun olmadığını söylüyordu.",
+          "Rehberin istediği tabana artık \"Takma\" denmiyor. Mod'ları zayıfsa kart \"Doğru taban\" yazıyor: daha iyisini bulana kadar tak.",
+          "Silah setleri: her becerinin hangi sette kullanıldığı ve her setin pasifleri ayrı görünüyor. Master at Arms'ın üçüncü seti de var. Rehberin set belirtmediği yerde artık \"Set 1\" yazmıyor.",
+          "Pasif ağacın puanı, silah seti pasiflerini iki kez saymıyor.",
+          "Minyon build'lerinde Sceptre kartı uyarıyor: çıkarırsan verdiği Spirit gider, minyonların kaybolabilir.",
+          "Eline uymayan bir silahta kart, rehberin o aşamada iki elinde ne istediğini yazıyor.",
+          "Taktıklarını kaydederken kart artık eşyayı yargılamıyor, \"Kaydedildi\" diyor.",
+          "Altı yeni build: Lightning Arrow Deadeye, Flicker Strike Knight, Lightning Spear Amazon, Poison Blade Vortex Pathfinder, Ice Wolf Shaman, Blade of Night Acolyte."
+        ],
+        "en": [
+          "If you play in Turkish or another language, your class is now recognised. A Witch shown as \"Cadı\" was told that an Infernalist build wasn't for her.",
+          "The base your guide asks for is no longer marked \"Don't wear it\". If its mods are weak, the card says \"Right base\": wear it until you find a better one.",
+          "Weapon sets: you can see which set each skill is used from, and the passives of each set. The Master at Arms' third set is there too. Where a guide names no set, it no longer says \"Set 1\".",
+          "The passive tree no longer counts weapon set passives twice.",
+          "In minion builds the Sceptre card warns you: taking it off removes its Spirit, and your minions can disappear.",
+          "On a weapon that doesn't fit, the card says what your guide wants in each hand at that stage.",
+          "While you save what you wear, the card no longer judges the item. It says \"Saved\".",
+          "Six new builds: Lightning Arrow Deadeye, Flicker Strike Knight, Lightning Spear Amazon, Poison Blade Vortex Pathfinder, Ice Wolf Shaman, Blade of Night Acolyte."
+        ]
+      }
+    },
+    {
       "version": "1.0.1",
       "date": "2026-12-23",
       "notes": {

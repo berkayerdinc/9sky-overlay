@@ -116,6 +116,8 @@ function itemCard(v) {
 }
 
 // The stage the player's level is in (from–to); builds made before stage ranges: the first stage at or above it.
+/** " · Set 2": the weapon set a gem is used from at this level, only when the build says so ("Set 1" stood on every gem before). */
+const setAd = (g, l) => { const s = g.sets ? g.sets.find((x) => x.from <= l && l <= x.to)?.set : g.set; return s ? `Set ${esc(String(s))}` : ""; };
 function stageNow(b, l) { const st = b.treeStages ?? []; return st.find((s) => s.from != null && s.from <= l && l <= s.to) ?? st.find((s) => s.from == null && s.level >= l) ?? st.at(-1); }
 function checks(prefix, items) { return items.map((t, i) => { const k = `${prefix}:${i}`, d = S.state.done[k]; return `<label class="check${d ? " done" : ""}"><input type="checkbox" data-k="${k}"${d ? " checked" : ""}><span>${esc(t)}</span></label>`; }).join(""); }
 

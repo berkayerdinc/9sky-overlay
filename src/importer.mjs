@@ -132,10 +132,12 @@ export function parsePob(xml) {
   const itemsEl = doc.querySelector("Items");
   const itemSets = kids(itemsEl, "ItemSet");
   const items = new Map(kids(itemsEl, "Item").map((it) => [it.getAttribute("id"), parseItemText(Array.from(it.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join(""))]));
+  // Which weapon set a skill is tied to in PoB (checkboxes per set): "1", "2", "3", "1+3", "2+3"; null = any set, or the file doesn't say.
+  const setOf = (s) => { const f = [1, 2, 3].map((n) => s.getAttribute(`set${n}`)); if (f.every((v) => v == null) || (f[0] !== "false" && f[1] !== "false")) return null; return f.map((v, k) => (v === "true" ? k + 1 : 0)).filter(Boolean).join("+") || null; };
   const groupsOf = (set) => kids(set ?? doc.querySelector("Skills"), "Skill").filter((s) => s.getAttribute("enabled") !== "false").map((s) => {
     const gems = Array.from(s.querySelectorAll("Gem")).filter((g) => g.getAttribute("enabled") !== "false").map((g) => ({ id: g.getAttribute("gemId") ?? "", name: (g.getAttribute("nameSpec") ?? "").replace(/&apos;/g, "'") })).filter((g) => g.name);
     const main = gems.find((g) => !/Support/.test(g.id)) ?? null;
-    return main ? { skill: main.name, skillId: main.id, supports: gems.filter((g) => g !== main && /Support/.test(g.id)).map((g) => g.name), supportIds: gems.filter((g) => g !== main && /Support/.test(g.id)).map((g) => g.id) } : null;
+    return main ? { skill: main.name, skillId: main.id, supports: gems.filter((g) => g !== main && /Support/.test(g.id)).map((g) => g.name), supportIds: gems.filter((g) => g !== main && /Support/.test(g.id)).map((g) => g.id), set: setOf(s) } : null;
   }).filter(Boolean);
   const slotsOf = (set) => kids(set ?? itemsEl, "Slot").map((s) => ({ slot: s.getAttribute("name"), item: items.get(s.getAttribute("itemId") ?? "") })).filter((s) => s.item && s.item.name);
   const stages = (specs.length ? specs : [null]).map((sp, i) => {
@@ -146,9 +148,16 @@ export function parsePob(xml) {
       name: title.replace(/\s*\{\d+\}$/, ""),
       classId: num(sp?.getAttribute("classId")), ascendClassId: num(sp?.getAttribute("ascendClassId")),
       nodes: (sp?.getAttribute("nodes") ?? "").split(",").filter(Boolean),
+      setNodes: [1, 2, 3].map((k) => kids(sp, `WeaponSet${k}`).flatMap((w) => (w.getAttribute("nodes") ?? "").split(",").filter(Boolean))),
       gems: groupsOf(ss), slots: slotsOf(is),
     };
   });
+  // Twelve of our guides carry the final setup's set passives on their Act 1 tree. A set that isn't inside its own stage goes to
+  // the last stage that holds all of it, and nowhere if none does: a stage never names a passive it doesn't have.
+  const has = (s, w) => { const n = new Set(s.nodes); return w.flat().length > 0 && w.flat().every((x) => n.has(x)); };
+  const own = stages.map((s) => has(s, s.setNodes)), stray = stages.filter((s, i) => !own[i] && s.setNodes.flat().length).map((s) => s.setNodes);
+  stages.forEach((s, i) => { if (!own[i]) s.setNodes = [[], [], []]; });
+  for (const w of stray) { const to = stages.findLastIndex((s, i) => !own[i] && has(s, w)); if (to >= 0) stages[to].setNodes = w; }
   stages.forEach((s, i) => (s.level = levelOf(s.name, i, stages.length)));
   for (let i = 1; i < stages.length; i++) if (stages[i].level <= stages[i - 1].level) stages[i].level = stages[i - 1].level + 1;
   return { className: build?.getAttribute("className") ?? "", ascendancy: build?.getAttribute("ascendClassName") ?? "", level: num(build?.getAttribute("level")) ?? 90, stages, notes: doc.querySelector("Notes")?.textContent ?? "" };
@@ -234,8 +243,8 @@ function nativeSkills(gems) {
   return out;
 }
 
-/** Raised when built builds change shape: installed guide builds are rebuilt once (main.js refreshGuideBuilds). 2: stage ranges. 3: two ring slots. 5: gear (slots planned as uniques). 6: weapon DPS and attack stats as targets, item classes per stage. */
-export const IMPORTER_REV = 6;
+/** Raised when built builds change shape: installed guide builds are rebuilt once (main.js refreshGuideBuilds). 2: stage ranges. 3: two ring slots. 5: gear (slots planned as uniques). 6: weapon DPS and attack stats as targets, item classes per stage. 7: weapon sets (skills, passives). */
+export const IMPORTER_REV = 7;
 export function makeBuild({ id, name, source, link, className, ascendancyId, stages, guide = null }) {
   const cls = TREE.classes.find((c) => c.name === className) ?? TREE.classes.find((c) => c.ascendancies.some((a) => a.id === ascendancyId)) ?? null;
   const asc = cls?.ascendancies.find((a) => a.id === ascendancyId) ?? (stages[0]?.ascendClassId ? cls?.ascendancies[stages[0].ascendClassId - 1] : null) ?? null;
@@ -251,11 +260,14 @@ export function makeBuild({ id, name, source, link, className, ascendancyId, sta
   stages.forEach((s, i) => {
     for (const g of s.gems) {
       const from = g.from ?? ranges[i][0], to = g.to ?? ranges[i][1];
+      // The weapon set by level, beside the merged group: merging stays as it was, whatever the set.
+      const third = asc?.name === "Master at Arms", gset = g.set && !third ? String(g.set).replace(/\+?3$/, "") || null : g.set ?? null; // only a Master at Arms has a third set
+      const setAt = (x) => { const y = (x.sets ??= []).find((q) => q.from <= from && q.to >= to); if (!y) x.sets.push({ from, to, set: gset }); else if (y.set !== gset) y.set = null; };
       const prev = gems.find((x) => x.skill === g.skill && x.supports.join() === g.supports.join() && x.to === from - 1);
       // A weapon set 2 stage at the same levels repeats set 1's groups: an identical group already covering these levels is not added again.
       const same = gems.find((x) => x.skill === g.skill && x.supports.join() === g.supports.join() && x.from <= from && x.to >= to);
-      if (same) continue;
-      if (prev) prev.to = to; else gems.push({ from, to, skill: g.skill, supports: g.supports, set: "1", skillId: g.skillId, supportIds: g.supportIds, spirit: gem(g.skillId)?.k === "spirit" });
+      if (same) { setAt(same); continue; }
+      if (prev) { prev.to = to; setAt(prev); } else gems.push({ from, to, skill: g.skill, supports: g.supports, sets: [{ from, to, set: gset }], skillId: g.skillId, supportIds: g.supportIds, spirit: gem(g.skillId)?.k === "spirit" });
     }
   });
   // Slot targets from the planned items: 70% of each wanted stat, by stage.
@@ -303,12 +315,14 @@ export function makeBuild({ id, name, source, link, className, ascendancyId, sta
   const treeStages = stages.map((s, i) => {
     const all = s.nodes.filter((x) => TREE.nodes[x]);
     const main = all.filter((x) => !TREE.nodes[x][2]);
-    const fresh = all.filter((x) => !prev.has(x));
+    const fresh = all.filter((x) => !prev.has(x)), before = prev;
     prev = new Set(all);
+    // Passives of the weapon sets (three for a Master at Arms): one point buys one in each, so they cost the longest list.
+    const W = (s.setNodes ?? [[], [], []]).map((w) => w.filter((x) => TREE.nodes[x] && !TREE.nodes[x][2])), named = (w) => w.filter((x) => ["notable", "keystone"].includes(TREE.nodes[x][1])).map((x) => TREE.nodes[x][0]);
     // from/to: the stage's real level range (the guide's, else up to the next stage), so the Roadmap shows the
     // stage the player's level is in; level stays the stage's first level for its "≈ lv" label.
-    return { part: i + 1, name: shown(i), level: ranges[i][0], from: ranges[i][0], to: ranges[i][1], points: main.length, newCount: fresh.filter((x) => !TREE.nodes[x][2]).length,
-      notables: fresh.filter((x) => ["notable", "keystone"].includes(TREE.nodes[x][1]) && !TREE.nodes[x][2]).map((x) => TREE.nodes[x][0]), set1Notables: [], set2Notables: [],
+    return { part: i + 1, name: shown(i), level: ranges[i][0], from: ranges[i][0], to: ranges[i][1], points: main.length - W.flat().length + Math.max(...W.map((w) => w.length)), setPoints: W.map((w) => w.length), ...(W.flat().some((x) => before.has(x) && !stages[i - 1]?.setNodes?.flat().includes(x)) ? { respec: true } : {}), newCount: fresh.filter((x) => !TREE.nodes[x][2]).length,
+      notables: fresh.filter((x) => ["notable", "keystone"].includes(TREE.nodes[x][1]) && !TREE.nodes[x][2]).map((x) => TREE.nodes[x][0]), set1Notables: named(W[0]), set2Notables: named(W[1]), set3Notables: named(W[2]),
       url: cls ? `${SITE}/tr/poe2/pasif-agaci#${cls.index}/${asc?.id ?? "-"}/${enc(all)}/${enc(fresh.filter((x) => !TREE.nodes[x][2]))}` : null };
   });
   const ascNotables = [...new Set(stages.flatMap((s) => s.nodes).filter((x) => TREE.nodes[x]?.[2] && TREE.nodes[x][1] === "notable"))].map((x) => TREE.nodes[x][0]);

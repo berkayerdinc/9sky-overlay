@@ -15,6 +15,7 @@ export const LANG_NAMES = { tr: "Türkçe", de: "Deutsch", fr: "Français", es: 
 
 /** Client log strings per game language (level-ups, whisper prefixes) for log.mjs and trades.mjs. */
 export const logStrings = () => index().log ?? {};
+export const charNames = () => index().chars ?? {};
 
 /** The game language of a copied item: "en", a table code, "unknown" (an item we can't read) or null (not an item). */
 export function detect(text) {

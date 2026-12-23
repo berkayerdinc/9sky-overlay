@@ -12,6 +12,12 @@
 
 <br>
 
+<a href="https://youtu.be/FrSIvWg8TwY"><img src="images/film.webp" width="860" alt="Watch the 9SKY Overlay 1.0 film on YouTube, 9 minutes"></a>
+
+🎬 **[Watch the film](https://youtu.be/FrSIvWg8TwY)** (9 min) · every page, and the code behind the claims
+
+<br>
+
 <img src="images/worlds.webp" width="860" alt="The overlay window stays in place while the worlds of all 27 ascendancies rush past behind it and change its colours, ending in a wall of 27 windows">
 
 **It looks like who you play.** 27 ascendancies, 27 paintings, 27 sets of colours.
@@ -138,6 +144,10 @@ A ⭐ on this page helps other players find it. Found a wrong price or have an i
 9SKY Overlay, Path of Exile 2 için ücretsiz bir Windows overlay'idir. Eşyanın üzerinde <kbd>Ctrl</kbd> + <kbd>C</kbd>'ye bas: tahmini fiyatını ve build'ine uyup uymadığını hemen gör. Build rehberin, ana hikâye adımların ve ticaret isteklerin de oyunun üzerinde. Arayüzü Türkçe, reklamı yok, Overwolf gerekmez. Katkı vermek istersen [bir kahve ısmarlayabilirsin](https://buymeacoffee.com/berkayerdinc).
 
 Kodu açık: ne yaptığını, hangi isteği gönderdiğini kendin görebilirsin. Fiyat sorguları hesabını kullanmaz, giriş yalnızca resmî trade sitesi için ve isteğe bağlıdır.
+
+<a href="https://youtu.be/KyBRN8N7ejk"><img src="images/film-tr.webp" width="560" alt="9SKY Overlay 1.0 tanıtım filmini YouTube'da izle"></a>
+
+🎬 **[Filmi izle](https://youtu.be/KyBRN8N7ejk)** (8 dakika)
 
 **[Windows için indir](https://ninthskygames.com/tr/poe2/overlay)** · [Sürümler](../../releases) · Hata bildirimlerini Türkçe de yazabilirsin.
 

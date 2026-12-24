@@ -1,6 +1,28 @@
 {
   "versions": [
     {
+      "version": "1.0.4",
+      "date": "2026-12-24",
+      "notes": {
+        "tr": [
+          "Ctrl+C kartı artık elindekini bozacak eşyaya \"Tak\" demiyor. Minyon build'ine iki elli silah çıkınca \"Takma\" diyor ve nedenini yazıyor: Sceptre'ın çıkar, Spirit'in düşer, minyonların kaybolur.",
+          "Rehberinin o aşamada kullanmadığı silah, kalkan, Focus ya da Sceptre artık \"Tak\" almıyor. Kart, iki elinde ne olması gerektiğini söylüyor.",
+          "Yalnızca mana, Strength, Rarity ya da Stun Threshold veren eşyalar artık yükseltme sayılmıyor.",
+          "Rehberin istediği unique takılıysa kart onu çıkarmamanı söylüyor. Unique'i henüz bulmadıysan hangisini aradığını yazıyor.",
+          "Yeni eşya yüzünden Spirit kaybedeceksen kaç Spirit düşeceğini görüyorsun.",
+          "O slotta ne taktığını bilmiyorsa kart \"Tak\" yerine \"Build'ine uygun\" yazıyor. Taktığın eşyada Ctrl+C yapıp \"Bunu giyiyorum\"a basarsan yenileri onunla karşılaştırır."
+        ],
+        "en": [
+          "The Ctrl+C card no longer says \"Wear it\" on an item that breaks your setup. When a minion build finds a two-handed weapon, it says \"Don't wear it\" and why: your Sceptre comes off, you lose its Spirit and your minions disappear.",
+          "A weapon, shield, Focus or Sceptre your guide doesn't use at that stage no longer gets \"Wear it\". The card says what belongs in each hand.",
+          "Items that only give mana, Strength, Rarity or Stun Threshold no longer count as an upgrade.",
+          "If you already wear the unique your guide wants, the card tells you to keep it on. If you haven't found it yet, it says which one to look for.",
+          "If a new item would cost you Spirit, you see how much.",
+          "When the card doesn't know what you wear in a slot, it says \"Fits your build\" instead of \"Wear it\". Press Ctrl+C on the item you wear, then \"I'm wearing this\", and new ones are compared with it."
+        ]
+      }
+    },
+    {
       "version": "1.0.3",
       "date": "2026-12-24",
       "notes": {

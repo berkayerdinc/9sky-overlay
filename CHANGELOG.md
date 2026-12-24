@@ -2,6 +2,16 @@
 
 Every version of 9SKY Overlay, newest first. The app updates itself; the [download page](https://ninthskygames.com/en/poe2/overlay) always has the newest installer.
 
+## 1.0.4
+*2026-12-24*
+
+- The Ctrl+C card no longer says "Wear it" on an item that breaks your setup. When a minion build finds a two-handed weapon, it says "Don't wear it" and why: your Sceptre comes off, you lose its Spirit and your minions disappear.
+- A weapon, shield, Focus or Sceptre your guide doesn't use at that stage no longer gets "Wear it". The card says what belongs in each hand.
+- Items that only give mana, Strength, Rarity or Stun Threshold no longer count as an upgrade.
+- If you already wear the unique your guide wants, the card tells you to keep it on. If you haven't found it yet, it says which one to look for.
+- If a new item would cost you Spirit, you see how much.
+- When the card doesn't know what you wear in a slot, it says "Fits your build" instead of "Wear it". Press Ctrl+C on the item you wear, then "I'm wearing this", and new ones are compared with it.
+
 ## 1.0.3
 *2026-12-24*
 

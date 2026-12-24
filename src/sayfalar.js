@@ -256,6 +256,7 @@ function epKarar(v) {
   if (/^(take|ok)$/.test(v.tone) && (v.lines ?? []).some((l) => /şimdilik sakla|keep it for now/.test(l))) return [T("Sakla"), "dikkat"];
   if (v.kayit) return [T("Kaydedildi"), "tak"];
   if (v.rightBase) return [T("Doğru taban"), "dikkat"];
+  if (v.tone === "take" && v.noWorn) return [T("Build'ine uygun"), "tak"];
   if (v.tone === "take") return [T(/Gem|Currency/i.test(v.rarity ?? "") ? "Kullan" : "Tak"), "tak"];
   if (p?.value?.floor) return [T("Ucuza verme"), "ucuz"];
   if (v.tone === "ok") return /^(Tak|Wear)$/.test(v.title ?? "") ? [T("Tak"), "tak"] : [T("İşe yarar"), "dikkat"];

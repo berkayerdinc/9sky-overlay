@@ -127,6 +127,7 @@
    "tone": "take",
    "title": "Amulets: GOOD FIT · 5/5",
    "lines": [
+    "I don't know what you wear here, so I couldn't compare: press Ctrl+C on that item, then \"I'm wearing this\".",
     "✓ +12% to All Resistances",
     "✓ +20 to Strength",
     "✓ +20 to Dexterity",
@@ -390,6 +391,7 @@
    "tone": "take",
    "title": "Body Armours: GOOD FIT · 2/2",
    "lines": [
+    "I don't know what you wear here, so I couldn't compare: press Ctrl+C on that item, then \"I'm wearing this\".",
     "✓ +150 to maximum Life",
     "✓ +40% to Fire Resistance",
     "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
@@ -508,6 +510,7 @@
    "tone": "take",
    "title": "Bows: GOOD FIT · 7/7",
    "lines": [
+    "I don't know what you wear here, so I couldn't compare: press Ctrl+C on that item, then \"I'm wearing this\".",
     "✓ 36% increased Physical Damage",
     "✓ 50% reduced Projectile Range",
     "✓ Adds 32 to 59 Physical Damage",
@@ -581,6 +584,7 @@
    "tone": "take",
    "title": "Bows: GOOD FIT · 7/7",
    "lines": [
+    "I don't know what you wear here, so I couldn't compare: press Ctrl+C on that item, then \"I'm wearing this\".",
     "✓ 36% increased Physical Damage",
     "✓ 50% reduced Projectile Range",
     "✓ Adds 32 to 59 Physical Damage",
@@ -1074,6 +1078,7 @@
    "tone": "take",
    "title": "Bows: GOOD FIT · 3/3",
    "lines": [
+    "I don't know what you wear here, so I couldn't compare: press Ctrl+C on that item, then \"I'm wearing this\".",
     "✓ Adds 5 to 82 Lightning Damage",
     "✓ Adds 27 to 36 Fire Damage",
     "✓ Adds 9 to 13 Cold Damage",
@@ -1263,6 +1268,7 @@
    "tone": "take",
    "title": "Rings: GOOD FIT · 5/5",
    "lines": [
+    "I don't know what you wear here, so I couldn't compare: press Ctrl+C on that item, then \"I'm wearing this\".",
     "✓ +8% to all Elemental Resistances",
     "✓ +143 to Evasion Rating",
     "✓ +12 to Strength",
@@ -1918,6 +1924,7 @@
    "tone": "take",
    "title": "Boots: GOOD FIT · 2/2",
    "lines": [
+    "I don't know what you wear here, so I couldn't compare: press Ctrl+C on that item, then \"I'm wearing this\".",
     "✓ 30% increased Movement Speed",
     "✓ +80 to maximum Life",
     "Build skills: Ice Shot, Lightning Arrow. Judged by its mods (the build sets no target for this slot)."
@@ -2042,6 +2049,7 @@
    "tone": "take",
    "title": "Body Armours: GOOD FIT · 7/7",
    "lines": [
+    "I don't know what you wear here, so I couldn't compare: press Ctrl+C on that item, then \"I'm wearing this\".",
     "✓ +12% to all Elemental Resistances",
     "✓ +128 to maximum Energy Shield",
     "✓ 84% increased Energy Shield",
@@ -2753,6 +2761,7 @@
    "tone": "take",
    "title": "Quivers: GOOD FIT · 3/3",
    "lines": [
+    "I don't know what you wear here, so I couldn't compare: press Ctrl+C on that item, then \"I'm wearing this\".",
     "· 27% increased Arrow Speed",
     "✓ Adds 9 to 15 Cold damage to Attacks",
     "✓ 24% increased Projectile Speed",

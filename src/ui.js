@@ -32,6 +32,7 @@ const lineCls = (l) => {
   if (/^✗/.test(s)) return ["c-bad", s.replace(/^✗\s*/, "")];
   if (/daha zayıf|kullanmıyor|gerekli bir unique değil|Weaker than|doesn't use/.test(s)) return ["c-bad", s];
   if (/daha iyi|Şu an tak|Build kullanıyor|kaydedildi|Better than|Wear it now|Build uses|Saved as worn/.test(s)) return ["c-good", s.replace(/^✔\s*/, "")];
+  if (/kesin değil|Not clearly|İki elli:|Two-handed:|kayıtlı değil|couldn't compare|Spirit'in \d+ düşer|You lose \d+ Spirit|onu bulana kadar|until you find it/.test(s)) return ["c-warn", s];
   if (/^Eksik:|istiyor|Seviye \d+–\d+ arası|şimdilik sakla|^Missing:|Requires level|For levels \d+–\d+|keep it for now/.test(s)) return ["c-warn", s];
   if (/^→/.test(s)) return ["c-info", s.replace(/^→\s*/, "")];
   if (/farksız|No different/.test(s)) return ["c-dim", s];

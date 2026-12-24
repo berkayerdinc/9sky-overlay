@@ -243,10 +243,13 @@ export function buildProfile(build, lvl) {
   if (tags.has("Command") || tags.has("Companion") || (build.gems ?? []).some((g) => inRange(g, lvl) && /Spectre|^Companion:/.test(g.skill))) tags.add("Minion");
   return { tags, weapons, names: [...new Set(names)].slice(0, 3) };
 }
+const CORE_RE = /maximum life|energy shield|evasion|armour|resist|critical|movement speed|\bspirit\b|block|deflect/;
+/** Stats every build can use a little: none of them alone makes an item one to wear. */
+const FILLER = /^(mana|manaRegen|manaOnKill|intelligence|strength|dexterity|rarity)$/;
 function jewelFit(item, build, lvl, t, label) {
   const P = buildProfile(build, lvl);
   if (!P.names.length) return null;
-  const lines = [], fit = [], miss = [];
+  const lines = [], fit = [], miss = [], core = [], arm = WIELD[item.itemClass] && !/^Quivers$/i.test(item.itemClass);
   for (const raw of item.mods ?? []) {
     const m = String(raw).replace(/ \((implicit|rune|crafted|enchant|fractured|desecrated|augmented)\)$/, "");
     if (!/\d/.test(m) || /^Place into|Right click|^Bonded:|^Grants Skill:/i.test(m)) continue;
@@ -260,15 +263,17 @@ function jewelFit(item, build, lvl, t, label) {
     else if (need.length && !need.some((k) => P.tags.has(k))) { ok = false; why = t(`build'de ${need.join("/")} beceri yok`, `no ${need.join("/")} skill in the build`); }
     else if (elem.length && !elem.some((k) => P.tags.has(k))) { ok = false; why = t(`build ${elem.join("/")} hasarı yapmıyor`, `the build deals no ${elem.join("/")} damage`); }
     const any = ANY_RE.test(l);
-    if (ok && (wpn || need.length || elem.length || any || hits)) { fit.push(m); lines.push(`✓ ${m}`); }
+    if (ok && (wpn || need.length || elem.length || any || hits)) { fit.push(m); lines.push(`✓ ${m}`); if (wpn || need.length || elem.length || hits || (arm ? /critical/ : CORE_RE).test(l)) core.push(...(/all (elemental )?resist/.test(l) ? [m, m] : [m])); }
     else if (!ok) { miss.push(m); lines.push(`✗ ${m} (${why})`); }
     else lines.push(`· ${m}`);
   }
-  const tone = !fit.length && !miss.length ? "info" : fit.length >= 2 && !miss.length ? "take" : fit.length && fit.length >= miss.length ? "ok" : "skip";
+  // Gear is worn for what it does: mana, one attribute, rarity or stun threshold fit every build and make no item an upgrade by
+  // themselves, and life or resistances don't make a weapon one (24 Dec 2026: "Wear it" on such gear in all 25 ascendancies).
+  const tone = !fit.length && !miss.length ? "info" : fit.length >= 2 && !miss.length && (!label || core.length >= 2) ? "take" : fit.length && fit.length >= miss.length ? "ok" : "skip";
   lines.push(label ? t(`Build'in becerileri: ${P.names.join(", ")}. Mod'lara göre değerlendirildi (build'de bu slot için hedef yok).`, `Build skills: ${P.names.join(", ")}. Judged by its mods (the build sets no target for this slot).`) : t(`Build'in becerileri: ${P.names.join(", ")}. Jewel'ı ağaçtaki bir jewel yuvasına takarsın.`, `Build skills: ${P.names.join(", ")}. Jewels go into a jewel socket on the tree.`));
   if (tone === "info") return { tone, title: item.name || item.base, sub: item.base, lines, rarity: item.rarity, name: item.name, base: item.base, itemClass: item.itemClass };
   const word = { take: t("UYGUN", "GOOD FIT"), ok: t("KISMEN UYGUN", "PARTLY FITS"), skip: t("BU BUILD İÇİN ZAYIF", "WEAK FOR THIS BUILD") }[tone];
-  return { tone, title: `${label ?? t("Jewel", "Jewel")}: ${word} · ${fit.length}/${fit.length + miss.length}`, sub: item.name && item.base ? `${item.name} · ${item.base}` : item.base, lines, rarity: item.rarity, name: item.name, base: item.base, itemClass: item.itemClass };
+  return { tone, fitN: core.length, title: `${label ?? t("Jewel", "Jewel")}: ${word} · ${fit.length}/${fit.length + miss.length}`, sub: item.name && item.base ? `${item.name} · ${item.base}` : item.base, lines, rarity: item.rarity, name: item.name, base: item.base, itemClass: item.itemClass };
 }
 
 /*
@@ -350,7 +355,70 @@ export function judge(item, build, lvl, pinned = {}, lang = "tr", done = {}) {
     const s = slotOf(build, item);
     if (s && s !== "charm" && s !== "flask") Object.assign(v, { slot: s === "weapon" && /^Sceptres$/i.test(item.itemClass) && (pinned?.weapon ? !/^Sceptres$/i.test(pinned.weapon.itemClass ?? "") : (build?.slots ?? []).some((r) => r.slot === "offhand")) ? "offhand" : s, score: v.score ?? null, worn: pinned?.[s]?.name ?? null });
   }
+  if (v && item && v.slot && !v.uncut && !/^Unique$/i.test(item.rarity)) { hands(v, item, build, lvl, pinned ?? {}, lang); against(v, item, build, lvl, pinned ?? {}, lang); }
   return v;
+}
+const TWO_HANDS = /^(Staves|Quarterstaves|Two Hand (Maces|Swords|Axes)|Bows|Crossbows|Talismans)$/i, HAND = /^(weapon|offhand)/;
+const WORDS = { ok: ["İŞE YARAR", "USEFUL"], skip: ["BU BUILD İÇİN ZAYIF", "WEAK FOR THIS BUILD"] };
+const lower = (v, tone, lang) => { v.tone = tone; v.title = String(v.title ?? "").replace(/: [^:·]+ ·/, `: ${WORDS[tone][lang === "en" ? 1 : 0]} ·`); };
+/**
+ * A weapon the guide doesn't hold at this level can have good mods and still be the wrong thing to wear: a two-handed staff takes the
+ * Sceptre out of a minion build's hand, its Spirit goes and so do the skeletons (a player, 24 Dec 2026: the card said "Wear it" on
+ * 34 of 40 such cases). What the guide holds now, in either weapon set, is never touched.
+ */
+function hands(v, item, build, lvl, pinned, lang) {
+  if (!HAND.test(v.slot) || !/^(take|ok)$/.test(v.tone) || v.rightBase) return;
+  const t = say(lang), cls = String(item.itemClass).toLowerCase(), isSc = (c) => /^Sceptres$/i.test(c ?? "");
+  const now = (build?.slots ?? []).filter((r) => HAND.test(r.slot)).flatMap((r) => (r.stages ?? []).filter((s) => inRange(s, lvl)).map((s) => ({ slot: r.slot, classes: s.classes ?? r.classes })));
+  // A stage that holds uniques names no class: then every class the guide ever wields counts.
+  const has = (c) => (now.length ? now.flatMap((x) => x.classes) : build?.wields ?? []).some((x) => x.toLowerCase() === c.toLowerCase());
+  if ((!now.length && !build?.wields?.length) || has(cls)) return;
+  if (Object.entries(pinned).some(([k, p]) => HAND.test(k) && same(p?.itemClass, item.itemClass))) return; // the player already plays with this class: compared with it instead
+  const P = buildProfile(build, lvl), mains = now.length ? now.filter((x) => x.slot.startsWith("weapon")).flatMap((x) => x.classes) : (build.wields ?? []).filter((c) => WIELD[c] && !/^(Quivers|Sceptres)$/i.test(c));
+  const second = /^(Foci|Shields|Bucklers|Tower Shields|Targes|Crest Shields|Sceptres)$/i.test(item.itemClass);
+  const twoMain = mains.length > 0 && mains.every((c) => TWO_HANDS.test(c)) && ![...now.filter((x) => x.slot.startsWith("offhand")).flatMap((x) => x.classes), ...(now.length ? [] : build.wields ?? [])].some((c) => /^(Foci|Shields|Bucklers|Tower Shields|Targes|Crest Shields)$/i.test(c));
+  const two = TWO_HANDS.test(item.itemClass), hand = v.slot.replace(/2$/, "");
+  const sceptre = !isSc(cls) && [...now.filter((x) => x.classes.some(isSc)).map((x) => x.slot), ...Object.keys(pinned).filter((k) => HAND.test(k) && isSc(pinned[k]?.itemClass))].some((s) => two || s.replace(/2$/, "") === hand);
+  const add = [];
+  if (sceptre) {
+    lower(v, "skip", lang);
+    const lost = P.tags.has("Minion") ? t("Spirit'in düşer, minyonların kaybolur", "you lose its Spirit and your minions disappear") : t("Spirit'in düşer, Spirit kullanan becerilerin kapanır", "you lose its Spirit and the skills that use it turn off");
+    add.push(two ? t(`✗ İki elli: takarsan Sceptre'ın çıkar, ${lost}.`, `✗ Two-handed: it takes your Sceptre off, ${lost}.`) : t(`✗ Sceptre'ının yerine geçer: ${lost}.`, `✗ It takes your Sceptre's place: ${lost}.`));
+  } else if (second && twoMain) {
+    lower(v, "skip", lang);
+    add.push(t("✗ Rehberin silahı iki elli: bu onunla birlikte takılmaz.", "✗ Your guide's weapon is two-handed: this can't be worn with it."));
+  } else if (/^(Foci|Sceptres)$/i.test(item.itemClass) && P.names.length && !P.tags.has("Spell") && !P.tags.has("Minion")) {
+    lower(v, "skip", lang);
+    add.push(t("✗ Bu build büyü ya da minyon kullanmıyor: bu eşya ona yaramaz.", "✗ This build uses no spells or minions: this item does nothing for it."));
+  } else {
+    if (v.tone === "take") lower(v, "ok", lang);
+    if (two && now.some((x) => x.slot.startsWith("offhand"))) add.push(t("İki elli: sol elindeki eşya da çıkar.", "Two-handed: your off-hand item comes off too."));
+  }
+  const w = ["weapon", "offhand"].map((k) => (build.bases ?? []).find((x) => x.slot === k && inRange(x, lvl))?.base ?? null);
+  if ((w[0] || w[1]) && !v.lines.some((l) => /^(Rehber bu aşamada|At this stage your guide)/.test(l))) add.push(guideHands(w, t));
+  if (add.length) v.lines = v.lines.filter((l) => !/\(build.de bu slot için hedef yok\)|\(the build sets no target for this slot\)/.test(l)); // the lines above say what the guide wants
+  v.lines.unshift(...add);
+}
+const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+const guideHands = (w, t) => t(`Rehber bu aşamada ${[w[0] && `ana elde ${w[0]}`, w[1] && `sol elde ${w[1]}`].filter(Boolean).join(", ")} istiyor.`, `At this stage your guide wants ${[w[0] && `${w[0]} in the main hand`, w[1] && `${w[1]} in the off hand`].filter(Boolean).join(" and ")}.`);
+/** "Wear it" is said only against what is worn: a slot without a guide target is compared by its fitting mods, an unknown worn item is asked for. */
+function against(v, item, build, lvl, pinned, lang) {
+  if (!/^(take|ok)$/.test(v.tone) || /^(charm|flask)/.test(v.slot)) return;
+  const t = say(lang), plan = [...(build?.gear ?? []), ...(build?.uniques ?? [])].filter((u) => inRange(u, lvl));
+  const kept = Object.entries(pinned).find(([k, p]) => p?.unique && (/^ring/.test(v.slot) ? false : k === v.slot) && plan.some((u) => same(u.name, p.name)))?.[1];
+  if (kept) { lower(v, "skip", lang); v.lines.unshift(t(`✗ Rehberin bu slotta istediği ${kept.name} zaten takılı: onu çıkarma.`, `✗ You already wear ${kept.name}, the unique your guide wants here: keep it on.`)); return; }
+  if (v.tone !== "take") return;
+  const want = plan.find((u) => u.slot === v.slot && u.name);
+  if (want) v.lines.unshift(t(`Rehber bu slotta ${want.name} (unique) istiyor: bunu ancak onu bulana kadar kullan.`, `Your guide wants ${want.name} (a unique) in this slot: use this only until you find it.`));
+  const worn = (/^ring/.test(v.slot) ? [pinned.ring, pinned.ring2] : [pinned[v.slot]]).filter(Boolean);
+  if (!worn.length) { v.noWorn = true; v.lines.unshift(t("Taktığın eşya kayıtlı değil, karşılaştıramadım: onun üstünde Ctrl+C yap, sonra \"Bunu giyiyorum\"a bas.", "I don't know what you wear here, so I couldn't compare: press Ctrl+C on that item, then \"I'm wearing this\".")); return; }
+  if (worn.some((p) => p.text && p.text === item.text)) { lower(v, "ok", lang); v.lines.unshift(t("Şu an taktığın bu.", "This is the one you wear.")); return; }
+  const sp = Math.max(0, ...worn.map((p) => p.stats?.spirit ?? 0)) - (item.stats.spirit ?? 0);
+  if (sp > 0) { lower(v, "ok", lang); v.lines.unshift(t(`Spirit'in ${sp} düşer: Spirit kullanan becerilerinden biri kapanabilir.`, `You lose ${sp} Spirit: a skill that uses Spirit may turn off.`)); return; }
+  if (worn.some((p) => p.unique)) { lower(v, "ok", lang); v.lines.unshift(t(`Şu an ${worn.find((p) => p.unique).name} takılı (unique: mod sayısıyla karşılaştırılmaz).`, `You wear ${worn.find((p) => p.unique).name} (a unique: not compared by its mods).`)); return; }
+  if (v.fitN == null) return; // a slot with a guide target was compared by points
+  const n = Math.min(...worn.map((p) => { try { return jewelFit(parseItem(p.text), build, lvl, t, p.itemClass)?.fitN ?? 0; } catch { return 0; } }));
+  if (n >= v.fitN) { lower(v, "ok", lang); v.lines.unshift(t(`Taktığından daha iyi olduğu kesin değil: onda da build'ine uyan ${n} mod var, bunda ${v.fitN}.`, `Not clearly better than what you wear: that has ${n} mods that fit your build, this has ${v.fitN}.`)); }
 }
 function judgeItem(item, build, lvl, pinned, lang, done) {
   const lines = [], t = say(lang), lbl = (k) => (lang === "en" ? STAT_EN : STAT_TR)[k] ?? k;
@@ -426,6 +494,7 @@ function judgeItem(item, build, lvl, pinned, lang, done) {
   const prev = rule.slot === "ring" && !ring2 ? [pinned.ring, pinned.ring2].filter(Boolean).sort((a, b) => a.score - b.score)[0] : pinned[rule.slot];
   let tone = s >= (stage.good ?? 6) ? "take" : s >= (stage.ok ?? 3) ? "ok" : "skip";
   if (lacks.length) tone = "skip";
+  if (tone === "take" && hits.every((h) => FILLER.test(h.stat))) tone = "ok";
   // A weapon far under the guide's DPS is no upgrade, whatever else it rolled (194 DPS against 496 read "useful", 23 Dec 2026).
   const lowDps = hits.find((h) => h.stat === "dps" && h.target && h.value < h.target * 0.6);
   if (lowDps) tone = "skip";
@@ -454,7 +523,7 @@ function judgeItem(item, build, lvl, pinned, lang, done) {
   // Nothing fits this item here: say what the guide wants in this hand instead of leaving the player with "don't".
   if (tone === "skip" && /^(weapon|offhand)/.test(rule.slot)) {
     const w = ["weapon", "offhand"].map((k) => (build.bases ?? []).find((x) => x.slot === k && inRange(x, lvl))?.base ?? null);
-    if (w[0]) lines.push(t(`Rehber bu aşamada ${[w[0] && `ana elde ${w[0]}`, w[1] && `sol elde ${w[1]}`].filter(Boolean).join(", ")} istiyor.`, `At this stage your guide wants ${[w[0] && `${w[0]} in the main hand`, w[1] && `${w[1]} in the off hand`].filter(Boolean).join(" and ")}.`));
+    if (w[0]) lines.push(guideHands(w, t));
   }
   if (/^Sceptres$/i.test(item.itemClass) && buildProfile(build, lvl).tags.has("Minion")) lines.push(t("Sceptre Spirit verir: çıkarırsan minyonların kaybolabilir.", "A Sceptre gives Spirit: taking it off can make your minions disappear."));
   if (tooHigh) lines.push(t(`Seviye ${item.level} istiyor: şimdilik sakla.`, `Requires level ${item.level}: keep it for now.`));

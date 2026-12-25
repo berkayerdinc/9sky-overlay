@@ -335,16 +335,7 @@ function watchClipboard() {
     if (!item) return;
     item.rawText = t;
     await mark();
-    const b = builds()[state.build];
-    mod.mods.setModData({ player: b ? mod.item.buildProfile(b, state.level) : null }); // the price search ticks lines this build uses
-    // Every copied item gets a price; build advice only where the build has a say.
-    const v = mod.item.judge(item, b, state.level, state.pinned, state.lang, { ...state.done, ...state.socketed }) ?? { tone: "info", title: item.rarity === "Unique" ? "Unique" : item.itemClass || L("Eşya", "Item"), lines: [] };
-    v.rarity ??= item.rarity; v.name ??= item.name; v.base ??= item.base; v.itemClass ??= item.itemClass;
-    v.art = artOf(item.rarity === "Unique" ? item.name : item.base) ?? artOf(item.name);
-    v.mapMods = mapCheck(item);
-    v.craftable = !/^Unique$/i.test(item.rarity) && !/Gem|Currency|Stackable|Rune|Soul Core|Omen|Essence|Catalyst|Fragment|Splinter|Tablet|Relic|Charm|Flask/i.test(item.itemClass ?? "");
-    // Weapons: their DPS as the item is now and at 20% quality (how the trade site lists it), for the Ctrl+C window.
-    try { const P = mod.trade.propsOf(item); if (P.aps && P.dps) v.weapon = { dps: P.dpsNow, pdps: P.pdpsNow, edps: P.edpsNow, dps20: P.q20 ? P.dps : null, pdps20: P.q20 ? P.pdps : null, aps: P.aps, crit: P.crit ?? null, quality: P.quality ?? 0 }; } catch {}
+    const v = mod.kart.buildVerdict(item, kartCtx());
     lastJudged = { item, v };
     advise(item, v);
     if (state.capture && v.slot) {
@@ -365,7 +356,6 @@ function watchClipboard() {
 // everything else from the official trade site (one search at a time; trade.mjs keeps to the site's rate limits).
 let priceBusy = Promise.resolve(), lastSearch = 0;
 const cacheFile = (k) => path.join(USER(), `cache-${k}.json`);
-const EXCHANGE_CLASS = /Currency|Stackable|Rune|Soul Core|Omen|Essence|Catalyst|Fragment|Idol|Splinter|Distilled|Liquid|Talisman Core|Uncut/i;
 const tradeInit = () => { if (state.league !== undefined && !tradeInit.leagueSet) { mod.trade.setLeague(state.league); tradeInit.leagueSet = true; } return tradeInit0(); };
 const tradeInit0 = () => mod.trade.init((k) => load(cacheFile(k), null), (k, d) => fs.writeFileSync(cacheFile(k), JSON.stringify(d)));
 /*
@@ -391,35 +381,27 @@ function remember(v, p) {
   state.priceHistory = [e, ...(state.priceHistory ?? []).filter((x) => x.name !== e.name)].slice(0, 10);
   save(); send("state", snapshot());
 }
-function fmtPrice(p) {
-  if (p.kind === "ninja") {
-    // A stack: the unit price and what the whole stack is worth ("0.02 ex · 7× = 0.14 ex").
-    const each = mod.trade.fmt(p.value, p.exaltPerDiv);
-    return p.stack > 1 ? L(`${each} · ${p.stack} adet = ${mod.trade.fmt(p.value * p.stack, p.exaltPerDiv)}`, `${each} · ${p.stack}× = ${mod.trade.fmt(p.value * p.stack, p.exaltPerDiv)}`) : each;
-  }
-  return p.median == null ? (p.total ? L("Fiyatı okunamadı", "Couldn't read the price") : L("Benzer ilan yok", "No similar listings")) : `${mod.trade.fmt(p.median, p.exaltPerDiv)}${p.min ? "+" : ""}`; // a floor or its two best lines only: worth more than this
-}
+const fmtPrice = (p) => mod.kart.fmtPrice(p, { trade: mod.trade, L });
 function priceCheck(item, v) {
   clearTimeout(priceCheck.again);
-  // A white base has no market price of its own, but may have potential (an Orb of Chance target, a craft base).
-  if (/^(Normal)$/i.test(item.rarity) && !EXCHANGE_CLASS.test(item.itemClass) && !/Gem/i.test(item.itemClass)) {
-    v.price = { note: L("Beyaz tabanın kendi piyasa fiyatı aranmaz.", "A white base has no market price of its own.") };
+  const yol = mod.kart.priceRoute(item, { L, autoPrice: state.autoPrice });
+  if (yol.via === "none") {
+    v.price = yol.price;
     advise(item, v).then(() => { if (lastJudged?.v === v) { pop && !pop.isDestroyed() && popSend(v); send("judged", v); } });
     return;
   }
-  // Automatic trade-site price off (Ayarlar): no search; poe.ninja items (no trade request) still get theirs.
-  if (state.autoPrice === false && !EXCHANGE_CLASS.test(item.itemClass)) {
-    v.price = { error: L("Otomatik fiyat kapalı. Fiyat için Markette ara ya da Ctrl+Alt+D.", "Automatic price is off. Use Markette ara or Ctrl+Alt+D for a price.") };
+  if (yol.via === "off") {
+    v.price = yol.price;
     if (pop && !pop.isDestroyed() && !pop.webContents.isLoading()) popSend(v);
     send("judged", v);
     return;
   }
   const myVerdict = v;
-  const job = EXCHANGE_CLASS.test(item.itemClass)
-    ? (async () => { await tradeInit(); const n = await mod.trade.ninjaPrice(item.name || item.base); if (!n) throw new Error(L("poe.ninja'da fiyatı yok", "No price on poe.ninja")); return { kind: "ninja", ...n, exaltPerDiv: mod.trade.exaltPerDiv?.() ?? null, stack: Number((item.text?.match(/^Stack Size: ([\d,. ]+)\//m) ?? [])[1]?.replace(/\D/g, "")) || 1 }; })()
+  const job = yol.via === "ninja"
+    ? tradeInit().then(() => mod.kart.ninjaPriceOf(item, { trade: mod.trade, L }))
     : queued(() => mod.trade.price(item), { latest: true });
   job.then((p) => {
-    if (p.skipped) { myVerdict.price = { note: L("Üst seviye mod'u yok. Trade sitesindeki arama hakkın azaldığı için fiyatı aranmadı; merak edersen Markette ara.", "It has no top-tier mod. Your trade site searches are running low, so its price wasn't looked up; use Search market if you want it."), weak: true }; return; }
+    if (p.skipped) { myVerdict.price = mod.kart.skippedPrice(L); return; }
     p.text = fmtPrice(p); myVerdict.price = p; remember(myVerdict, p);
   }, (e) => {
     myVerdict.price = { error: e.message };
@@ -435,91 +417,13 @@ function priceCheck(item, v) {
 }
 let lastJudged = null;
 
-// Which other builds use an item (uniques and gems by name): the player's own builds and every 9SKY
-// guide, so "this build doesn't use it" can say "but these do, keep it".
+// Which other builds use an item: the player's own builds and every 9SKY guide (made once, on the first question).
 let usersIdx = null;
-function usersOf(name) {
-  if (!usersIdx) {
-    usersIdx = new Map();
-    const add = (k, who) => { k = String(k ?? "").toLowerCase(); if (!k) return; const s = usersIdx.get(k) ?? new Set(); s.add(who); usersIdx.set(k, s); };
-    const short = (s) => String(s).replace(/\s*(Build )?Rehberi.*$|\s*[:(].*$/i, "");
-    for (const x of siteList) {
-      try { for (const st of mod.importer.parsePob(mod.importer.decodePob(x.code)).stages) { for (const g of st.gems) [g.skill, ...g.supports].forEach((n) => add(n, short(x.title))); for (const s of st.slots) if (s.item.rarity === "Unique") add(s.item.name, short(x.title)); } } catch {}
-    }
-    for (const b of Object.values(builds())) { for (const g of b.gems ?? []) [g.skill, ...(g.supports ?? [])].forEach((n) => add(n, short(b.name))); for (const u of b.uniques ?? []) add(u.name, short(b.name)); }
-  }
-  const cur = builds()[state.build]?.name;
-  return [...(usersIdx.get(String(name ?? "").toLowerCase()) ?? [])].filter((n) => !cur || !cur.startsWith(n));
-}
-/*
- * Potential, apart from the market price and the build fit: what an Orb of Chance can make of a white base,
- * a set of mods some build wants, free affixes on a good rare, a high item level, and why the player's
- * loot filter highlights the item. "Your build doesn't use it" never means "it's worthless".
- */
-function filterWhyText(fw) {
-  if (!fw || fw.kind !== "Show") return null;
-  const s = `${fw.type ?? ""} ${fw.tier ?? ""}`.toLowerCase();
-  const raw = [fw.type, fw.tier].filter(Boolean).join(" → ");
-  if (/chanc/.test(s)) return L("Loot filtren bunu Orb of Chance tabanı olarak öne çıkarıyor: değerli bir unique'e dönüşebilir.", "Your loot filter highlights it as an Orb of Chance base: it can become a valuable unique.");
-  if (/craft|ilvl|\bbase|exotic|special/.test(s)) return L(`Loot filtren bunu değerli bir taban olarak öne çıkarıyor (${raw}).`, `Your loot filter highlights it as a valuable base (${raw}).`);
-  if (fw.big && raw) return L(`Loot filtren bunu büyük yazı ya da sesle öne çıkarıyor (kural: ${raw}).`, `Your loot filter highlights it with a big label or sound (rule: ${raw}).`);
-  return null;
-}
-async function potentialOf(item, v) {
-  const out = [], p = v.price, model = p?.model;
-  const fw = filterWhyText(hooks.filterWhy?.(item));
-  if (fw) out.push(fw);
-  if (/^Normal$/i.test(item.rarity) && !item.corrupted && mod.mods) {
-    const names = mod.mods.chanceTargets(item.base);
-    if (names.length) {
-      try { await tradeInit(); } catch {}
-      const priced = (await Promise.all(names.map(async (n) => [n, await mod.trade.ninjaUnique(n).catch(() => null)]))).sort((a, b) => (b[1] ?? -1) - (a[1] ?? -1));
-      const chance = await mod.trade.ninjaPrice("Orb of Chance").catch(() => null);
-      const xp = mod.trade.exaltPerDiv?.() ?? null;
-      const list = priced.map(([n, d]) => (d != null ? `${n} (≈ ${mod.trade.fmt(d, xp)})` : n)).join(", ");
-      out.push(L(`Orb of Chance ile bu taban şunlardan birine dönüşebilir: ${list}. Başarısız olursa eşya yok olur (Omen of Chance bunu bir kez önler); başarı oranını GGG açıklamıyor.${chance?.value ? ` Bir Orb of Chance ≈ ${mod.trade.fmt(chance.value, xp)}.` : ""}`,
-        `An Orb of Chance can turn this base into one of: ${list}. On a failure the item is destroyed (an Omen of Chance prevents that once); GGG doesn't publish the odds.${chance?.value ? ` One Orb of Chance ≈ ${mod.trade.fmt(chance.value, xp)}.` : ""}`));
-    }
-  }
-  if (model?.set && v.tone !== "take" && v.tone !== "ok") out.push(L(`Senin build'ine uymasa da ${model.set.names.slice(0, 2).join(", ")} gibi build'ler için uyumlu bir mod seti var: satış potansiyeli taşır.`, `It doesn't fit your build, but its mods are a set for builds like ${model.set.names.slice(0, 2).join(", ")}: it can sell.`));
-  const af = model?.affixes;
-  if (af?.sure && /^(Rare|Magic)$/i.test(item.rarity) && (af.openP || af.openS)) {
-    // Free slots are always worth knowing (an Exalted Orb or an Essence fills one); with good mods already, the item is a crafting candidate.
-    const good = model.stats[0].rows.filter((r) => r.on && !r.pseudo && r.tier != null).length >= 2;
-    out.push(L(`Boş yuva: ${af.openP} prefix, ${af.openS} suffix.${good ? " İyi mod'ları olan bu eşya craft ile daha da değerlenebilir." : ""}`, `Free slots: ${af.openP} prefix, ${af.openS} suffix.${good ? " With good mods already, crafting can add value." : ""}`));
-  }
-  // Room for more rune sockets (an Artificer's Orb adds one): worth knowing before selling or crafting.
-  const maxS = mod.mods?.maxSockets?.(item) ?? 0, hasS = mod.trade.propsOf(item).sockets ?? 0;
-  if (!item.corrupted && maxS > hasS) out.push(L(`${maxS - hasS} rün yuvası daha alabilir (Artificer's Orb ile; en fazla ${maxS}).`, `It can take ${maxS - hasS} more rune socket${maxS - hasS > 1 ? "s" : ""} (with an Artificer's Orb; at most ${maxS}).`));
-  if (/^(Normal|Magic)$/i.test(item.rarity) && (item.itemLevel ?? 0) >= 81 && mod.mods?.poolOf(item.itemClass)) out.push(L(`Item level ${item.itemLevel}: en üst tier mod'lar çıkabilir; craft tabanı olarak değer taşıyabilir.`, `Item level ${item.itemLevel}: the top mod tiers can roll; it can be worth something as a crafting base.`));
-  return out;
-}
-async function advise(item, v) {
-  try { v.potential = await potentialOf(item, v); } catch (e) { console.error("potential", e?.message); v.potential = []; }
-  if (/^Unique$/i.test(item.rarity) && item.name) try { v.uniqueEval = await uniqueEval(item, v); } catch (e) { console.error("unique eval", e?.message); }
-  const p = v.price;
-  const unpriced = /^Normal$/i.test(item.rarity) && !EXCHANGE_CLASS.test(item.itemClass) && !/Gem/i.test(item.itemClass);
-  const price = unpriced ? { value: null, potential: !!v.potential?.length } : p && !p.error ? { value: p.kind === "ninja" ? p.value : p.median, text: p.text, exaltPerDiv: p.exaltPerDiv, sure: (p.kind === "ninja" || ((p.basis === "exact" || p.basis === "rolls") && (p.reliability === "high" || p.reliability === "medium"))), basis: p.basis, missing: p.missing?.length ?? 0, potential: !!v.potential?.length } : unpriced && v.potential?.length ? { value: null, potential: true } : p;
-  v.advice = mod.item.guidance(item, v, price, item.rarity === "Unique" || /Gem/i.test(item.itemClass) ? usersOf(item.name) : [], state.lang);
-}
-
-/*
- * How a unique is valued (testers didn't know): its roll quality with the best and weakest roll, what every copy
- * sells for (poe.ninja) against copies rolled like this one (the trade price), and who uses it (this build,
- * other 9SKY guides). The trade search is the one Ctrl+C already made; poe.ninja is a cached bulk list.
- */
-async function uniqueEval(item, v) {
-  const q = mod.item.uniqueQuality(item);
-  const rank = q?.lines.slice().sort((a, b) => a.q - b.q) ?? [];
-  const pick = (x) => (x ? { line: x.line, pct: Math.round(x.q * 100) } : null);
-  let all = null;
-  try { await tradeInit(); all = await Promise.race([mod.trade.ninjaUnique(item.name), new Promise((r) => setTimeout(() => r(null), 8000))]); } catch {}
-  const p = v.price, close = p && !p.error && (p.basis === "rolls" || p.basis === "near") && p.median != null ? p.median : null;
-  const b = builds()[state.build], inBuild = !!(b?.uniques ?? []).find((u) => u.name.toLowerCase() === item.name.toLowerCase());
-  return { pct: q?.pct ?? null, best: rank.length > 1 ? pick(rank.at(-1)) : null, worst: rank.length > 1 ? pick(rank[0]) : null, n: rank.length,
-    all, close, factor: all && close ? Math.round((close / all) * 10) / 10 : null, basis: p?.basis ?? null, exaltPerDiv: p?.exaltPerDiv ?? mod.trade.exaltPerDiv?.() ?? null,
-    build: inBuild ? b.name : null, users: usersOf(item.name).slice(0, 4), corrupted: !!item.corrupted, foil: !!p?.foil };
-}
+const usersOf = (name) => mod.kart.usersOf(usersIdx ??= mod.kart.usersIndex(siteList, builds(), mod.importer), name, builds()[state.build]?.name);
+// What the shared card module (kart.mjs) needs from this app.
+const kartCtx = () => ({ item: mod.item, trade: mod.trade, mods: mod.mods, L, lang: state.lang, build: builds()[state.build] ?? null, level: state.level, pinned: state.pinned, done: { ...state.done, ...state.socketed },
+  mapTags: state.mapTags, artOf, usersOf, ready: tradeInit, filterWhy: (it) => hooks.filterWhy?.(it) });
+const advise = (item, v) => mod.kart.advise(item, v, kartCtx());
 
 // The popup has no snapshot: each verdict carries the interface language.
 /*
@@ -577,11 +481,6 @@ ipcMain.handle("pop-close", () => hidePopup());
  * so the same mod on the next waystone is coloured at once and a deadly one is called out first.
  */
 const MAP_TAGS = ["good", "warn", "deadly"];
-function mapCheck(item) {
-  if (!/Waystone/i.test(item.itemClass ?? "")) return null;
-  const lines = (item.mods ?? []).filter((l) => /[a-z]/i.test(l) && !/^(Revives Available|(Monster )?Pack Size|Rare Monsters|Magic Monsters|Monster Rarity|Monster Effectiveness|(Map )?Item Rarity|Waystone Drop Chance|Gold Found|Can be used in|Waystones can only|Corrupted|Unidentified)/.test(l));
-  return lines.map((line) => { const key = mod.mods.keyOf(line.replace(/ \(\w+\)$/, "")); return { line, key, tag: state.mapTags?.[key] ?? null }; });
-}
 ipcMain.handle("map-tag", (_e, key) => {
   state.mapTags ??= {};
   const next = MAP_TAGS[MAP_TAGS.indexOf(state.mapTags[key]) + 1] ?? null;
@@ -622,7 +521,7 @@ ipcMain.handle("pop-reprice", async (_e, picks) => {
 });
 // "Markette ara": this same item in the Market view, every stat in the filter panel (the search the
 // price came from). Currency-like items open the Exchange tab. "Sitede aç": the same search on the site.
-const itemMarket = async () => { await tradeInit(); return { model: mod.trade.itemModel(lastJudged.item), price: lastJudged.v?.price?.value ? lastJudged.v.price : null, exchange: EXCHANGE_CLASS.test(lastJudged.item.itemClass ?? "") ? lastJudged.item.name || lastJudged.item.base : null }; };
+const itemMarket = async () => { await tradeInit(); return { model: mod.trade.itemModel(lastJudged.item), price: lastJudged.v?.price?.value ? lastJudged.v.price : null, exchange: mod.kart.isMoney(lastJudged.item) ? lastJudged.item.name || lastJudged.item.base : null }; };
 ipcMain.handle("pop-market", async () => {
   if (!lastJudged) return;
   hidePopup();
@@ -980,7 +879,7 @@ ipcMain.handle("send-feedback", async (_e, f) => {
 if (process.env.SKY_NOGPU) app.disableHardwareAcceleration();
 app.whenReady().then(async () => {
   const imp = (f) => import(pathToFileURL(path.join(__dirname, f)).href);
-  mod = { trades: await imp("trades.mjs"), chat: await imp("chat.mjs"), item: await imp("item.mjs"), l10n: await imp("l10n.mjs"), log: await imp("log.mjs"), trade: await imp("trade.mjs"), importer: await imp("importer.mjs"), mods: await imp("mods.mjs") };
+  mod = { trades: await imp("trades.mjs"), chat: await imp("chat.mjs"), item: await imp("item.mjs"), l10n: await imp("l10n.mjs"), log: await imp("log.mjs"), trade: await imp("trade.mjs"), importer: await imp("importer.mjs"), mods: await imp("mods.mjs"), kart: await imp("kart.mjs") };
   mod.importer.setSiteCache(path.join(USER(), "overlay-builds.json"));
   // Mod tiers, unique roll ranges, unique bases and the 9SKY guide builds' skill profiles (for "a set for …").
   try {

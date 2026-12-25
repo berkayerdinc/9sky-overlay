@@ -248,30 +248,14 @@ function epKusam(E) {
   const bl = epBilinmez(E);
   return `${but}<div class="kyt"><p><b>${bl ? T(bl === 1 ? "1 slot bilinmiyor" : "{n} slot bilinmiyor", { n: bl }) : T("Bütün slotlar kayıtlı")}</b><span>${T(bl ? "Bilmediğimiz slotta karşılaştırma yapamayız" : "Üstündekiler değiştiyse yenile")}</span></p><button class="dg${bl ? " ana" : ""}" data-id="capture">${T(bl ? "Taktıklarımı kaydet" : "Yenile")}</button></div>`;
 }
-/* The verdict's one or two words and its lines, as on the Ctrl+C card (popup.js karar(), satir()). */
-function epKarar(v) {
-  const p = v.price, d = p?.value?.exact?.div ?? p?.median ?? null;
-  if (/^Uncut/.test(v.title ?? "")) { const g = String(v.lines?.[0] ?? "").match(/^→ ([^:]+):/); return [g ? g[1] : "", "tak"]; }
-  if (p?.kind === "ninja" || (!v.lines?.length && !v.advice?.length)) return ["", ""];
-  if (/^(take|ok)$/.test(v.tone) && (v.lines ?? []).some((l) => /şimdilik sakla|keep it for now/.test(l))) return [T("Sakla"), "dikkat"];
-  if (v.kayit) return [T("Kaydedildi"), "tak"];
-  if (v.rightBase) return [T("Doğru taban"), "dikkat"];
-  if (v.tone === "take" && v.noWorn) return [T("Build'ine uygun"), "tak"];
-  if (v.tone === "take") return [T(/Gem|Currency/i.test(v.rarity ?? "") ? "Kullan" : "Tak"), "tak"];
-  if (p?.value?.floor) return [T("Ucuza verme"), "ucuz"];
-  if (v.tone === "ok") return /^(Tak|Wear)$/.test(v.title ?? "") ? [T("Tak"), "tak"] : [T("İşe yarar"), "dikkat"];
-  if (d != null && d >= 0.3 && /^(high|medium)$/.test(p.reliability ?? "")) return [T("Sat"), "sat"];
-  if (d != null && p.reliability === "high") return [T("Değeri düşük"), "dusuk"];
-  return v.tone === "skip" ? [T("Takma"), "kotu"] : [T("Fiyatına bak"), ""];
-}
-const EPS = { "c-good": ["iyi", "check-line"], "c-bad": ["zayif", "arrow-down-line"], "c-warn": ["idare", "alert-fill"], "c-info": ["not", "arrow-right-line"], "c-dim": ["not", "information-line"] };
-const epSatir = (l) => { const [c, t] = lineCls(l), k = /daha iyi|Better than/.test(t) ? ["iyi", "arrow-up-line"] : /düşer|you lose/i.test(t) ? EPS["c-bad"] : EPS[c]; return `<li><span class="${k[0]}">${I(k[1])}</span><span>${esc(t)}</span></li>`; };
+/* A verdict line as on the Ctrl+C card (kart.mjs says what it means). */
+const epSatir = (l) => { const [k, t] = KART.satir(l), [c, ik] = KART.IK[k]; return `<li><span class="${c === "yap" ? "not" : c}">${I(ik)}</span><span>${esc(t)}</span></li>`; };
 function epFiyat(v) {
   const p = v.price;
   if (!p) return v.slot || v.rarity === "Unique" ? `<section class="blk"><p class="y2">${T("Canlı fiyat aranıyor")}</p><div class="gs gzr"><i></i></div></section>` : "";
   if (p.error || p.note) return `<section class="blk"><p class="y2">${esc(p.error ?? p.note)}</p></section>`;
   const yok = p.kind !== "ninja" && (!p.total || p.low == null), g = { high: ["iyi", "Güvenilir", "checkbox-circle-fill"], medium: ["idare", "Orta güvenilir", "alert-fill"] }[p.reliability] ?? ["zayif", "Az güvenilir", "spam-fill"];
-  return `<section class="blk"><p class="y2">${T(p.kind === "ninja" ? "poe.ninja fiyatı" : "Tahmini değer")}</p><p class="fyt num${yok ? " yok" : ""}">${yok ? T("Benzer ilan yok") : curText(esc(p.text), 34)}</p>${yok || p.kind === "ninja" ? "" : `<p class="y2 num"><span class="drm ${g[0]}">${I(g[2], 16)}${T(g[1])}</span> · ${p.sellers ? T("{a} ilan, {b} satıcı", { a: p.total, b: p.sellers }) : T("{n} ilan", { n: p.total })}</p>`}</section>`;
+  return `<section class="blk"><p class="y2">${T(p.kind === "ninja" ? "Currency Exchange değeri" : "Tahmini değer")}</p><p class="fyt num${yok ? " yok" : ""}">${yok ? T("Benzer ilan yok") : curText(esc(p.text), 34)}</p>${yok || p.kind === "ninja" ? "" : `<p class="y2 num"><span class="drm ${g[0]}">${I(g[2], 16)}${T(g[1])}</span> · ${p.sellers ? T("{a} ilan, {b} satıcı", { a: p.total, b: p.sellers }) : T("{n} ilan", { n: p.total })}</p>`}</section>`;
 }
 /** Below the panel's subject: the last prices and every unique of the build. */
 function epGecmis() {
@@ -283,8 +267,8 @@ function epGecmis() {
 function epSon() {
   const v = last;
   if (!v) return `<div class="huk"><h2 class="krb">${T("Son eşya")}</h2><p class="ack">${T("Oyunda bir eşyanın üstüne gel ve Ctrl+C yap. Takmalı mısın, kaç eder ve takılı eşyandan farkı burada görünür.")}</p>${epGecmis()}</div>`;
-  const [k, r] = epKarar(v), P = S.state.pinned ?? {}, ad = v.name && v.name !== v.base ? v.name : v.base ?? v.title, kayitli = Object.values(P).some((w) => w && w.name === (v.name || v.base)), eski = v.worn ? S.arts?.[v.worn] : null, rr = /^(Rare|Unique|Magic)$/.test(v.rarity ?? "") ? `<span class="nad ${v.rarity.toLowerCase()}">${I("vip-diamond-fill", 14)}${v.rarity}</span>` : "", kr = v.compare ?? [];
-  return `<div class="huk"><div class="ust1">${v.art ? `<span class="im">${yhImg(v.art)}</span>` : ""}<span><b>${esc(ad)}</b>${v.base && v.base !== ad ? `<span class="y2">${esc(v.base)}</span><br>` : ""}${rr}</span></div>${k ? `<p class="karar k-${r}${k.length > 8 ? " uz" : ""}">${esc(k)}</p>` : `<p class="t18 krt">${esc(v.title)}</p>`}
+  const [k, uzun, r = ""] = KART.karar(v, T), P = S.state.pinned ?? {}, ad = v.name && v.name !== v.base ? v.name : v.base ?? v.title, kayitli = Object.values(P).some((w) => w && w.name === (v.name || v.base)), eski = v.worn ? S.arts?.[v.worn] : null, rr = /^(Rare|Unique|Magic)$/.test(v.rarity ?? "") ? `<span class="nad ${v.rarity.toLowerCase()}">${I("vip-diamond-fill", 14)}${v.rarity}</span>` : "", kr = v.compare ?? [];
+  return `<div class="huk"><div class="ust1">${v.art ? `<span class="im">${yhImg(v.art)}</span>` : ""}<span><b>${esc(ad)}</b>${v.base && v.base !== ad ? `<span class="y2">${esc(v.base)}</span><br>` : ""}${rr}</span></div>${k ? `<p class="karar k-${r}${uzun || k.length > 8 ? " uz" : ""}">${esc(k)}</p>` : `<p class="t18 krt">${esc(v.title)}</p>`}
     ${v.worn ? `<div class="iliski eyy">${eski ? `<span class="kay"><img class="k44" src="${esc(eski)}" alt="" data-ys="t-shirt-line"></span>${OKK()}${v.art ? `<span class="kay"><img class="k44" src="${esc(v.art)}" alt="" data-ys="t-shirt-line"></span>` : ""}` : ""}<span class="y2">${T("{x} yerine", { x: esc(v.worn) })}</span></div>` : ""}
     <ul class="nd">${(v.lines ?? []).map(epSatir).join("")}</ul>
     <div class="sat">${v.slot ? (kayitli ? `<span class="drm iyi">${I("checkbox-circle-fill", 20)}${T("Kaydedildi")}</span>` : `<button class="dg buyuk ana" id="pin">${T("Bunu giyiyorum")}</button>`) : ""}<button class="dg" data-epmarket>${I("search-line", 18)}${T("Markette ara")}</button>${v.craftable ? `<button class="dg yalin" data-epcraft>Craft</button>` : ""}</div>

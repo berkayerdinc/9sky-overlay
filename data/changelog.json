@@ -1,6 +1,24 @@
 {
   "versions": [
     {
+      "version": "1.0.5",
+      "date": "2026-12-25",
+      "notes": {
+        "tr": [
+          "Rün ve Soul Core'larda fiyat yeniden geliyor. Oyun bu eşyaların türünü değiştirdiği için kart \"Benzer ilan yok\" diyordu.",
+          "Currency, rün, Soul Core ve benzeri eşyalarda kart artık Currency Exchange karşılığını gösteriyor: bir tanesi ve elindeki yığının tamamı kaç divine, exalted ya da chaos ediyor.",
+          "Eşyalar sayfası uncut gem ve waystone'larda Ctrl+C kartıyla aynı şeyi söylüyor.",
+          "Mercenary'nin görseli ve renkleri oyundaki yeni hâline göre değişti."
+        ],
+        "en": [
+          "Runes and Soul Cores have prices again. The game changed what it calls these items, so the card said \"No similar listing\".",
+          "For currency, runes, Soul Cores and similar items, the card now shows what the Currency Exchange gives: how many divine, exalted or chaos for one, and for the whole stack you hold.",
+          "On uncut gems and waystones, the Items page now says the same as the Ctrl+C card.",
+          "The Mercenary's art and colours now match the character's new look in the game."
+        ]
+      }
+    },
+    {
       "version": "1.0.4",
       "date": "2026-12-24",
       "notes": {

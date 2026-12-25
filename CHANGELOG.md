@@ -2,6 +2,14 @@
 
 Every version of 9SKY Overlay, newest first. The app updates itself; the [download page](https://ninthskygames.com/en/poe2/overlay) always has the newest installer.
 
+## 1.0.5
+*2026-12-25*
+
+- Runes and Soul Cores have prices again. The game changed what it calls these items, so the card said "No similar listing".
+- For currency, runes, Soul Cores and similar items, the card now shows what the Currency Exchange gives: how many divine, exalted or chaos for one, and for the whole stack you hold.
+- On uncut gems and waystones, the Items page now says the same as the Ctrl+C card.
+- The Mercenary's art and colours now match the character's new look in the game.
+
 ## 1.0.4
 *2026-12-24*
 

@@ -172,7 +172,9 @@ const inRange = (x, lvl) => (x.from ?? 1) <= lvl && lvl <= (x.to ?? 100);
  * Verdict for an item at the player's level: { tone: "take" | "ok" | "skip" | "info", title, lines[] }.
  * pinned: the slot's item the player marked as equipped (for "better / worse").
  */
-export const EXCHANGE = /Currency|Stackable|Rune|Soul Core|Omen|Essence|Catalyst|Fragment|Idol|Splinter|Distilled|Liquid|Talisman Core|Uncut/i;
+// Runes and Soul Cores are the class "Augment" since 1.0. The game writes "Rarity: Currency" on all of these, which holds when a class is renamed.
+export const EXCHANGE = /Currency|Stackable|Augment|Rune|Soul Core|Omen|Essence|Catalyst|Fragment|Idol|Splinter|Distilled|Liquid|Talisman Core|Uncut/i;
+export const isMoney = (item) => /^Currency$/i.test(item.rarity ?? "") || EXCHANGE.test(item.itemClass ?? "");
 
 /**
  * What a player can do with an item, as a direction, not a verdict ("sell it" is never certain:
@@ -181,7 +183,7 @@ export const EXCHANGE = /Currency|Stackable|Rune|Soul Core|Omen|Essence|Catalyst
  */
 export function guidance(item, v, price, others = [], lang = "tr") {
   const out = [], t = say(lang);
-  const money = EXCHANGE.test(item.itemClass);
+  const money = isMoney(item);
   const who = `${others.slice(0, 3).join(", ")}${others.length > 3 ? ` +${others.length - 3}` : ""}`;
   if (others.length) out.push(t(`Başka build'ler kullanıyor (${who}): başka bir karakter için stash'te saklamaya değer.`, `Other builds use it (${who}): worth keeping in your stash for another character.`));
   if (money && !v.uncut) out.push(t("Currency ve malzemeler para gibidir: satıcıya verme, stash'te biriktir; trade'de alışverişte kullanılır.", "Currency and materials are money: don't vendor them, stack them in your stash; they pay for trades."));
@@ -444,7 +446,7 @@ function judgeItem(item, build, lvl, pinned, lang, done) {
     return { tone: "info", title: item.name, lines: [cmp, t("Bu build'in rehberinde yok.", "Not in this build's guide.")].filter(Boolean), ...extra };
   }
   // Currency, runes, waystones and the like: money and materials, never "this build doesn't need it".
-  if (EXCHANGE.test(item.itemClass) || /Waystone|Tablet|Relic|Trial|Key/i.test(item.itemClass)) return { tone: "info", title: item.name || item.base, lines: [] };
+  if (isMoney(item) || /Waystone|Tablet|Relic|Trial|Key/i.test(item.itemClass)) return { tone: "info", title: item.name || item.base, lines: [] };
   if (/Jewel/i.test(item.itemClass) && !/^Unique$/i.test(item.rarity)) return jewelFit(item, build, lvl, t) ?? { tone: "info", title: item.name || item.base, lines: [t("Jewel: build seçince mod'larının build'e uyup uymadığını gösteririz.", "Jewel: pick a build to see whether its mods fit.")] };
   let rule = (build.slots ?? []).find((r) => r.classes.some((c) => c.toLowerCase() === item.itemClass.toLowerCase()) && (!r.base || new RegExp(r.base, "i").test(item.base)));
   // Two ring slots: a copied ring is judged for the slot it would go to, the way pin() saves it: the ring it is

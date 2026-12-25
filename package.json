@@ -1,7 +1,7 @@
 {
   "name": "9sky-overlay",
   "productName": "9SKY Overlay",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Path of Exile 2 overlay: price checks, build coaching and trade requests",
   "main": "src/main.js",
   "scripts": {

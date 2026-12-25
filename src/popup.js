@@ -2,70 +2,30 @@
   // with each verdict. Everything it knows is on the card, nothing is folded.
   let S = { state: { lang: "tr" } };
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  Object.assign(EN, {
-    "Tak": "Wear it", "Build'ine uygun": "Fits your build", "Kullan": "Use it", "Sakla": "Keep it", "İşe yarar": "Useful", "Takma": "Don't wear it", "Kaydedildi": "Saved", "Doğru taban": "Right base", "Sat": "Sell it", "Ucuza verme": "Don't undersell", "Fiyatına bak": "Check its price", "Değeri düşük": "Low value",
-    "{n} ölümcül mod": "{n} deadly mods", "1 ölümcül mod": "1 deadly mod", "Dikkatli gir": "Go in carefully", "Girebilirsin": "Safe to run", "Canlı fiyat aranıyor": "Looking up live prices",
-    "Senin eşyan en az": "Yours is worth at least", "Güvenilir": "Reliable", "Orta güvenilir": "Fairly reliable", "Az güvenilir": "Not reliable", "{a} ilan, {b} satıcı": "{a} listings, {b} sellers", "Hızlı": "Quick", "Sabırlı": "Patient",
-    "Kesin": "Exact", "En ucuz ilanlar": "Cheapest listings", "sv {n}": "ilvl {n}", "kalite {n}": "quality {n}", "Benzer ilan yok": "No similar listing", "Bu, değersiz demek değil. En az önemsediğin satırın işaretini kaldır, yeniden fiyatla.": "That doesn't mean it's worthless. Untick the line you care about least and price it again.",
-    "sonra": "to go", "Trade sitesinin istek sınırı doldu": "The trade site's request limit is reached", "Süre dolunca fiyatı kendisi gelir, bir şey yapma. Kart kapanırsa Eşyalar sayfasında görürsün.": "The price comes by itself when the time is up, nothing to do. If the card closes, find it on the Items page.", "Fiyat şimdi aranıyor.": "Looking up the price now.",
-    "7 günde": "in 7 days", "Saatte {n} divine değerinde el değiştiriyor.": "{n} divine worth changes hands per hour.", "Mod'a tıkla, işaretle: bir dahaki waystone'da işaretli gelir.": "Click a mod to mark it: it comes marked on the next waystone.",
-    "Ölümcül": "Deadly", "Dikkat": "Careful", "İyi": "Good", "İşaretle": "Mark", "Fiziksel DPS": "Physical", "Toplam DPS": "Total DPS", "Yakın kopyalar": "Copies with close rolls", "En iyi roll": "Best roll", "En zayıf": "Weakest", "Eski eşyan": "Your worn item", "Kapat": "Close", "poe.ninja fiyatı": "poe.ninja price",
-  });
+  // The card's English words come with the rules: KART_EN in kart.mjs, added to EN by kart-web.mjs.
   const en = () => S.state.lang === "en", yz = (n) => (en() ? `${n}%` : `%${n}`), num = (n, d = 1) => Number(n).toLocaleString(en() ? "en-GB" : "tr-TR", { maximumFractionDigits: d });
   const ago = (iso) => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 60 ? T("{n} dk", { n: m }) : m < 1440 ? T("{n} sa", { n: Math.round(m / 60) }) : T("{n} g", { n: Math.round(m / 1440) }); };
   const para = (div, p, s = 18) => { const t = valueFmt(div, p.exaltPerDiv); return curText(esc(en() ? t : t.replace(".", ",")), s); };
 
-  /** A verdict line → [meaning, icon, text]: the shape says the same as the colour. */
-  const satir = (l) => {
-    let s = String(l), k = "bil";
-    if (/^✓/.test(s)) k = "iyi"; else if (/^✗/.test(s)) k = "kotu"; else if (/^→/.test(s)) k = "yap";
-    s = s.replace(/^[✓✗✔→]\s*/, "");
-    if (k === "bil" || k === "iyi") {
-      if (/daha zayıf|kullanmıyor|gerekli bir unique değil|rehberinde yok|düşer|Weaker than|doesn't use|Not in this build|you lose/i.test(s)) k = "kotu";
-      else if (/kesin değil|Not clearly|İki elli:|Two-handed:|kayıtlı değil|couldn't compare|Spirit'in \d+ düşer|You lose \d+ Spirit|onu bulana kadar|until you find it/.test(s)) k = "uyar";
-      else if (/daha iyi|Better than/.test(s)) k = "ust";
-      else if (/Şu an tak|Build kullanıyor|kullandığı|kaydedildi|Wear it now|Build uses|Saved as worn/.test(s)) k = "iyi";
-      else if (/^Eksik:|istiyor|Seviye \d+–\d+ arası|şimdilik sakla|^Missing:|Requires level|For levels \d+–\d+|keep it for now/.test(s)) k = "uyar";
-    }
-    return [k, s];
-  };
-  const IK = { ust: ["iyi", "arrow-up-line"], iyi: ["iyi", "check-line"], kotu: ["zayif", "arrow-down-line"], uyar: ["idare", "alert-fill"], bil: ["not", "information-line"], yap: ["yap", "arrow-right-line"], pot: ["pot", "sparkling-line"] };
-  const isCmp = (l) => /Taktığından|than what you wear|from what you wear/.test(l);
-
-  /** One or two words on top: what to do with it. */
-  function karar(v) {
-    const p = v.price, d = p?.value?.exact?.div ?? p?.median ?? null, m = v.mapMods ?? [];
-    if (m.length) { const n = m.filter((x) => x.tag === "deadly").length; return [n ? (n > 1 ? T("{n} ölümcül mod", { n }) : T("1 ölümcül mod")) : T(m.some((x) => x.tag === "warn") ? "Dikkatli gir" : "Girebilirsin"), 1, n ? "kotu" : m.some((x) => x.tag === "warn") ? "dikkat" : "tak"]; }
-    if (v.uncut) { const u = v.uncut; if (p?.kind === "ninja" && p.value >= 0.5) return [T("Ucuza harcama"), 1, "ucuz"]; return u.act === "cut" ? [T("{g} yap", { g: u.gem }), 1, "tak"] : u.act === "up" ? [T("Gem yükselt"), 1, "tak"] : u.act === "miss" ? [T("Support yap"), 1, "tak"] : [T("Lazım değil"), 1, "dusuk"]; }
-    if (p?.kind === "ninja" || (!v.lines?.length && !v.advice?.length)) return ["", 0];
-    // Good for the build but above the player's level: it can't be worn yet.
-    if (/^(take|ok)$/.test(v.tone) && (v.lines ?? []).some((l) => /şimdilik sakla|keep it for now/.test(l))) return [T("Sakla"), 0, "dikkat"];
-    if (v.kayit) return [T("Kaydedildi"), 0, "tak"];
-    if (v.rightBase) return [T("Doğru taban"), 0, "dikkat"];
-    if (v.tone === "take" && v.noWorn) return [T("Build'ine uygun"), 1, "tak"];
-    if (v.tone === "take") return [T(/Gem|Currency/i.test(v.rarity ?? "") ? "Kullan" : "Tak"), 0, "tak"];
-    if (p?.value?.floor) return [T("Ucuza verme"), 1, "ucuz"];
-    if (v.tone === "ok") return /^(Tak|Wear)$/.test(v.title ?? "") ? [T("Tak"), 0, "tak"] : [T("İşe yarar"), 0, "dikkat"];
-    if (d != null && d >= 0.3 && /^(high|medium)$/.test(p.reliability ?? "")) return [T("Sat"), 0, "sat"];
-    if (d != null && p.reliability === "high") return [T("Değeri düşük"), 1, "dusuk"];
-    return v.tone === "skip" ? [T("Takma"), 0, "kotu"] : [T("Fiyatına bak"), 1];
-  }
-  const NEYE = (p) => p.foil ? T("Foil unique: yalnızca foil ilanlarla karşılaştırıldı.") : p.byHand ? T("Senin seçtiğin satırlara göre.") : p.basis === "rolls" ? T("Rolları buna yakın (±%15) ilanlara göre.") : p.basis === "near" ? T("Rollarının çoğu buna yakın ilanlara göre (hepsi birebir değil).") : p.basis === "name" ? T("Bu rollara yakın ilan az: aynı unique'in bütün kopyalarına göre. İyi roll'lu olan çok daha pahalı olabilir.") : p.basis === "similar" && p.min ? T("Güçlü mod'larından biri eksik olan eşyalara göre: seninki daha pahalıya gidebilir.") : p.basis === "similar" ? T("Birebir aynısı az: aynı mod'ların çoğu, roll'ları biraz düşük ya da yüksek eşyalara göre.") : p.basis === "core" ? T("Bu mod'larla ilan yok: aynı tabanda en önemli 2 mod'u taşıyan eşyalara göre.") : p.basis === "floor" && p.unique ? T("Bu roll'larla ilan yok: diğer kopyaların fiyatı yalnızca alt sınır. Seninki çok daha değerli olabilir.") : p.basis === "floor" ? T("Bu mod'larla ilan yok: aynı tabanın mod'suz fiyatı. Senin eşyan bundan pahalı.") : p.basis === "base" ? T("Aramaya uygun mod'u yok: yalnızca aynı türdeki eşyalara göre. Gerçek değeri farklı olabilir.") : p.missing?.length && !p.unique ? (p.missing.length === 1 ? T("1 mod aramaya girmedi: fiyat eksik olabilir.") : T("{n} mod aramaya girmedi: fiyat eksik olabilir.", { n: p.missing.length })) : "";
-
+  // What the card says (verdict, line meanings, value rows) is in kart.mjs, shared with the Items page and 9SKY Vision.
   const bos = (w, h = 12) => `<span class="bs" style="width:${w}px;height:${h}px"></span>`;
   const sat = (ad, deg, not = "", c = "") => `<div><dt>${ad}</dt><dd><b class="${c}">${deg}</b></dd><dd class="ac">${not}</dd></div>`;
   function deger(p) {
-    const v = p.value; if (!v) return "";
-    const m = (d) => para(d, p), o = [];
-    o.push(v.exact ? sat(T("Kesin"), m(v.exact.div), T(v.exact.n === 1 ? "1 birebir ilan" : "{n} birebir ilan", { n: v.exact.n }), v.exact.n >= 3 ? "ys" : "") : sat(T("Kesin"), "—", T("birebir aynısı satılmıyor")));
-    if (v.similar) o.push(sat(T("Benzerlere göre"), m(v.similar.div), v.floor && p.unique ? T("bu roll'lara sahip olmayan kopyalar: alt sınır") : T("{n} ilan", { n: v.similar.n }), v.similar.basis === "floor" ? "yk" : ""));
-    if (v.avg) o.push(sat(T("Ortalama"), m(v.avg.div), `${T("aralık")} ${m(v.avg.low)} – ${m(v.avg.high)}`));
-    // Most sellers ask chaos: the ask in whole chaos, as it is listed in the game.
-    const u = v.unit?.cur === "chaos" && v.sell && v.sell.quick * v.unit.perDiv >= 1 ? v.unit : null, a = (d) => (u ? curText(esc(`${Math.max(1, Math.round(d * u.perDiv))} chaos`), 18) : m(d));
-    if (v.sell && !v.floor) o.push(`<div class="on"><dt>${T("Önerilen satış")}</dt><dd><span>${T("Hızlı")}</span><b class="ys">${a(v.sell.quick)}</b></dd>${v.sell.patient ? `<dd><span>${T("Sabırlı")}</span><b>${a(v.sell.patient)}</b></dd>` : "<dd></dd>"}</div>`);
-    return `<dl class="dgr num">${o.join("")}</dl>${u ? `<p class="p2 krl">${curIco("chaos", 18)}${T("Benzer eşyaların satıcılarının %{p}'i chaos istiyor: ilanını chaos ile gir.", { p: u.share })}</p>` : ""}`;
+    const D = KART.deger(p, T); if (!D) return "";
+    const m = (d) => para(d, p), c = { good: "ys", weak: "yk" };
+    const o = D.rows.map((r) => {
+      if (r.key !== "sell") return sat(r.label, r.div == null ? "—" : m(r.div), r.low != null ? `${r.note} ${m(r.low)} – ${m(r.high)}` : r.note, c[r.tone] ?? "");
+      const a = (d) => (r.chaos ? curText(esc(`${KART.chaosAsk(d, r.chaos)} chaos`), 18) : m(d));
+      return `<div class="on"><dt>${r.label}</dt><dd><span>${T("Hızlı")}</span><b class="ys">${a(r.quick)}</b></dd>${r.patient ? `<dd><span>${T("Sabırlı")}</span><b>${a(r.patient)}</b></dd>` : "<dd></dd>"}</div>`;
+    });
+    return `<dl class="dgr num">${o.join("")}</dl>${D.chaos ? `<p class="p2 krl">${curIco("chaos", 18)}${D.chaos.note}</p>` : ""}`;
   }
   const sure = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`; // 345 → 5:45
+  // What Ange gives for one, and for the stack in hand.
+  const takasHtml = (p) => {
+    const R = KART.takas(p, T), a = (x) => `${num(x.n)} ${curIco(x.cur, 18) || esc(x.cur)}`;
+    return R.length ? `<dl class="dgr num">${R.map((r) => sat(r.label, a(r.amounts[0]), r.amounts.length > 1 ? `${T("ya da")} ${r.amounts.slice(1).map(a).join(" · ")}` : "", r.count > 1 ? "ys" : "")).join("")}</dl><p class="p2 y2">${T("Son saatin ortalaması: Ange'nin verdiği oran biraz farklı olabilir. Takas ayrıca altın ister.")}</p>` : "";
+  };
   let sinir = null, aranan = null; // rate-limit countdown; the stat lines as the player ticks them
   function fiyat(v) {
     const p = v.price;
@@ -76,9 +36,9 @@
     }
     if (p.note) return `<section class="g"><p class="y2 p">${esc(p.note)}</p></section>`;
     const say = String(p.text ?? "").replace(/\+$/, "").match(/^([\d.,]+)\s*(\w+)/), buyuk = say ? `<b class="num">${esc(en() ? say[1] : say[1].replace(".", ","))}</b>${curIco({ div: "divine", ex: "exalted" }[say[2]] ?? say[2], 44) || `<i>${esc(say[2])}</i>`}` : `<i>${esc(p.text)}</i>`;
-    if (p.kind === "ninja") return `<section class="g"><div class="fy2"><span class="thm">${T("poe.ninja fiyatı")}</span>${buyuk}${p.change7d != null ? `<span class="sg num"><span class="gvn ${p.change7d >= 0 ? "" : "g3"}">${I(p.change7d >= 0 ? "arrow-up-line" : "arrow-down-line", 16)}${yz(Math.abs(Math.round(p.change7d)))}</span> ${T("7 günde")}</span>` : ""}</div>${p.volume ? `<p class="y2 p num">${T("Saatte {n} divine değerinde el değiştiriyor.", { n: num(Math.round(p.volume), 0) })}</p>` : ""}</section>`;
+    if (p.kind === "ninja") return `<section class="g"><div class="fy2"><span class="thm">${T("Currency Exchange değeri")}</span>${buyuk}${p.change7d != null ? `<span class="sg num"><span class="gvn ${p.change7d >= 0 ? "" : "g3"}">${I(p.change7d >= 0 ? "arrow-up-line" : "arrow-down-line", 16)}${yz(Math.abs(Math.round(p.change7d)))}</span> ${T("7 günde")}</span>` : ""}</div>${p.volume ? `<p class="y2 p num">${T("Saatte {n} divine değerinde el değiştiriyor.", { n: num(Math.round(p.volume), 0) })}</p>` : ""}${takasHtml(p)}</section>`;
     if (!p.total || p.low == null) return `<section class="g"><div class="fy2 yok">${I("search-line", 26)}<i>${T("Benzer ilan yok")}</i></div><p class="y2 p">${T("Bu, değersiz demek değil. En az önemsediğin satırın işaretini kaldır, yeniden fiyatla.")}</p></section>`;
-    const g = { high: [1, "Güvenilir", "checkbox-circle-fill"], medium: [2, "Orta güvenilir", "alert-fill"] }[p.reliability] ?? [3, "Az güvenilir", "spam-fill"], n = NEYE(p);
+    const g = { high: [1, "Güvenilir", "checkbox-circle-fill"], medium: [2, "Orta güvenilir", "alert-fill"] }[p.reliability] ?? [3, "Az güvenilir", "spam-fill"], n = KART.NEYE(p, T);
     const sell = !p.value && p.sell?.div ? `<dl class="dgr num">${sat(T("Satmak istersen"), para(p.sell.div, p), "", "ys")}</dl><p class="p2 y2">${p.sell.from === "recent" ? T("Son 3 günde listelenen {n} ilanın en ucuzu: bu fiyata hızlı satılır.", { n: p.sell.n }) : T("Son 3 günde benzer ilan yok: tahmini değer. Satılmazsa biraz düşür.")}</p>` : "";
     return `<section class="g"><div class="fy2"><span class="thm">${T(p.value?.floor ? "Senin eşyan en az" : "Senin eşyanın değeri")}</span>${buyuk}<span class="sg num"><span class="gvn g${g[0]}">${I(g[2], 16)}${T(g[1])}</span><br>${p.sellers ? T("{a} ilan, {b} satıcı", { a: p.total, b: p.sellers }) : T("{n} ilan", { n: p.total })}</span></div>${deger(p)}${sell}${n ? `<p class="p2 y2">${n}</p>` : ""}</section>
     ${p.listings?.length ? `<section class="g"><h2>${T("En ucuz ilanlar")}</h2><ul>${p.listings.slice(0, 4).map((l) => `<li class="ilr num"><b>${num(l.amount, 2)} ${curIco(l.currency, 18) || esc(l.currency)}</b><span>${l.ilvl ? T("sv {n}", { n: l.ilvl }) : ""}</span><span>${l.quality ? T("kalite {n}", { n: yz(l.quality) }) : ""}</span><span>${ago(l.indexed)}</span></li>`).join("")}</ul></section>` : ""}`;
@@ -108,8 +68,8 @@
 
   let sinirTam = 60, V = null, ariyor = false, tik = null, fitT = null, lastH = 0;
   function ciz() {
-    const v = V, p = v.price, [k, uzun, renk = ""] = karar(v), ninja = p?.kind === "ninja", ek = String(v.title ?? "").match(/·\s*([^·]+)$/)?.[1], gem = !!v.uncut;
-    const nd = [...(v.lines ?? []).filter(isCmp), ...(v.lines ?? []).filter((l) => !isCmp(l))].slice(0, 6).map(satir), L = [...nd, ...(v.advice ?? []).map((x) => ["yap", x]), ...(v.potential ?? []).map((x) => ["pot", x])];
+    const v = V, p = v.price, [k, uzun, renk = ""] = KART.karar(v, T), ninja = p?.kind === "ninja", ek = String(v.title ?? "").match(/·\s*([^·]+)$/)?.[1], gem = !!v.uncut;
+    const L = KART.satirlar(v), { IK, isCmp } = KART;
     const ad = gem ? v.title : v.name || v.base || v.title, rs = alemResim(), rr = /^(Rare|Unique|Magic)$/.test(v.rarity ?? "") ? `<span class="nad ${v.rarity.toLowerCase()}">${I("vip-diamond-fill", 14)}${v.rarity}</span>` : "";
     const giy = v.slot ? (ana) => `<button class="dg${ana && !v.pinnedNow ? " ana" : ""}" id="bpin">${v.pinnedNow ? I("check-line", 18) + T("Kaydedildi") : T("Bunu giyiyorum")}</button>` : null, ara = ninja ? null : (ana) => `<button class="dg${ana ? " ana" : ""}" id="bmkt">${T("Markette ara")}</button>`;
     const once = v.tone === "take" || k === T("Tak") ? [giy, ara] : [ara, giy], ust = once.filter(Boolean), alt = [v.craftable && !/^Unique$/i.test(v.rarity ?? "") ? `<button class="dg yalin" id="bcraft">${I("hammer-line", 16)}Craft</button>` : "", ninja ? "" : `<button class="dg yalin" id="bsite">${I("external-link-line", 16)}Poe2Trade</button>`, `<button class="dg yalin" id="bpage">${I("external-link-line", 16)}9SKY</button>`].join("");

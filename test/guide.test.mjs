@@ -24,4 +24,12 @@ ok(b.gems[0].note === "note" && b.ascendancyOrder[0].name === "Soulless Form" &&
 I.setLang("tr");
 const t = I.makeBuild({ id: "t", name: "T", className: "Witch", stages, guide }).build;
 ok(t.acts[1][0] === "Unearth ile başla.", "Turkish when the interface is Turkish");
+
+// Supporting Fire (Tactician) is a skill, though its id has "Support" in it: it was read as a support and its group was lost.
+{
+  const P = await import("../src/importer.mjs");
+  const xml = `<PathOfBuilding2><Build level="40" className="Mercenary" ascendClassName="Tactician"/><Skills activeSkillSet="1"><SkillSet id="1"><Skill enabled="true" slot=""><Gem nameSpec="Supporting Fire" gemId="Metadata/Items/Gems/SkillGemAscendancySupportingFire" level="10" enabled="true"/><Gem nameSpec="Brutality I" gemId="Metadata/Items/Gems/SupportGemBrutality" level="1" enabled="true"/></Skill></SkillSet></Skills><Tree activeSpec="1"><Spec nodes="1"/></Tree><Items/></PathOfBuilding2>`;
+  const g = P.parsePob(xml).stages[0].gems;
+  if (g.length !== 1 || g[0].skill !== "Supporting Fire" || g[0].supports.length !== 1) throw new Error(`Supporting Fire: ${JSON.stringify(g)}`);
+}
 process.exit(fail ? 1 : 0);

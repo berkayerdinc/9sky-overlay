@@ -2,6 +2,78 @@
 
 Every version of 9SKY Overlay, newest first. The app updates itself; the [download page](https://ninthskygames.com/en/poe2/overlay) always has the newest installer.
 
+## 1.0.13
+*2026-12-28*
+
+- Copy 20-30 items from a ritual or your stash without stopping: all of them join a line and none is skipped. Prices are looked up in the background and land in Recent prices on the Items page.
+- The countdown on the price card is gone. While an item waits you see its strong points at once, and for a unique what its copies go for.
+- We now use almost all of what the trade site allows: 20 items are priced in about 1 minute 15 seconds. The site allows 30 searches in 5 minutes, so anything beyond that waits in line.
+- Search market opens with every line of the item ticked. Untick what you don't care about to widen the search.
+- Search market from a guide looks for the lines of the item the guide plans, and widens step by step when nobody sells it.
+- The card says which runes the guide puts in that item.
+- Recent prices keeps 40 items instead of 10.
+
+## 1.0.12
+*2026-12-28*
+
+- Fixed: after many searches the Market could lock for hours ("opens again in 339 minutes"). That wait didn't come from the trade site, it was our mistake.
+- The official trade site gives one internet connection 600 searches in 6 hours. We locked the last 60 for no reason; you can use them now.
+- Less waiting when you check prices back to back: 4-5 items a minute over a long session instead of 3. A short pause can still come, because the site allows 30 searches in 5 minutes and blocks you for 30 minutes if you go over.
+- Only the last 10 searches are spaced out. A pause of ours is never longer than 10 minutes.
+- The tab for your second weapon set's search now has its proper name.
+
+## 1.0.11
+*2026-12-28*
+
+- WE GOT PAST THE 10-MINUTE BLOCK. Before, checking 7 or 8 items in a row could make the official trade site block you for 10 minutes. Before releasing this version we priced items 216 times: the 10-minute block didn't come once.
+- In the hardest test we copied 30 items back to back in 7 minutes. Same result: 0 blocks.
+- Will I never wait? You can check about 15 items without a pause. If you keep going very fast, the card takes a short break and counts down: usually under 20 seconds, rarely a little over a minute. That is not the 10-minute block; it is the short break that prevents it. Meanwhile "See live listings now" opens the same search on the official trade site, over the game.
+- If you still see the 10-minute block, tell us through feedback and we'll look into it right away.
+- Every item is now priced against its equals: listings with the same lines and the same values are searched first. An expensive item no longer looks cheap because of weaker, cheaper listings.
+- Weapons are compared by total DPS and crit, armour by its defences. A sceptre's "Allies in your Presence" lines, a belt's charm slots and every line of a jewel count toward the price too.
+- Uniques that differ from copy to copy, such as Loreweave, are searched by the line that makes them valuable.
+- Item level counts on magic and normal items: a high item level base is no longer compared with low ones.
+- When nothing equal is listed, the card doesn't make up a firm price: it says "at least" or offers to search for similar items.
+
+## 1.0.10
+*2026-12-27*
+
+- No more long waits when you check prices. You can check about 8 items in a row; after that there is a short pause per item instead of several minutes.
+- Every rare item is priced. None are skipped because your searches run low.
+- While you wait, the card says why: so Path of Exile's official trade site doesn't block you for 10 minutes.
+- When nobody sells the exact item, "Search similar items" shows what similar ones sell for.
+
+## 1.0.9
+*2026-12-27*
+
+- Uniques are now shown from the level you can wear them. 1.0 raised the level of many uniques and the app still had the old numbers (Meginord's Girdle: 40, not 1).
+- In the early stages of 31 builds, uniques you couldn't wear yet are replaced with items you can.
+- Deleting a build now removes its stages from the game's Build Planner too. A stage one of your characters has selected stays.
+
+## 1.0.8
+*2026-12-27*
+
+- Some gems didn't show up after you sent a build to the game. The stage you pick in the Build Planner now shows its gems at any level. If you sent a build before, send it to the game once more.
+- Gems that go inside Summon Squire and Blasphemy now reach the game too, and so does Tame Beast, the gem you cut for a beast you want to catch.
+- The stages of the Ice Shot Deadeye and Explosive Grenade Amazon builds now open at the right levels.
+- When the plan holds a shield or a Sceptre beside a two-handed weapon, the item card no longer says it can't be worn.
+
+## 1.0.7
+*2026-12-27*
+
+- An item you copied before opening the overlay is now read when you press Ctrl+C. Before, the card didn't open even if you copied the same item again.
+- Items with an "Energy Shield Recharge" line, such as Prayers for Rain, are now read in full, and their price is searched by their own stats.
+
+## 1.0.6
+*2026-12-26*
+
+- Fixed the 10-minute wait after several price checks in a row. The trade site sets this limit; the app now keeps to it more carefully, so long waits should be much rarer.
+- The Ctrl+C card shows how many searches you have left under the trade site's limit. When they run out, the card counts down and gets the price by itself.
+- When you are running low, similar items aren't searched automatically. Press "Search similar items" on the card if you want them.
+- Items in build files from Mobalytics are now read: "What to wear" shows the target stats for each slot, and you can search the Market with them. Import a file you added earlier once more.
+- Some passives had the wrong name for Witch, Huntress, Duelist, Shadow, Druid and Abyssal Lich. You now see your own class's passives.
+- Tactician builds with Supporting Fire no longer lose that skill when you import them.
+
 ## 1.0.5
 *2026-12-25*
 

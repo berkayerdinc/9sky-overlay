@@ -34,7 +34,7 @@ export const STATS = {
   manaRegen: /(\d+)% increased Mana Regeneration Rate/i,
   manaOnKill: /Recover (\d+)% of maximum Mana on Kill/i,
   spirit: /\+(\d+) to Spirit/i,
-  movementSpeed: /(\d+)% increased Movement Speed/i,
+  movementSpeed: /(\d+)% increased Movement Speed$/im, // not "… when on Low Life": 40% boots read as 50%
   intelligence: /\+(\d+) to Intelligence/i,
   strength: /\+(\d+) to Strength/i,
   dexterity: /\+(\d+) to Dexterity/i,
@@ -106,6 +106,9 @@ function plainCopy(text) {
   return out.join("\n");
 }
 
+/** A copied item that carries no mark yet: sections between dashes and a "Name: value" line, in any game language. */
+export const markable = (t) => !t.endsWith("\u200b") && /\n-{4,}\r?\n/.test(t) && /^\S[^\n]{0,40}: /m.test(t);
+
 export function parseItem(text) {
   if (!/^Item Class:/m.test(text)) return null;
   text = plainCopy(plainMods(text));
@@ -127,11 +130,14 @@ export function parseItem(text) {
   const base = oneLine ? names[0] ?? "" : named ? names[1] ?? "" : name;
   const all = blocks.slice(1).flat();
   const num = (re) => { const l = all.find((x) => re.test(x)); return l ? Number(l.match(re)[1]) : null; };
-  const mods = blocks.slice(1).filter((b) => !b.some((l) => /^(Requires|Item Level|Quality|Energy Shield|Armour|Evasion Rating|Physical Damage|Sockets|Spirit|Stack Size|Level|Requirements):?/.test(l) && !/to Spirit/.test(l))).flat();
+  // A block of properties ("Energy Shield: 157"), by its colon: a unique's own line can start with the same words
+  // ("Energy Shield Recharge is not interrupted…") and took all its modifiers with it (Prayers for Rain, 27 Dec 2026).
+  const PROP = /^(Requires\b|(Item Level|Quality( \([^)]*\))?|Energy Shield|Armour|Evasion Rating|Physical Damage|Sockets|Spirit|Stack Size|Level|Requirements):)/;
+  const mods = blocks.slice(1).filter((b) => !b.some((l) => PROP.test(l))).flat();
   const stats = {};
   for (const [k, re] of Object.entries(STATS)) {
     let total = 0, hit = false;
-    for (const l of mods) { const m = l.match(re); if (m) { total += Number(m[1]); hit = true; } }
+    for (const l of mods) { const m = !/^Bonded:/.test(l) && l.replace(/ \([a-z ]+\)$/, "").match(re); if (m) { total += Number(m[1]); hit = true; } } // "(rune)", "(implicit)" end no line; a Bonded line works for some classes only
     if (hit) stats[k] = total;
   }
   const es = num(/^Energy Shield: (\d+)/);
@@ -193,7 +199,6 @@ export function guidance(item, v, price, others = [], lang = "tr") {
   if (!price) out.push(t("Fiyat aranıyor: karar vermeden önce bekle.", "Looking up the price: wait before you decide."));
   else if (price.potential && price.value == null) out.push(t("Satıcıya vermeden önce aşağıdaki potansiyele bak.", "Before you vendor it, look at its potential below."));
   else if (price.look) out.push(price.look.weak ? t("Fiyat gelene kadar: üst seviye mod'u yok, büyük bir değer bekleme. Yine de fiyatı görmeden satıcıya verme.", "Until the price comes: it has no top-tier mod, so don't expect much. Still wait for the price before you vendor it.") : t(`Fiyat gelene kadar sakla, satıcıya verme. Güçlü yanları: ${price.look.strong.join(", ")}.`, `Keep it until the price comes, don't vendor it. What it has going for it: ${price.look.strong.join(", ")}.`));
-  else if (price.weak) return out;
   else if (price.error || price.value == null) out.push(item.rarity === "Normal" && !money ? t("Sıradan taban: yerin daralırsa satıcıya verebilirsin; yüksek seviyeli tabanlar crafting'de işe yarar.", "Plain base: vendor it if you run out of space; high-level bases are useful for crafting.") : t("Fiyatı belirsiz: satıcıya vermeden önce Markette ara ile trade'e bak.", "Price unclear: check trade with Search market before you vendor it."));
   else if (price.potential && price.value != null && price.sure) out.push(t(`Piyasa değeri ≈ ${price.text}; aşağıdaki potansiyele de bak, satıcıya verme.`, `Market value ≈ ${price.text}; look at its potential below too, don't vendor it.`));
   else if (!price.sure) {
@@ -358,7 +363,19 @@ export function judge(item, build, lvl, pinned = {}, lang = "tr", done = {}) {
     if (s && s !== "charm" && s !== "flask") Object.assign(v, { slot: s === "weapon" && /^Sceptres$/i.test(item.itemClass) && (pinned?.weapon ? !/^Sceptres$/i.test(pinned.weapon.itemClass ?? "") : (build?.slots ?? []).some((r) => r.slot === "offhand")) ? "offhand" : s, score: v.score ?? null, worn: pinned?.[s]?.name ?? null });
   }
   if (v && item && v.slot && !v.uncut && !/^Unique$/i.test(item.rarity)) { hands(v, item, build, lvl, pinned ?? {}, lang); against(v, item, build, lvl, pinned ?? {}, lang); }
+  if (v && item && /^(take|ok)$/.test(v.tone)) { const l = runesFor(v, item, build, lvl, lang); if (l) v.lines.push(l); }
   return v;
+}
+/** The runes the guide puts in this slot now, as many as the item has sockets for. null: no sockets, or none planned. */
+function runesFor(v, item, build, lvl, lang) {
+  const n = (String(item.text ?? "").match(/^Sockets: (.+)$/m)?.[1].match(/S/g) ?? []).length;
+  if (!n) return null;
+  const u = /^Unique$/i.test(item.rarity) ? (build?.uniques ?? []).find((x) => same(x.name, item.name)) : null;
+  const at = u ?? (/^Unique$/i.test(item.rarity) ? null : (build?.slots ?? []).find((r) => r.slot === v.slot)?.stages?.find((s) => inRange(s, lvl)));
+  const names = (at?.runes ?? []).slice(0, n); if (!names.length) return null;
+  const list = [...new Set(names)].map((r) => { const c = names.filter((x) => x === r).length; return c > 1 ? `${r} ×${c}` : r; }).join(", ");
+  const full = (item.mods ?? []).some((l) => /\(rune\)$/.test(l));
+  return say(lang)(full ? `Yuvalarında rune var. Rehberin bu slottaki rune'ları: ${list}.` : `Yuvaları boş: rehber buraya şunları takıyor: ${list}.`, full ? `It has runes in it. Your guide's runes for this slot: ${list}.` : `Empty sockets: your guide puts these in: ${list}.`);
 }
 const TWO_HANDS = /^(Staves|Quarterstaves|Two Hand (Maces|Swords|Axes)|Bows|Crossbows|Talismans)$/i, HAND = /^(weapon|offhand)/;
 const WORDS = { ok: ["İŞE YARAR", "USEFUL"], skip: ["BU BUILD İÇİN ZAYIF", "WEAK FOR THIS BUILD"] };
@@ -386,6 +403,8 @@ function hands(v, item, build, lvl, pinned, lang) {
     lower(v, "skip", lang);
     const lost = P.tags.has("Minion") ? t("Spirit'in düşer, minyonların kaybolur", "you lose its Spirit and your minions disappear") : t("Spirit'in düşer, Spirit kullanan becerilerin kapanır", "you lose its Spirit and the skills that use it turn off");
     add.push(two ? t(`✗ İki elli: takarsan Sceptre'ın çıkar, ${lost}.`, `✗ Two-handed: it takes your Sceptre off, ${lost}.`) : t(`✗ Sceptre'ının yerine geçer: ${lost}.`, `✗ It takes your Sceptre's place: ${lost}.`));
+  } else if (second && twoMain && !mains.some((c) => /^Bows$/i.test(c)) && [...(build?.bases ?? []), ...(build?.gear ?? [])].some((x) => x.slot.startsWith("offhand") && inRange(x, lvl))) {
+    return; // the plan itself holds something beside a two-handed weapon (Giant's Blood, from the tree or from Treefingers)
   } else if (second && twoMain) {
     lower(v, "skip", lang);
     add.push(t("✗ Rehberin silahı iki elli: bu onunla birlikte takılmaz.", "✗ Your guide's weapon is two-handed: this can't be worn with it."));

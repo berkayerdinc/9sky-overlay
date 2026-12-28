@@ -9,9 +9,14 @@ import { WIELD, weaponsOf } from "./mods.mjs";
 
 const DATA = new URL("../data/", import.meta.url);
 const load = (f) => JSON.parse(readFileSync(new URL(f, DATA), "utf8"));
-const TREE = load("tree.json"); // { nodes: {id: [name, kind, asc?]}, classes }
+const TREE = load("tree.json"); // { nodes: {id: [name, kind, asc?]}, swap, classes } (scripts/tree-data.mjs)
 const NODE_IDS = load("node-ids.json"); // node number → game passive id
 const GEMS = load("gems.json"); // BaseItemTypes id → { n: name, i: icon, k: kind } (from 9SKY's 1.0 game data)
+// A support gem's id has "Support" in it; Tactician's own skill Supporting Fire is not one.
+const isSupport = (id) => /Support(?!ing)/.test(id);
+// Gems written without an id (guides made by hand) are told apart by their name: Brutality I counted as a second skill and
+// two minion guides lost every support of their act stages.
+const supportGem = (g) => { const k = (gem(g.id) ?? GEMS[gemByName(g.name)])?.k; return k ? k === "support" : isSupport(g.id); };
 // Older overlay data keyed supports by their skill id ("SkillGemRapidAttacksSupport"); the game's
 // Build Planner rejects those ("Unrecognised skill", the planner then shows None), so they only map here.
 const ALIASES = load("gem-aliases.json");
@@ -30,7 +35,8 @@ export const canonGem = (id) => {
 };
 const gem = (id) => GEMS[canonGem(id)] ?? null;
 const ID_NODE = Object.fromEntries(Object.entries(NODE_IDS).map(([n, id]) => [id, n]));
-const GEM_BY_NAME = Object.fromEntries(Object.entries(GEMS).map(([id, g]) => [g.n, id]));
+// Some names belong to a support and to skills that can't be cut ("Unleash"): the support is the one a build means.
+const GEM_BY_NAME = Object.fromEntries(Object.entries(GEMS).sort((a, b) => (a[1].k === "support") - (b[1].k === "support")).map(([id, g]) => [g.n, id]));
 // A PoB written by hand or another planner can carry an id the game doesn't have (".../SupportGemChainI"):
 // the gem is found by its name then, also without a trailing " I" ("Remnant Potency I" is "Remnant Potency").
 const gemByName = (n) => (n ? GEM_BY_NAME[n] ?? GEM_BY_NAME[String(n).replace(/ I$/, "")] ?? null : null);
@@ -96,7 +102,8 @@ function parseItemText(text) {
   const sockets = (rest.find((l) => /^Sockets:/.test(l))?.match(/S/g) ?? []).length;
   const socketed = rest.filter((l) => /^Rune:/.test(l)).map((l) => l.slice(5).trim());
   const quality = Number(rest.find((l) => /^Quality: /.test(l))?.match(/\d+/)?.[0] ?? 0);
-  return { rarity: rarity[0] + rarity.slice(1).toLowerCase(), name, base, mods, ...(quality ? { quality } : {}), ...(runes.length ? { runes } : {}), ...(sockets ? { sockets } : {}), ...(socketed.length ? { socketed } : {}) };
+  const def = Object.fromEntries([["ar", /^Armour: (\d+)/], ["ev", /^Evasion(?: Rating)?: (\d+)/], ["es", /^Energy Shield: (\d+)/]].map(([k, re]) => [k, Number(rest.map((l) => l.match(re)?.[1]).find(Boolean) ?? 0)]).filter(([, v]) => v));
+  return { rarity: rarity[0] + rarity.slice(1).toLowerCase(), name, base, mods, ...(Object.keys(def).length ? { def } : {}), ...(quality ? { quality } : {}), ...(runes.length ? { runes } : {}), ...(sockets ? { sockets } : {}), ...(socketed.length ? { socketed } : {}) };
 }
 
 /* ---------- campaign choices ---------- */
@@ -136,8 +143,8 @@ export function parsePob(xml) {
   const setOf = (s) => { const f = [1, 2, 3].map((n) => s.getAttribute(`set${n}`)); if (f.every((v) => v == null) || (f[0] !== "false" && f[1] !== "false")) return null; return f.map((v, k) => (v === "true" ? k + 1 : 0)).filter(Boolean).join("+") || null; };
   const groupsOf = (set) => kids(set ?? doc.querySelector("Skills"), "Skill").filter((s) => s.getAttribute("enabled") !== "false").map((s) => {
     const gems = Array.from(s.querySelectorAll("Gem")).filter((g) => g.getAttribute("enabled") !== "false").map((g) => ({ id: g.getAttribute("gemId") ?? "", name: (g.getAttribute("nameSpec") ?? "").replace(/&apos;/g, "'") })).filter((g) => g.name);
-    const main = gems.find((g) => !/Support/.test(g.id)) ?? null;
-    return main ? { skill: main.name, skillId: main.id, supports: gems.filter((g) => g !== main && /Support/.test(g.id)).map((g) => g.name), supportIds: gems.filter((g) => g !== main && /Support/.test(g.id)).map((g) => g.id), set: setOf(s) } : null;
+    const main = gems.find((g) => !supportGem(g)) ?? null;
+    return main ? { skill: main.name, skillId: main.id, supports: gems.filter((g) => g !== main && supportGem(g)).map((g) => g.name), supportIds: gems.filter((g) => g !== main && supportGem(g)).map((g) => g.id), set: setOf(s), inner: gems.filter((g) => g !== main && !supportGem(g) && g.id !== main.id).map((g) => ({ id: g.id, name: g.name })) } : null; // inner: active gems socketed in a meta gem (Sunder in Summon Squire, a curse in Blasphemy)
   }).filter(Boolean);
   const slotsOf = (set) => kids(set ?? itemsEl, "Slot").map((s) => ({ slot: s.getAttribute("name"), item: items.get(s.getAttribute("itemId") ?? "") })).filter((s) => s.item && s.item.name);
   const stages = (specs.length ? specs : [null]).map((sp, i) => {
@@ -173,6 +180,19 @@ const span = (iv) => (!iv || (iv[0] <= 1 && iv[1] >= 100) ? [undefined, undefine
  */
 const gemIdOf = (o) => { const v = typeof o === "string" ? o : o?.id ?? o?.skill_id ?? o?.skillId ?? o?.gem_id ?? o?.gemId ?? null; return typeof v === "string" && v ? v : null; };
 const gemName = (id) => gem(id)?.n ?? id.split("/").pop();
+/*
+ * A planned item in a .build. Our files mark the parts (<silver>{base}, <grey>{mods}); Mobalytics' files are plain
+ * lines: the base, then "1. +36% to Cold Resistance". Its level range is only the level the base can be worn from, so
+ * the item belongs to the whole stage there (a player's files gave no slot targets at all, 26 Dec 2026).
+ */
+function nativeSlot(x) {
+  const text = String(x.additional_text ?? ""), tag = (k) => text.match(new RegExp(`<${k}>\\{([\\s\\S]*?)\\}`))?.[1];
+  const marked = /<(silver|grey|gold)>\{/.test(text), lines = text.replace(/<[^<>]*>\{?|\}/g, "").split("\n").map((l) => l.trim()).filter(Boolean);
+  const numbered = lines.filter((l) => /^\d+\.\s/.test(l)).map((l) => l.replace(/^\d+\.\s+/, ""));
+  const base = marked ? tag("silver") ?? "" : lines.find((l) => !/^\d+\.\s/.test(l) && l !== x.unique_name) ?? "", mods = marked ? (tag("grey") ?? "").split("\n").filter(Boolean) : numbered;
+  const [from, to] = marked ? span(x.level_interval) : [undefined, undefined];
+  return { slot: x.inventory_id, item: { rarity: x.unique_name ? "Unique" : "Rare", name: x.unique_name ?? "", base, mods }, from, to };
+}
 export function parseNative(files) {
   const list = files.map((f) => ({ file: f.name, ...JSON.parse(f.text) }));
   const stages = list.map((d, i) => ({
@@ -183,7 +203,7 @@ export function parseNative(files) {
       const id = gemIdOf(s), sup = (Array.isArray(s.support_skills) ? s.support_skills : []).map(gemIdOf).filter(Boolean);
       return { skill: gemName(id), skillId: id, supports: sup.map(gemName), supportIds: sup, from: span(s.level_interval)[0], to: span(s.level_interval)[1] };
     }),
-    slots: (Array.isArray(d.inventory_slots) ? d.inventory_slots : []).filter((x) => x && typeof x === "object").map((x) => ({ slot: x.inventory_id, item: { rarity: x.unique_name ? "Unique" : "Rare", name: x.unique_name ?? "", base: (String(x.additional_text).match(/<silver>\{([^}]+)\}/) ?? [])[1] ?? "", mods: (String(x.additional_text).match(/<grey>\{([\s\S]*?)\}/) ?? ["", ""])[1].split("\n").filter(Boolean) }, from: span(x.level_interval)[0], to: span(x.level_interval)[1] })),
+    slots: (Array.isArray(d.inventory_slots) ? d.inventory_slots : []).filter((x) => x && typeof x === "object").map(nativeSlot),
   }));
   stages.forEach((s, i) => (s.level = levelOf(s.name, i, stages.length)));
   stages.sort((a, b) => a.level - b.level || a.nodes.length - b.nodes.length);
@@ -193,11 +213,14 @@ export function parseNative(files) {
 
 /* ---------- shared: stages → overlay build + game files ---------- */
 const SLOT_BY_POB = { "Weapon 1": "weapon", "Weapon 2": "offhand", "Weapon 1 Swap": "weapon2", "Weapon 2 Swap": "offhand2", Helmet: "helmet", "Body Armour": "body", Gloves: "gloves", Boots: "boots", Amulet: "amulet", "Ring 1": "ring", "Ring 2": "ring2", Belt: "belt", "Flask 1": "flask", "Flask 2": "flask", "Charm 1": "charm", "Charm 2": "charm", "Charm 3": "charm",
-  Weapon1: "weapon", Offhand1: "offhand", Weapon2: "weapon2", Helm1: "helmet", BodyArmour1: "body", Gloves1: "gloves", Boots1: "boots", Amulet1: "amulet", Ring1: "ring", Ring2: "ring2", Belt1: "belt", Flask1: "flask", Charm1: "charm" };
+  Weapon1: "weapon", Offhand1: "offhand", Weapon2: "weapon2", Offhand2: "offhand2", Helm1: "helmet", BodyArmour1: "body", Gloves1: "gloves", Boots1: "boots", Amulet1: "amulet", Ring1: "ring", Ring2: "ring2", Belt1: "belt", Flask1: "flask", Charm1: "charm" };
 const NATIVE_SLOT = { weapon: "Weapon1", offhand: "Offhand1", weapon2: "Weapon2", helmet: "Helm1", body: "BodyArmour1", gloves: "Gloves1", boots: "Boots1", amulet: "Amulet1", ring: "Ring1", ring2: "Ring2", belt: "Belt1", flask: "Flask1", charm: "Charm1" };
 const SLOT_LABEL = { weapon: "Silah", offhand: "Sol el", weapon2: "2. set silah", offhand2: "2. set sol el", helmet: "Kask", body: "Gövde zırhı", gloves: "Eldiven", boots: "Bot", amulet: "Kolye", ring: "Yüzük 1", ring2: "Yüzük 2", belt: "Kemer", flask: "Flask", charm: "Charm" };
 const SLOT_CLASSES = { helmet: ["Helmets"], body: ["Body Armours"], gloves: ["Gloves"], boots: ["Boots"], amulet: ["Amulets"], ring: ["Rings"], ring2: ["Rings"], belt: ["Belts"], flask: ["Life Flasks", "Mana Flasks"], charm: ["Charms"] };
 // Every weapon and off-hand base → [item class, physical min, max, attacks per second] (game data; by name: "Gothic Maul" says no class).
+/** Level a unique asks for (9SKY's item data). A stage that wears it from its first level used to say "level 1–43" for a level 40 belt. */
+const ULEVEL = load("unique-levels.json");
+const wearable = (list) => list.map((x) => ({ ...x, from: Math.max(x.from, ULEVEL[x.name] ?? 1) })).filter((x) => x.from <= x.to);
 const WBASES = load("weapon-bases.json"), GEM_TAGS = load("gem-tags.json");
 const baseOf = (item) => WBASES[item.base] ?? WBASES[Object.keys(WBASES).filter((b) => String(item.base).includes(b)).sort((a, b) => b.length - a.length)[0]] ?? null; // a magic item's base sits inside its name
 const WEIGHT = { dps: 6, attackLevels: 4, projectileLevels: 4, minionLevels: 4, fireSpellLevels: 4, coldSpellLevels: 4, lightningSpellLevels: 4, physSpellLevels: 4, fireDamage: 1.5, coldDamage: 1.5, lightningDamage: 1.5, attackAdds: 2, attackSpeed: 1.5, critChance: 1, critDamage: 1, strength: 0.5, dexterity: 0.5, chaosSpellLevels: 4, spellLevels: 4, chaosLevels: 4, moreSpellDamage: 3, spellDamage: 2, chaosDamage: 2, castSpeed: 2, es: 2.5, esFlat: 1, esInc: 1.5, life: 2, res: 2, allRes: 1, chaosRes: 1, spirit: 2, movementSpeed: 3, manaOnKill: 3, mana: 0.5, manaRegen: 1, intelligence: 0.5 };
@@ -216,6 +239,8 @@ function dpsOf(item) {
   }
   return Math.round((phys * (1 + inc / 100) * (1 + (item.quality ?? 0) / 100) + ele) * w[3] * (1 + as / 100));
 }
+/** The planned item's own lines, kept with its slot: what "Search in Market" asks for. */
+const planned = (item) => ({ base: item.base, mods: item.mods.map(mid).filter((l) => !/^(Corrupted|Mirrored|Unidentified)$/i.test(l)), ...(item.def ? { def: item.def } : {}) });
 const statsOf = (raw) => {
   const mods = raw.map(mid), s = {};
   for (const [k, re] of Object.entries(STATS)) for (const l of mods) { const m = l.match(re); if (m) s[k] = (s[k] ?? 0) + Number(m[1]); }
@@ -229,29 +254,44 @@ const statsOf = (raw) => {
  * gem (Temporal Chains in Blasphemy) becomes its own skill and the meta gem says so in its hover text,
  * so one unexpected id can't make the game reject the whole file.
  */
-function nativeSkills(gems) {
+// A tamed beast's own gem ("Companion: …") can't be cut; the gem the player cuts is Tame Beast.
+const CUT_AS = { "Metadata/Items/Gems/SkillGemSummonBeast": "Metadata/Items/Gem/SkillGemTameBeast" };
+/*
+ * The game shows, in the gem cutting window, only the entries whose level_interval holds the character's level. A stage's
+ * file therefore lists that stage's own groups from level 0 (the player who picks the stage wants its gems now, whatever
+ * level our plan gives them) and the later stages' groups from their own levels; groups of the stages before are left out.
+ * Until 27 Dec 2026 every file carried the plan's levels only: a level 61 Plague Harvester Knight saw one skill.
+ */
+function nativeSkills(all, own, [from, to]) {
+  const same = (a, b) => a.skill === b.skill && a.supports.join() === b.supports.join();
+  const gems = [...own.map((g) => ({ ...g, from: 0, to: Math.max(to, all.find((x) => same(x, g) && x.to >= to)?.to ?? to) })), ...all.filter((g) => g.from > to && !own.some((x) => same(x, g) && g.from <= to))];
   const out = [];
   for (const g of gems) {
-    const id = canonGem(g.skillId) ?? gemByName(g.skill);
-    if (!id) continue;
+    const raw = canonGem(g.skillId) ?? gemByName(g.skill), id = CUT_AS[raw] ?? raw;
+    // A skill the game can't show (a spectre, a skill an item grants) still has gems inside that the player cuts.
+    if (!id) { for (const x of g.inner ?? []) { const c = canonGem(x.id) ?? gemByName(x.name); if (c) out.push({ id: c, level_interval: [g.from, g.to], support_skills: [] }); } continue; }
     const lv = [g.from, g.to];
     const sup = (g.supportIds ?? []).map((x, k) => canonGem(x) ?? gemByName(g.supports?.[k])).filter(Boolean);
-    const inner = sup.filter((x) => GEMS[x].k !== "support");
-    out.push({ id, level_interval: lv, ...(inner.length ? { additional_text: LT(`İçine: ${inner.map((x) => GEMS[x].n).join(", ")}`, `Socket inside: ${inner.map((x) => GEMS[x].n).join(", ")}`) } : {}), support_skills: sup.filter((x) => GEMS[x].k === "support").map((x) => ({ id: x, level_interval: lv })) });
-    for (const x of inner) out.push({ id: x, level_interval: lv, additional_text: LT(`${GEMS[id].n} içinde kullan.`, `Use inside ${GEMS[id].n}.`) });
+    const inner = [...new Set([...sup.filter((x) => GEMS[x].k !== "support"), ...(g.inner ?? []).map((x) => canonGem(x.id) ?? gemByName(x.name)).filter(Boolean)])], holds = GEMS[id].k === "spirit";
+    out.push({ id, level_interval: lv, ...(inner.length && holds ? { additional_text: LT(`İçine: ${inner.map((x) => GEMS[x].n).join(", ")}`, `Socket inside: ${inner.map((x) => GEMS[x].n).join(", ")}`) } : {}), support_skills: sup.filter((x) => GEMS[x].k === "support").map((x) => ({ id: x, level_interval: lv })) });
+    for (const x of inner) out.push({ id: x, level_interval: lv, ...(holds ? { additional_text: LT(`${GEMS[id].n} içinde kullan.`, `Use inside ${GEMS[id].n}.`) } : {}) });
   }
   return out;
 }
 
-/** Raised when built builds change shape: installed guide builds are rebuilt once (main.js refreshGuideBuilds). 2: stage ranges. 3: two ring slots. 5: gear (slots planned as uniques). 6: weapon DPS and attack stats as targets, item classes per stage. 7: weapon sets (skills, passives). */
-export const IMPORTER_REV = 7;
+/** Raised when built builds change shape: installed guide builds are rebuilt once (main.js refreshGuideBuilds). 2: stage ranges. 3: two ring slots. 5: gear (slots planned as uniques). 6: weapon DPS and attack stats as targets, item classes per stage. 7: weapon sets (skills, passives). 8: passives named by the class's own nodes. 9: game files show the stage's gems at any level. 10: uniques start at the level they ask for. */
+export const IMPORTER_REV = 11; // 11: a slot keeps its planned item's own lines (guideQueries in trade.mjs)
 export function makeBuild({ id, name, source, link, className, ascendancyId, stages, guide = null }) {
   const cls = TREE.classes.find((c) => c.name === className) ?? TREE.classes.find((c) => c.ascendancies.some((a) => a.id === ascendancyId)) ?? null;
   const asc = cls?.ascendancies.find((a) => a.id === ascendancyId) ?? (stages[0]?.ascendClassId ? cls?.ascendancies[stages[0].ascendClassId - 1] : null) ?? null;
+  // The class's (or ascendancy's) own node where the tree has one in a shared place (scripts/tree-data.mjs).
+  const NODES = { ...TREE.nodes, ...TREE.swap?.[cls?.index], ...TREE.swap?.[asc?.id] };
   // A 9SKY guide gives each stage its real level range ("Act 1 · Sv 1–12"); a PoB alone only its level.
   // Names compared without spaces, punctuation or case: a PoB titled "Act4 Totem Respec" is the guide's "Act 4 Totem Respec".
   const key = (n) => String(n ?? "").toLocaleLowerCase("tr").replace(/[^\p{L}\p{N}]+/gu, "");
-  const gr = guide?.stages?.length ? stages.map((s) => guide.stages.find((g) => g.name === s.name) ?? guide.stages.find((g) => key(g.name) === key(s.name))) : null;
+  // A creator's own stage titles ("8. Endgame: midgame") match no guide name: with as many stages on both sides, the order says which is which.
+  const byName = guide?.stages?.length ? stages.map((s) => guide.stages.find((g) => g.name === s.name) ?? guide.stages.find((g) => key(g.name) === key(s.name))) : null;
+  const gr = byName && !byName.every(Boolean) && guide.stages.length === stages.length ? guide.stages : byName;
   // Shown names: the guide's English stage names when the overlay runs in English (matching above stays on the PoB's own).
   const shown = (i) => (LANG === "en" && guide?.namesEn?.length === stages.length ? guide.namesEn[i] : stages[i].name);
   const ranges = gr && gr.every(Boolean) ? gr.map((g) => [g.from, g.to]) : stages.map((s, i) => [s.level, i + 1 < stages.length ? stages[i + 1].level - 1 : 100]);
@@ -267,7 +307,7 @@ export function makeBuild({ id, name, source, link, className, ascendancyId, sta
       // A weapon set 2 stage at the same levels repeats set 1's groups: an identical group already covering these levels is not added again.
       const same = gems.find((x) => x.skill === g.skill && x.supports.join() === g.supports.join() && x.from <= from && x.to >= to);
       if (same) { setAt(same); continue; }
-      if (prev) { prev.to = to; setAt(prev); } else gems.push({ from, to, skill: g.skill, supports: g.supports, sets: [{ from, to, set: gset }], skillId: g.skillId, supportIds: g.supportIds, spirit: gem(g.skillId)?.k === "spirit" });
+      if (prev) { prev.to = to; setAt(prev); } else gems.push({ from, to, skill: g.skill, supports: g.supports, sets: [{ from, to, set: gset }], skillId: g.skillId, supportIds: g.supportIds, ...(g.inner?.length ? { inner: g.inner } : {}), spirit: gem(g.skillId)?.k === "spirit" });
     }
   });
   // Slot targets from the planned items: 70% of each wanted stat, by stage.
@@ -285,8 +325,8 @@ export function makeBuild({ id, name, source, link, className, ascendancyId, sta
       // The runes the guide puts in its sockets travel with the slot / unique (Yol Haritası → Rünler).
       if (/unique/i.test(item.rarity)) {
         const u = uniques.find((x) => x.name === item.name);
-        if (!u) uniques.push({ name: item.name, from: range[0], to: range[1], why: `${SLOT_LABEL[key]}: build'in planladığı unique.`, slot: key, ...(item.socketed?.length ? { runes: item.socketed } : {}) });
-        else { u.to = Math.max(u.to, range[1]); if (item.socketed?.length) u.runes = item.socketed; }
+        if (!u) uniques.push({ name: item.name, from: range[0], to: range[1], why: `${SLOT_LABEL[key]}: build'in planladığı unique.`, slot: key, item: planned(item), ...(item.socketed?.length ? { runes: item.socketed } : {}) });
+        else { u.to = Math.max(u.to, range[1]); u.item = planned(item); if (item.socketed?.length) u.runes = item.socketed; }
         const g = gear.find((x) => x.slot === key && x.name === item.name && x.to >= range[0] - 1);
         if (g) g.to = Math.max(g.to, range[1]); else gear.push({ slot: key, label: SLOT_LABEL[key], name: item.name, from: range[0], to: range[1] });
         continue;
@@ -303,7 +343,7 @@ export function makeBuild({ id, name, source, link, className, ascendancyId, sta
       const r = slotMap.get(key) ?? { slot: key, label: SLOT_LABEL[key], classes: [], stages: [] };
       for (const c of classes) if (!r.classes.includes(c)) r.classes.push(c); // a build that changes weapon type while leveling
       const good = Math.round(want.reduce((a, w) => a + w.weight, 0) * 0.7 * 10) / 10;
-      r.stages.push({ from: range[0], to: range[1], ...(wb ? { classes } : {}), need: [], want, good, ok: Math.round(good * 0.5 * 10) / 10, note: `${shown(i)}: ${item.base}`, ...(item.socketed?.length ? { runes: item.socketed } : {}) });
+      r.stages.push({ from: range[0], to: range[1], ...(wb ? { classes } : {}), need: [], want, good, ok: Math.round(good * 0.5 * 10) / 10, note: `${shown(i)}: ${item.base}`, item: planned(item), ...(item.socketed?.length ? { runes: item.socketed } : {}) });
       slotMap.set(key, r);
     }
   });
@@ -313,19 +353,19 @@ export function makeBuild({ id, name, source, link, className, ascendancyId, sta
   const enc = (ids) => ids.map((x) => Number(x).toString(36)).join(".");
   let prev = new Set();
   const treeStages = stages.map((s, i) => {
-    const all = s.nodes.filter((x) => TREE.nodes[x]);
-    const main = all.filter((x) => !TREE.nodes[x][2]);
+    const all = s.nodes.filter((x) => NODES[x]);
+    const main = all.filter((x) => !NODES[x][2]);
     const fresh = all.filter((x) => !prev.has(x)), before = prev;
     prev = new Set(all);
     // Passives of the weapon sets (three for a Master at Arms): one point buys one in each, so they cost the longest list.
-    const W = (s.setNodes ?? [[], [], []]).map((w) => w.filter((x) => TREE.nodes[x] && !TREE.nodes[x][2])), named = (w) => w.filter((x) => ["notable", "keystone"].includes(TREE.nodes[x][1])).map((x) => TREE.nodes[x][0]);
+    const W = (s.setNodes ?? [[], [], []]).map((w) => w.filter((x) => NODES[x] && !NODES[x][2])), named = (w) => w.filter((x) => ["notable", "keystone"].includes(NODES[x][1])).map((x) => NODES[x][0]);
     // from/to: the stage's real level range (the guide's, else up to the next stage), so the Roadmap shows the
     // stage the player's level is in; level stays the stage's first level for its "≈ lv" label.
-    return { part: i + 1, name: shown(i), level: ranges[i][0], from: ranges[i][0], to: ranges[i][1], points: main.length - W.flat().length + Math.max(...W.map((w) => w.length)), setPoints: W.map((w) => w.length), ...(W.flat().some((x) => before.has(x) && !stages[i - 1]?.setNodes?.flat().includes(x)) ? { respec: true } : {}), newCount: fresh.filter((x) => !TREE.nodes[x][2]).length,
-      notables: fresh.filter((x) => ["notable", "keystone"].includes(TREE.nodes[x][1]) && !TREE.nodes[x][2]).map((x) => TREE.nodes[x][0]), set1Notables: named(W[0]), set2Notables: named(W[1]), set3Notables: named(W[2]),
-      url: cls ? `${SITE}/tr/poe2/pasif-agaci#${cls.index}/${asc?.id ?? "-"}/${enc(all)}/${enc(fresh.filter((x) => !TREE.nodes[x][2]))}` : null };
+    return { part: i + 1, name: shown(i), level: ranges[i][0], from: ranges[i][0], to: ranges[i][1], points: main.length - W.flat().length + Math.max(...W.map((w) => w.length)), setPoints: W.map((w) => w.length), ...(W.flat().some((x) => before.has(x) && !stages[i - 1]?.setNodes?.flat().includes(x)) ? { respec: true } : {}), newCount: fresh.filter((x) => !NODES[x][2]).length,
+      notables: fresh.filter((x) => ["notable", "keystone"].includes(NODES[x][1]) && !NODES[x][2]).map((x) => NODES[x][0]), set1Notables: named(W[0]), set2Notables: named(W[1]), set3Notables: named(W[2]),
+      url: cls ? `${SITE}/tr/poe2/pasif-agaci#${cls.index}/${asc?.id ?? "-"}/${enc(all)}/${enc(fresh.filter((x) => !NODES[x][2]))}` : null };
   });
-  const ascNotables = [...new Set(stages.flatMap((s) => s.nodes).filter((x) => TREE.nodes[x]?.[2] && TREE.nodes[x][1] === "notable"))].map((x) => TREE.nodes[x][0]);
+  const ascNotables = [...new Set(stages.flatMap((s) => s.nodes).filter((x) => NODES[x]?.[2] && NODES[x][1] === "notable"))].map((x) => NODES[x][0]);
   const build = {
     id, name, class: cls?.name ?? className ?? "", ascendancy: asc?.name ?? "", patch: "1.0", source, guide: link ?? "", imported: true, importerRev: IMPORTER_REV,
     reminders: [], gemPicks: [], gems, uniques, slots: [...slotMap.values()], gear, wields: [...wields], bases, tree: [], treeStages, icons,
@@ -333,6 +373,7 @@ export function makeBuild({ id, name, source, link, className, ascendancyId, sta
     art: asc ? { ascendancy: `${SITE}/img/poe2/ascendancy/${asc.name.toLowerCase().replace(/[^a-z]+/g, "-")}.webp` } : {},
   };
   if (guide) applyGuide(build, guide);
+  build.gear = wearable(build.gear); build.uniques = wearable(build.uniques);
   // Game Build Planner files: one per stage.
   const native = stages.map((s, i) => ({
     file: `9sky_${id}_${String(i + 1).padStart(2, "0")}.build`,
@@ -341,8 +382,8 @@ export function makeBuild({ id, name, source, link, className, ascendancyId, sta
       // No ascendancy (a leveling guide's PoB has none): the field is left out. The game refuses '' ("Unrecognised
       // ascendancy") and drops the whole file; without the field it loads.
       ...((asc?.id ?? ascendancyId) ? { ascendancy: asc?.id ?? ascendancyId } : {}), passives: s.nodes.map((x) => NODE_IDS[x]).filter(Boolean),
-      skills: nativeSkills(gems),
-      inventory_slots: s.slots.filter((x) => NATIVE_SLOT[SLOT_BY_POB[x.slot]]).map((x) => ({ inventory_id: x.slot === "Ring 2" ? "Ring2" : NATIVE_SLOT[SLOT_BY_POB[x.slot]], slot_x: 0, slot_y: 0, level_interval: [x.from ?? ranges[i][0], x.to ?? ranges[i][1]], ...(/unique/i.test(x.item.rarity) ? { unique_name: x.item.name } : {}), additional_text: `${/unique/i.test(x.item.rarity) ? `<gold>{${x.item.name}}\n` : ""}<silver>{${x.item.base}}\n\n<grey>{${x.item.mods.filter((m) => !/^Grants Skill/.test(m)).slice(0, 8).join("\n")}}` })),
+      skills: nativeSkills(gems, s.gems.filter((g, k) => s.gems.findIndex((x) => x.skill === g.skill && x.supports.join() === g.supports.join()) === k), ranges[i]),
+      inventory_slots: s.slots.filter((x) => NATIVE_SLOT[SLOT_BY_POB[x.slot]]).map((x) => ({ inventory_id: x.slot === "Ring 2" ? "Ring2" : NATIVE_SLOT[SLOT_BY_POB[x.slot]], slot_x: 0, slot_y: 0, level_interval: [0, 100], ...(/unique/i.test(x.item.rarity) ? { unique_name: x.item.name } : {}), additional_text: `${/unique/i.test(x.item.rarity) ? `<gold>{${x.item.name}}\n` : ""}<silver>{${x.item.base}}\n\n<grey>{${x.item.mods.filter((m) => !/^Grants Skill/.test(m)).slice(0, 8).join("\n")}}` })),
     },
   }));
   return { build, native };
@@ -423,7 +464,7 @@ export async function fromMaxroll(url, { id } = {}) {
   const j = await r.json(), d = JSON.parse(j.data);
   const gemsOf = (step) => (step?.skills ?? []).map((sk) => {
     const ids = (sk.gems ?? []).map((g) => g?.id).filter(Boolean);
-    const main = ids.find((x) => !/Support/.test(x));
+    const main = ids.find((x) => !isSupport(x));
     if (!main || !gem(main)) return null;
     const sup = ids.filter((x) => x !== main && gem(x));
     return { skill: gem(main).n, skillId: canonGem(main), supports: sup.map((x) => gem(x).n), supportIds: sup.map(canonGem) };

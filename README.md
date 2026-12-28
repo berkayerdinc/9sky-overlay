@@ -94,7 +94,7 @@ The quick menu and loot filter hotkeys can be changed in the app.
 
 | | |
 |---|---|
-| 🙅 **No sign-in needed** | Price checks run without your account, in a session that never sends a cookie. See [`src/trade.mjs`](src/trade.mjs) and the test that guards it, [`test/noaccount.test.mjs`](test/noaccount.test.mjs). |
+| 🙅 **No sign-in needed** | Price checks run without your account. They keep only the anonymous visitor cookie the trade site gives everyone, apart from your sign-in, which they never touch. See [`src/trade.mjs`](src/trade.mjs) and the test that guards it, [`test/noaccount.test.mjs`](test/noaccount.test.mjs). |
 | 👀 **What it reads** | The game's log file and the item text you copy. It doesn't touch the game's memory. |
 | ☝️ **One press, one action** | It types into the game only when you press a button, one chat command per press. |
 | 🔑 **Optional sign-in** | Only for the official trade site, on pathofexile.com's own page. The session stays on your PC; **Sign out** in Settings deletes it. |

@@ -1,0 +1,25 @@
+Item Class: Body Armours
+Rarity: Unique
+Prayers for Rain
+Keth Raiment
+--------
+Energy Shield: 157 (augmented)
+--------
+Requires: Level 30, 47 Int
+--------
+Sockets: S S 
+--------
+Item Level: 45
+--------
+18% increased Armour, Evasion and Energy Shield (rune)
++18% to Cold Resistance (rune)
+--------
+94% increased Energy Shield
++12 to Intelligence
++14% to Lightning Resistance
+30% slower start of Energy Shield Recharge
+Energy Shield Recharge is not interrupted by Damage if Recharge began Recently
+--------
+In its final era, the roofs of Keth were rife with
+anything and everything that could hold water...
+should the opportunity arise.

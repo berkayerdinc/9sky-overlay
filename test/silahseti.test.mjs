@@ -17,7 +17,8 @@ if (guides) {
       for (const s of g.sets) assert.ok(s.set == null || (b.ascendancy === "Master at Arms" ? /^[123](\+3)?$/ : /^[12]$/).test(s.set), `${x.slug} ${g.skill} set ${s.set}`);
     }
     for (const [i, t] of b.treeStages.entries()) { // a stage never names a set passive it doesn't have, and never one it can't reach yet
-      const own = new Set(t.url.split("/").at(-2).split(".").map((n) => TREE.nodes[parseInt(n, 36)]?.[0]));
+      const hash = t.url.split("#")[1].split("/"), mine = { ...TREE.nodes, ...TREE.swap[hash[0]], ...TREE.swap[hash[1]] }; // the class's own nodes
+      const own = new Set(t.url.split("/").at(-2).split(".").map((n) => mine[parseInt(n, 36)]?.[0]));
       for (const n of [...t.set1Notables, ...t.set2Notables, ...t.set3Notables]) assert.ok(own.has(n), `${x.slug} stage ${i + 1}: ${n}`);
     }
   }

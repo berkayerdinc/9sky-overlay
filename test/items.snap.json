@@ -17,7 +17,7 @@
     "  +62 total maximum Mana >=55 | total Mana · one low-tier line: kept out of the search",
     "  +12 to Intelligence (implicit) >=10 | inside a total filter",
     "x +2 to Level of all Spell Skills >=2 | skill levels: among the most valuable lines",
-    "  +38 to Spirit >=34 | T3 (best here T1): kept out of the search",
+    "x +38 to Spirit >=34 | T3: a line buyers look for",
     "  +26% to Fire Resistance >=23 | inside a total filter",
     "  +31% to Cold Resistance >=27 | inside a total filter",
     "  +62 to maximum Mana >=55 | inside a total filter",
@@ -40,7 +40,7 @@
     "  +62 total maximum Mana >=55 | total Mana · one low-tier line: kept out of the search",
     "  +12 to Intelligence (implicit) >=10 | inside a total filter",
     "x +2 to Level of all Spell Skills >=2 | skill levels: among the most valuable lines",
-    "  +38 to Spirit >=34 | T3 (best here T1): kept out of the search",
+    "x +38 to Spirit >=34 | T3: a line buyers look for",
     "  +26% to Fire Resistance >=23 | inside a total filter",
     "  +31% to Cold Resistance >=27 | inside a total filter",
     "  +62 to maximum Mana >=55 | inside a total filter",
@@ -151,13 +151,12 @@
    "type": null,
    "rows": [
     "x +32 total to Strength >=28 | total Strength",
-    "  54% increased Armour, Evasion and Energy Shield (rune) >=48 | rune / enchant: replaceable",
-    "  103% increased Armour >=92 | inside the defence filter",
+    "  54% increased Armour, Evasion and Energy Shield (rune) >=48 | inside the defence filter",
+    "  144% increased Armour >=129 | inside the defence filter",
     "  +70 to Armour >=63 | inside the defence filter",
-    "  41% increased Armour >=36 | inside the defence filter",
     "  +256 to Armour (desecrated) >=230 | inside the defence filter",
     "  +32 to Strength >=28 | inside a total filter",
-    "  48% reduced Duration of Bleeding on You <=-43 | T3 (best here T1): kept out of the search",
+    "  48% reduced Duration of Bleeding on You <=-43 | not a line buyers look for: kept out of the search",
     "x Hits against you have 44% reduced Critical Damage Bonus >=39 | tier unknown: searched"
    ],
    "missing": [],
@@ -174,13 +173,12 @@
    "type": null,
    "rows": [
     "x +32 total to Strength >=28 | total Strength",
-    "  54% increased Armour, Evasion and Energy Shield (rune) >=48 | rune / enchant: replaceable",
-    "  103% increased Armour >=92 | inside the defence filter",
+    "  54% increased Armour, Evasion and Energy Shield (rune) >=48 | inside the defence filter",
+    "  144% increased Armour >=129 | inside the defence filter",
     "  +70 to Armour >=63 | inside the defence filter",
-    "  41% increased Armour >=36 | inside the defence filter",
     "  +256 to Armour (desecrated) >=230 | inside the defence filter",
     "  +32 to Strength >=28 | inside a total filter",
-    "  48% reduced Duration of Bleeding on You <=-43 | T3 (best here T1): kept out of the search",
+    "  48% reduced Duration of Bleeding on You <=-43 | not a line buyers look for: kept out of the search",
     "x Hits against you have 44% reduced Critical Damage Bonus >=39 | tier unknown: searched"
    ],
    "missing": [],
@@ -285,14 +283,16 @@
     "  Adds 21 to 39 Physical Damage (desecrated) >=27 | inside the DPS filter",
     "  Adds 47 to 92 Fire Damage >=62.5 | inside the DPS filter",
     "  15% increased Attack Speed >=13 | inside the DPS filter",
-    "x Leeches 9.6% of Physical Damage as Life >=8.6 | T1: best tier for this item level",
+    "  Leeches 9.6% of Physical Damage as Life >=8.6 | not a line buyers look for: kept out of the search",
     "  +3.45% to Critical Hit Chance (crafted) >=3.1 | inside the DPS filter"
    ],
    "missing": [],
    "filters": [
     "type_filters.rarity=nonunique",
     "type_filters.category=weapon.bow",
+    "equipment_filters.dps=549",
     "equipment_filters.pdps=469",
+    "equipment_filters.crit=7.6",
     "misc_filters.corrupted=true",
     "status_filters.status=securable"
    ],
@@ -308,14 +308,16 @@
     "  Adds 21 to 39 Physical Damage (desecrated) >=27 | inside the DPS filter",
     "  Adds 47 to 92 Fire Damage >=62.5 | inside the DPS filter",
     "  15% increased Attack Speed >=13 | inside the DPS filter",
-    "x Leeches 9.6% of Physical Damage as Life >=8.6 | T1: best tier for this item level",
+    "  Leeches 9.6% of Physical Damage as Life >=8.6 | not a line buyers look for: kept out of the search",
     "  +3.45% to Critical Hit Chance (crafted) >=3.1 | inside the DPS filter"
    ],
    "missing": [],
    "filters": [
     "type_filters.rarity=nonunique",
     "type_filters.category=weapon.bow",
+    "equipment_filters.dps=549",
     "equipment_filters.pdps=469",
+    "equipment_filters.crit=7.6",
     "misc_filters.corrupted=true",
     "status_filters.status=securable"
    ],
@@ -466,8 +468,7 @@
     "  36% increased Physical Damage (rune) >=32 | inside the DPS filter",
     "  50% reduced Projectile Range (implicit) <=-45 | base implicit: on every item of this base",
     "  Adds 32 to 59 Physical Damage (fractured) >=40.9 | inside the DPS filter",
-    "  134% increased Physical Damage >=120 | inside the DPS filter",
-    "  54% increased Physical Damage >=48 | inside the DPS filter",
+    "  188% increased Physical Damage >=169 | inside the DPS filter",
     "  +113 to Accuracy Rating >=101 | inside the DPS filter",
     "x 20% chance to gain Onslaught on Killing Hits with this Weapon >=18 | tier unknown: searched",
     "x +3 to Level of all Attack Skills >=3 | skill levels: among the most valuable lines",
@@ -477,7 +478,9 @@
    "filters": [
     "type_filters.rarity=nonunique",
     "type_filters.category=weapon.bow",
+    "equipment_filters.dps=561",
     "equipment_filters.pdps=561",
+    "equipment_filters.crit=8.4",
     "misc_filters.corrupted=false",
     "status_filters.status=securable"
    ],
@@ -489,8 +492,7 @@
     "  36% increased Physical Damage (rune) >=32 | inside the DPS filter",
     "x 50% reduced Projectile Range (implicit) <=-45 | base implicit your build uses (Ice Shot, Lightning Arrow)",
     "  Adds 32 to 59 Physical Damage (fractured) >=40.9 | inside the DPS filter",
-    "  134% increased Physical Damage >=120 | inside the DPS filter",
-    "  54% increased Physical Damage >=48 | inside the DPS filter",
+    "  188% increased Physical Damage >=169 | inside the DPS filter",
     "  +113 to Accuracy Rating >=101 | inside the DPS filter",
     "x 20% chance to gain Onslaught on Killing Hits with this Weapon >=18 | tier unknown: searched",
     "x +3 to Level of all Attack Skills >=3 | skill levels: among the most valuable lines",
@@ -500,7 +502,9 @@
    "filters": [
     "type_filters.rarity=nonunique",
     "type_filters.category=weapon.bow",
+    "equipment_filters.dps=561",
     "equipment_filters.pdps=561",
+    "equipment_filters.crit=8.4",
     "misc_filters.corrupted=false",
     "status_filters.status=securable"
    ],
@@ -540,8 +544,7 @@
     "  36% increased Physical Damage (rune) >=32 | inside the DPS filter",
     "  50% reduced Projectile Range (implicit) <=-45 | base implicit: on every item of this base",
     "  Adds 32 to 59 Physical Damage >=40.9 | inside the DPS filter",
-    "  134% increased Physical Damage >=120 | inside the DPS filter",
-    "  54% increased Physical Damage >=48 | inside the DPS filter",
+    "  188% increased Physical Damage >=169 | inside the DPS filter",
     "  +113 to Accuracy Rating >=101 | inside the DPS filter",
     "x 20% chance to gain Onslaught on Killing Hits with this Weapon >=18 | tier unknown: searched",
     "x +3 to Level of all Attack Skills >=3 | skill levels: among the most valuable lines",
@@ -551,7 +554,9 @@
    "filters": [
     "type_filters.rarity=nonunique",
     "type_filters.category=weapon.bow",
+    "equipment_filters.dps=561",
     "equipment_filters.pdps=561",
+    "equipment_filters.crit=8.4",
     "misc_filters.corrupted=false",
     "status_filters.status=securable"
    ],
@@ -563,8 +568,7 @@
     "  36% increased Physical Damage (rune) >=32 | inside the DPS filter",
     "x 50% reduced Projectile Range (implicit) <=-45 | base implicit your build uses (Ice Shot, Lightning Arrow)",
     "  Adds 32 to 59 Physical Damage >=40.9 | inside the DPS filter",
-    "  134% increased Physical Damage >=120 | inside the DPS filter",
-    "  54% increased Physical Damage >=48 | inside the DPS filter",
+    "  188% increased Physical Damage >=169 | inside the DPS filter",
     "  +113 to Accuracy Rating >=101 | inside the DPS filter",
     "x 20% chance to gain Onslaught on Killing Hits with this Weapon >=18 | tier unknown: searched",
     "x +3 to Level of all Attack Skills >=3 | skill levels: among the most valuable lines",
@@ -574,7 +578,9 @@
    "filters": [
     "type_filters.rarity=nonunique",
     "type_filters.category=weapon.bow",
+    "equipment_filters.dps=561",
     "equipment_filters.pdps=561",
+    "equipment_filters.crit=8.4",
     "misc_filters.corrupted=false",
     "status_filters.status=securable"
    ],
@@ -651,13 +657,15 @@
   "nobuild": {
    "type": "Spiny Talisman",
    "rows": [
-    "x 121% increased Elemental Damage with Attacks >=108 | T1: best tier for this item level",
+    "x 121% increased Elemental Damage with Attacks >=108 | T1: a line buyers look for",
     "  +4.95% to Critical Hit Chance >=4.4 | inside the DPS filter"
    ],
    "missing": [],
    "filters": [
     "type_filters.rarity=nonunique",
+    "type_filters.ilvl=81",
     "equipment_filters.dps=107",
+    "equipment_filters.crit=14.3",
     "misc_filters.corrupted=false",
     "status_filters.status=securable"
    ],
@@ -666,13 +674,15 @@
   "bow": {
    "type": "Spiny Talisman",
    "rows": [
-    "x 121% increased Elemental Damage with Attacks >=108 | T1: best tier for this item level",
+    "x 121% increased Elemental Damage with Attacks >=108 | T1: a line buyers look for",
     "  +4.95% to Critical Hit Chance >=4.4 | inside the DPS filter"
    ],
    "missing": [],
    "filters": [
     "type_filters.rarity=nonunique",
+    "type_filters.ilvl=81",
     "equipment_filters.dps=107",
+    "equipment_filters.crit=14.3",
     "misc_filters.corrupted=false",
     "status_filters.status=securable"
    ],
@@ -701,8 +711,7 @@
    "rows": [
     "  36% increased Physical Damage (rune) >=32 | inside the DPS filter",
     "  Grenade Skills Fire an additional Projectile (implicit)  | base implicit: on every item of this base",
-    "  173% increased Physical Damage >=155 | inside the DPS filter",
-    "  78% increased Physical Damage >=70 | inside the DPS filter",
+    "  251% increased Physical Damage >=225 | inside the DPS filter",
     "  +175 to Accuracy Rating >=157 | inside the DPS filter",
     "  Adds 54 to 94 Physical Damage (desecrated) >=66 | inside the DPS filter",
     "  25% increased Attack Speed (fractured) >=22 | inside the DPS filter",
@@ -713,6 +722,7 @@
    "filters": [
     "type_filters.rarity=nonunique",
     "type_filters.category=weapon.crossbow",
+    "equipment_filters.dps=386",
     "equipment_filters.pdps=386",
     "misc_filters.corrupted=false",
     "status_filters.status=securable"
@@ -724,8 +734,7 @@
    "rows": [
     "  36% increased Physical Damage (rune) >=32 | inside the DPS filter",
     "  Grenade Skills Fire an additional Projectile (implicit)  | base implicit: on every item of this base",
-    "  173% increased Physical Damage >=155 | inside the DPS filter",
-    "  78% increased Physical Damage >=70 | inside the DPS filter",
+    "  251% increased Physical Damage >=225 | inside the DPS filter",
     "  +175 to Accuracy Rating >=157 | inside the DPS filter",
     "  Adds 54 to 94 Physical Damage (desecrated) >=66 | inside the DPS filter",
     "  25% increased Attack Speed (fractured) >=22 | inside the DPS filter",
@@ -736,6 +745,7 @@
    "filters": [
     "type_filters.rarity=nonunique",
     "type_filters.category=weapon.crossbow",
+    "equipment_filters.dps=386",
     "equipment_filters.pdps=386",
     "misc_filters.corrupted=false",
     "status_filters.status=securable"
@@ -770,16 +780,16 @@
     "x Grants Skill: Level 18 Cackling Companions >=18 | tier unknown: searched",
     "  Adds 10 to 273 Lightning Damage (fractured) >=127.3 | inside the DPS filter",
     "  Adds 24 to 51 Physical Damage >=33.7 | inside the DPS filter",
-    "x 109% increased Elemental Damage with Attacks >=98 | T2: best tier for this item level",
-    "x Leeches 7.59% of Physical Damage as Mana >=6.8 | T2: second-best tier for this item level",
-    "  Gain 21 Mana per enemy killed (desecrated) >=18 | T3 (best here T1): kept out of the search",
+    "x 109% increased Elemental Damage with Attacks >=98 | T2: a line buyers look for",
+    "  Leeches 7.59% of Physical Damage as Mana >=6.8 | not a line buyers look for: kept out of the search",
+    "  Gain 21 Mana per enemy killed (desecrated) >=18 | not a line buyers look for: kept out of the search",
     "  18% increased Attack Speed >=16 | inside the DPS filter"
    ],
    "missing": [],
    "filters": [
     "type_filters.rarity=nonunique",
     "type_filters.category=weapon.crossbow",
-    "equipment_filters.edps=240",
+    "equipment_filters.dps=500",
     "misc_filters.corrupted=true",
     "status_filters.status=securable"
    ],
@@ -795,16 +805,16 @@
     "x Grants Skill: Level 18 Cackling Companions >=18 | tier unknown: searched",
     "  Adds 10 to 273 Lightning Damage (fractured) >=127.3 | inside the DPS filter",
     "  Adds 24 to 51 Physical Damage >=33.7 | inside the DPS filter",
-    "x 109% increased Elemental Damage with Attacks >=98 | T2: best tier for this item level",
-    "x Leeches 7.59% of Physical Damage as Mana >=6.8 | T2: second-best tier for this item level",
-    "  Gain 21 Mana per enemy killed (desecrated) >=18 | T3 (best here T1): kept out of the search",
+    "x 109% increased Elemental Damage with Attacks >=98 | T2: a line buyers look for",
+    "  Leeches 7.59% of Physical Damage as Mana >=6.8 | not a line buyers look for: kept out of the search",
+    "  Gain 21 Mana per enemy killed (desecrated) >=18 | not a line buyers look for: kept out of the search",
     "  18% increased Attack Speed >=16 | inside the DPS filter"
    ],
    "missing": [],
    "filters": [
     "type_filters.rarity=nonunique",
     "type_filters.category=weapon.crossbow",
-    "equipment_filters.edps=240",
+    "equipment_filters.dps=500",
     "misc_filters.corrupted=true",
     "status_filters.status=securable"
    ],
@@ -838,8 +848,8 @@
    "missing": [],
    "filters": [
     "type_filters.rarity=nonunique",
+    "equipment_filters.dps=96",
     "equipment_filters.pdps=69",
-    "equipment_filters.edps=27",
     "misc_filters.corrupted=false",
     "status_filters.status=securable"
    ],
@@ -855,8 +865,8 @@
    "missing": [],
    "filters": [
     "type_filters.rarity=nonunique",
+    "equipment_filters.dps=96",
     "equipment_filters.pdps=69",
-    "equipment_filters.edps=27",
     "misc_filters.corrupted=false",
     "status_filters.status=securable"
    ],
@@ -893,7 +903,7 @@
     "  18% increased Rarity of Items found (implicit) >=16 | base implicit: on every item of this base",
     "  +30 to Spirit >=27 | T5 (best here T1): kept out of the search",
     "  +90 to maximum Mana >=81 | inside a total filter",
-    "  29% increased Spell Damage >=26 | T3 (best here T1): kept out of the search",
+    "x 29% increased Spell Damage >=26 | T3: a line buyers look for",
     "  +37% to Cold Resistance (fractured) >=33 | inside a total filter",
     "x +3 to Level of all Spell Skills >=3 | skill levels: among the most valuable lines",
     "  +17% to Fire and Chaos Resistances (desecrated) >=15 | inside a total filter"
@@ -917,7 +927,7 @@
     "  18% increased Rarity of Items found (implicit) >=16 | base implicit: on every item of this base",
     "  +30 to Spirit >=27 | T5 (best here T1): kept out of the search",
     "  +90 to maximum Mana >=81 | inside a total filter",
-    "  29% increased Spell Damage >=26 | T3 (best here T1): kept out of the search",
+    "x 29% increased Spell Damage >=26 | T3: a line buyers look for",
     "  +37% to Cold Resistance (fractured) >=33 | inside a total filter",
     "x +3 to Level of all Spell Skills >=3 | skill levels: among the most valuable lines",
     "  +17% to Fire and Chaos Resistances (desecrated) >=15 | inside a total filter"
@@ -962,6 +972,7 @@
    "missing": [],
    "filters": [
     "type_filters.rarity=normal",
+    "type_filters.ilvl=81",
     "misc_filters.corrupted=false",
     "status_filters.status=securable"
    ],
@@ -973,6 +984,7 @@
    "missing": [],
    "filters": [
     "type_filters.rarity=normal",
+    "type_filters.ilvl=81",
     "misc_filters.corrupted=false",
     "status_filters.status=securable"
    ],
@@ -1049,7 +1061,7 @@
    "filters": [
     "type_filters.rarity=nonunique",
     "type_filters.category=weapon.bow",
-    "equipment_filters.edps=92",
+    "equipment_filters.dps=155",
     "misc_filters.corrupted=false",
     "status_filters.status=securable"
    ],
@@ -1068,7 +1080,7 @@
    "filters": [
     "type_filters.rarity=nonunique",
     "type_filters.category=weapon.bow",
-    "equipment_filters.edps=92",
+    "equipment_filters.dps=155",
     "misc_filters.corrupted=false",
     "status_filters.status=securable"
    ],
@@ -1228,9 +1240,9 @@
     "x +39% total Elemental Resistance >=35 | total elemental resistance (from 2 lines)",
     "  +12 total to Strength >=10 | total Strength · one low-tier line: kept out of the search",
     "  +8% to all Elemental Resistances (implicit) >=7 | inside a total filter",
-    "  +143 to Evasion Rating >=128 | T3 (best here T1): kept out of the search",
+    "  +143 to Evasion Rating >=128 | not a line buyers look for: kept out of the search",
     "  +12 to Strength >=10 | inside a total filter",
-    "  8% increased Mana Regeneration Rate >=7 | T6 (best here T1): kept out of the search",
+    "  8% increased Mana Regeneration Rate >=7 | not a line buyers look for: kept out of the search",
     "  5% increased Light Radius >=5 | barely moves the price",
     "  +15% to Cold Resistance >=13 | inside a total filter"
    ],
@@ -1249,9 +1261,9 @@
     "x +39% total Elemental Resistance >=35 | total elemental resistance (from 2 lines)",
     "  +12 total to Strength >=10 | total Strength · one low-tier line: kept out of the search",
     "  +8% to all Elemental Resistances (implicit) >=7 | inside a total filter",
-    "  +143 to Evasion Rating >=128 | T3 (best here T1): kept out of the search",
+    "  +143 to Evasion Rating >=128 | not a line buyers look for: kept out of the search",
     "  +12 to Strength >=10 | inside a total filter",
-    "  8% increased Mana Regeneration Rate >=7 | T6 (best here T1): kept out of the search",
+    "  8% increased Mana Regeneration Rate >=7 | not a line buyers look for: kept out of the search",
     "  5% increased Light Radius >=5 | barely moves the price",
     "  +15% to Cold Resistance >=13 | inside a total filter"
    ],
@@ -1340,10 +1352,10 @@
     "  +83 total maximum Mana >=74 | total Mana · one low-tier line: kept out of the search",
     "x Grants Skill: Level 17 Purity of Lightning >=17 | tier unknown: searched",
     "x 52% increased Spirit >=46 | T3: second-best tier for this item level",
-    "  Allies in your Presence deal 2 to 34 added Attack Lightning Damage >=16 | T4 (best here T1): kept out of the search",
+    "x Allies in your Presence deal 2 to 34 added Attack Lightning Damage >=16 | T4: a line buyers look for",
     "  +83 to maximum Mana >=74 | inside a total filter",
-    "  18% increased Mana Regeneration Rate >=16 | T6 (best here T1): kept out of the search",
-    "  Minions have 28% increased maximum Life >=25 | T5 (best here T2): kept out of the search",
+    "  18% increased Mana Regeneration Rate >=16 | not a line buyers look for: kept out of the search",
+    "x Minions have 28% increased maximum Life >=25 | T5: a line buyers look for",
     "  +27 to Intelligence >=24 | inside a total filter"
    ],
    "missing": [],
@@ -1362,10 +1374,10 @@
     "  +83 total maximum Mana >=74 | total Mana · one low-tier line: kept out of the search",
     "x Grants Skill: Level 17 Purity of Lightning >=17 | tier unknown: searched",
     "x 52% increased Spirit >=46 | T3: second-best tier for this item level",
-    "  Allies in your Presence deal 2 to 34 added Attack Lightning Damage >=16 | T4 (best here T1): kept out of the search",
+    "x Allies in your Presence deal 2 to 34 added Attack Lightning Damage >=16 | T4: a line buyers look for",
     "  +83 to maximum Mana >=74 | inside a total filter",
-    "  18% increased Mana Regeneration Rate >=16 | T6 (best here T1): kept out of the search",
-    "  Minions have 28% increased maximum Life >=25 | T5 (best here T2): kept out of the search",
+    "  18% increased Mana Regeneration Rate >=16 | not a line buyers look for: kept out of the search",
+    "x Minions have 28% increased maximum Life >=25 | T5: a line buyers look for",
     "  +27 to Intelligence >=24 | inside a total filter"
    ],
    "missing": [],
@@ -1441,11 +1453,11 @@
     "x +33 total to Strength >=29 | total Strength",
     "  14% reduced Charm Charges used (implicit) >=12 | base implicit: on every item of this base",
     "  Has 2 Charm Slots (implicit) >=2 | base implicit: on every item of this base",
-    "  11% increased Charm Effect Duration >=9 | T4 (best here T1): kept out of the search",
+    "  11% increased Charm Effect Duration >=9 | not a line buyers look for: kept out of the search",
     "  +161 to maximum Life >=144 | inside a total filter",
     "  +32% to Fire Resistance >=28 | inside a total filter",
     "  +33 to Strength >=29 | inside a total filter",
-    "  +94 to Stun Threshold >=84 | T6 (best here T1): kept out of the search",
+    "  +94 to Stun Threshold >=84 | not a line buyers look for: kept out of the search",
     "  1 Empty Prefix Modifier >=1 | 1 free prefix: tick to search only items still open to crafting"
    ],
    "missing": [],
@@ -1465,11 +1477,11 @@
     "x +33 total to Strength >=29 | total Strength",
     "  14% reduced Charm Charges used (implicit) >=12 | base implicit: on every item of this base",
     "  Has 2 Charm Slots (implicit) >=2 | base implicit: on every item of this base",
-    "  11% increased Charm Effect Duration >=9 | T4 (best here T1): kept out of the search",
+    "  11% increased Charm Effect Duration >=9 | not a line buyers look for: kept out of the search",
     "  +161 to maximum Life >=144 | inside a total filter",
     "  +32% to Fire Resistance >=28 | inside a total filter",
     "  +33 to Strength >=29 | inside a total filter",
-    "  +94 to Stun Threshold >=84 | T6 (best here T1): kept out of the search",
+    "  +94 to Stun Threshold >=84 | not a line buyers look for: kept out of the search",
     "  1 Empty Prefix Modifier >=1 | 1 free prefix: tick to search only items still open to crafting"
    ],
    "missing": [],
@@ -1946,10 +1958,10 @@
    "rows": [
     "x Grants Skill: Level 20 Chaos Bolt >=20 | tier unknown: searched",
     "x 71% increased Chaos Damage >=63 | tier unknown: searched",
-    "x Gain 28% of Damage as Extra Cold Damage >=25 | T1: best tier for this item level",
-    "  22% increased Mana Regeneration Rate >=19 | T5 (best here T1): kept out of the search",
+    "x Gain 28% of Damage as Extra Cold Damage >=25 | T1: a line buyers look for",
+    "  22% increased Mana Regeneration Rate >=19 | not a line buyers look for: kept out of the search",
     "  15% increased Light Radius >=13 | barely moves the price",
-    "  20% reduced Attribute Requirements <=-18 | T4 (best here T1): kept out of the search"
+    "  20% reduced Attribute Requirements <=-18 | not a line buyers look for: kept out of the search"
    ],
    "missing": [],
    "filters": [
@@ -1965,10 +1977,10 @@
    "rows": [
     "x Grants Skill: Level 20 Chaos Bolt >=20 | tier unknown: searched",
     "x 71% increased Chaos Damage >=63 | tier unknown: searched",
-    "x Gain 28% of Damage as Extra Cold Damage >=25 | T1: best tier for this item level",
-    "  22% increased Mana Regeneration Rate >=19 | T5 (best here T1): kept out of the search",
+    "x Gain 28% of Damage as Extra Cold Damage >=25 | T1: a line buyers look for",
+    "  22% increased Mana Regeneration Rate >=19 | not a line buyers look for: kept out of the search",
     "  15% increased Light Radius >=13 | barely moves the price",
-    "  20% reduced Attribute Requirements <=-18 | T4 (best here T1): kept out of the search"
+    "  20% reduced Attribute Requirements <=-18 | not a line buyers look for: kept out of the search"
    ],
    "missing": [],
    "filters": [
@@ -2128,8 +2140,8 @@
    "rows": [
     "x +21% total Elemental Resistance >=18 | total elemental resistance (from 1 lines)",
     "x Grants Skill: Level 19 Chaos Bolt >=19 | tier unknown: searched",
-    "x 26% more Spell Damage >=23 | T1: best tier for this item level · one mod over two lines (hybrid)",
-    "x +43 to maximum Mana >=38 | T1: best tier for this item level · one mod over two lines (hybrid)",
+    "x 26% more Spell Damage >=23 | T1: a line buyers look for · one mod over two lines (hybrid)",
+    "  +43 to maximum Mana >=38 | not a line buyers look for: kept out of the search",
     "  +21% to Fire Resistance >=18 | inside a total filter"
    ],
    "missing": [],
@@ -2146,8 +2158,8 @@
    "rows": [
     "x +21% total Elemental Resistance >=18 | total elemental resistance (from 1 lines)",
     "x Grants Skill: Level 19 Chaos Bolt >=19 | tier unknown: searched",
-    "x 26% more Spell Damage >=23 | T1: best tier for this item level · one mod over two lines (hybrid)",
-    "x +43 to maximum Mana >=38 | T1: best tier for this item level · one mod over two lines (hybrid)",
+    "x 26% more Spell Damage >=23 | T1: a line buyers look for · one mod over two lines (hybrid)",
+    "  +43 to maximum Mana >=38 | not a line buyers look for: kept out of the search",
     "  +21% to Fire Resistance >=18 | inside a total filter"
    ],
    "missing": [],
@@ -2185,6 +2197,7 @@
    "missing": [],
    "filters": [
     "type_filters.rarity=normal",
+    "type_filters.ilvl=74",
     "misc_filters.corrupted=false",
     "status_filters.status=securable"
    ],
@@ -2198,6 +2211,7 @@
    "missing": [],
    "filters": [
     "type_filters.rarity=normal",
+    "type_filters.ilvl=74",
     "misc_filters.corrupted=false",
     "status_filters.status=securable"
    ],
@@ -2286,6 +2300,7 @@
    "filters": [
     "type_filters.rarity=nonunique",
     "type_filters.category=weapon.twomace",
+    "equipment_filters.dps=213",
     "equipment_filters.pdps=213",
     "misc_filters.corrupted=false",
     "status_filters.status=securable"
@@ -2307,6 +2322,7 @@
    "filters": [
     "type_filters.rarity=nonunique",
     "type_filters.category=weapon.twomace",
+    "equipment_filters.dps=213",
     "equipment_filters.pdps=213",
     "misc_filters.corrupted=false",
     "status_filters.status=securable"
@@ -2555,6 +2571,64 @@
    ]
   }
  },
+ "prayers-for-rain": {
+  "item": {
+   "class": "Body Armours",
+   "rarity": "Unique",
+   "name": "Prayers for Rain",
+   "base": "Keth Raiment",
+   "ilvl": 45,
+   "corrupted": false,
+   "unidentified": false
+  },
+  "nobuild": {
+   "type": "Keth Raiment",
+   "rows": [
+    "  18% increased Armour, Evasion and Energy Shield (rune) >=16 | rune: doesn't set the price",
+    "  +18% to Cold Resistance (rune) >=16 | rune: doesn't set the price",
+    "x 94% increased Energy Shield >=84 | good roll (%85)",
+    "x +12 to Intelligence >=10 | roll %40 (few rolls: all searched)",
+    "x +14% to Lightning Resistance >=12 | roll %40 (few rolls: all searched)",
+    "x Energy Shield Recharge is not interrupted by Damage if Recharge began Recently  | "
+   ],
+   "missing": [
+    "30% slower start of Energy Shield Recharge"
+   ],
+   "filters": [
+    "type_filters.rarity=unique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "bow": {
+   "type": "Keth Raiment",
+   "rows": [
+    "  18% increased Armour, Evasion and Energy Shield (rune) >=16 | rune: doesn't set the price",
+    "  +18% to Cold Resistance (rune) >=16 | rune: doesn't set the price",
+    "x 94% increased Energy Shield >=84 | good roll (%85)",
+    "x +12 to Intelligence >=10 | roll %40 (few rolls: all searched)",
+    "x +14% to Lightning Resistance >=12 | roll %40 (few rolls: all searched)",
+    "x Energy Shield Recharge is not interrupted by Damage if Recharge began Recently  | "
+   ],
+   "missing": [
+    "30% slower start of Energy Shield Recharge"
+   ],
+   "filters": [
+    "type_filters.rarity=unique",
+    "misc_filters.corrupted=false",
+    "status_filters.status=securable"
+   ],
+   "affixes": null
+  },
+  "verdict": {
+   "tone": "info",
+   "title": "Prayers for Rain",
+   "lines": [
+    "Not in this build's guide."
+   ]
+  }
+ },
  "r08-cur": {
   "item": {
    "class": "Stackable Currency",
@@ -2722,9 +2796,9 @@
    "rows": [
     "  +19 total to Dexterity >=17 | total Dexterity · one low-tier line: kept out of the search",
     "  27% increased Arrow Speed (implicit) >=24 | base implicit: on every item of this base",
-    "x Adds 9 to 15 Cold damage to Attacks >=10 | one of its two strongest mods (T4); it has no top-tier mod",
-    "x 24% increased Projectile Speed >=21 | one of its two strongest mods (T4); it has no top-tier mod",
-    "  +112 to Accuracy Rating >=100 | T6 (best here T2): kept out of the search",
+    "x Adds 9 to 15 Cold damage to Attacks >=10 | T4: a line buyers look for",
+    "  24% increased Projectile Speed >=21 | T4 (best here T2): kept out of the search",
+    "  +112 to Accuracy Rating >=100 | not a line buyers look for: kept out of the search",
     "  +19 to Dexterity >=17 | inside a total filter",
     "  2 Empty Suffix Modifiers >=2 | 2 free suffix: tick to search only items still open to crafting"
    ],
@@ -2742,9 +2816,9 @@
    "rows": [
     "  +19 total to Dexterity >=17 | total Dexterity · one low-tier line: kept out of the search",
     "x 27% increased Arrow Speed (implicit) >=24 | base implicit your build uses (Ice Shot, Lightning Arrow)",
-    "x Adds 9 to 15 Cold damage to Attacks >=10 | your build uses it (Ice Shot, Lightning Arrow), T4",
+    "x Adds 9 to 15 Cold damage to Attacks >=10 | T4: a line buyers look for · your build uses it",
     "x 24% increased Projectile Speed >=21 | your build uses it (Ice Shot, Lightning Arrow), T4",
-    "  +112 to Accuracy Rating >=100 | T6 (best here T2): kept out of the search",
+    "  +112 to Accuracy Rating >=100 | not a line buyers look for: kept out of the search",
     "  +19 to Dexterity >=17 | inside a total filter",
     "  2 Empty Suffix Modifiers >=2 | 2 free suffix: tick to search only items still open to crafting"
    ],
@@ -2841,7 +2915,7 @@
     "x +2 to Level of all Chaos Spell Skills >=2 | skill levels: among the most valuable lines",
     "x +1 to Level of all Spell Skills >=1 | skill levels: among the most valuable lines",
     "x 34% increased Spell Damage >=30 | tier unknown: searched",
-    "x 14% increased Cast Speed >=12 | T6: second-best tier for this item level",
+    "x 14% increased Cast Speed >=12 | T6: a line buyers look for",
     "  +38 to maximum Mana >=34 | inside a total filter",
     "  +18% to Chaos Resistance >=16 | inside a total filter"
    ],
@@ -2862,7 +2936,7 @@
     "x +2 to Level of all Chaos Spell Skills >=2 | skill levels: among the most valuable lines",
     "x +1 to Level of all Spell Skills >=1 | skill levels: among the most valuable lines",
     "x 34% increased Spell Damage >=30 | tier unknown: searched",
-    "x 14% increased Cast Speed >=12 | T6: second-best tier for this item level",
+    "x 14% increased Cast Speed >=12 | T6: a line buyers look for",
     "  +38 to maximum Mana >=34 | inside a total filter",
     "  +18% to Chaos Resistance >=16 | inside a total filter"
    ],

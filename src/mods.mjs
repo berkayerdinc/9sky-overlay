@@ -36,6 +36,11 @@ const tagOf = (raw) => (String(raw).match(/ \((implicit|rune|added rune|crafted|
  * roll (0–1 inside its tier), affix "p" | "s", family, tags } or null when the pool doesn't know it.
  * T numbers count from the top: T1 is the highest tier of the mod anywhere.
  */
+/** The highest mod level an item of this level reaches in its class (ilvl 81 on a bow: 81, 80: 75): what its item level is worth. */
+export function levelStep(itemClass, itemLevel) {
+  let top = 0; for (const r of TIERS[poolOf(itemClass)] ?? []) for (const [lv] of r[4]) if (lv <= itemLevel && lv > top) top = lv;
+  return top;
+}
 export function tierOf(itemClass, itemLevel, line) {
   const rows = TIERS[poolOf(itemClass)];
   if (!rows) return null;
@@ -101,6 +106,15 @@ export function affixes(item, tiers = lineTiers(item)) {
 }
 
 /** A unique's roll of one line inside its range (0–1), the range, and whether it is fixed. */
+/**
+ * A unique's line that not every copy has (Loreweave's "You can apply an additional Curse"): the unique or the line is
+ * unknown here, or the list holds a pool the item shows only a part of.
+ */
+export function uniqueVaries(name, line, all = []) {
+  const rows = UROLLS[name]; if (!rows?.length) return true;
+  const have = new Set(all.map(keyOf));
+  return !rows.some((r) => r[0] === keyOf(line)) || rows.filter((r) => !have.has(r[0]) && !/Augment Sockets|^(Has|Grants Skill)/.test(r[0])).length >= 3;
+}
 export function uniqueRoll(name, line) {
   const rows = UROLLS[name];
   if (!rows) return null;

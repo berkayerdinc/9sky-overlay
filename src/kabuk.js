@@ -81,14 +81,14 @@ async function charMenu(odakSv) {
 }
 
 /* ---------- notices ---------- */
-let haberKapali = "", sinirSn = 0, sinirT = null; // haberKapali: the update state whose notice the player closed
+let haberKapali = "", sinirSn = 0, sinirT = null, sinirBiz = false; // haberKapali: the update state whose notice the player closed
 /** Update states and the trade site's request limit share one bar under the road; it never covers the task. */
 function haberCiz() {
   const u = INFO?.update ?? {}, v = esc(u.version ?? ""), k = `${u.state}|${u.version}`, kpt = `<button class="yv" data-id="haberx" aria-label="${T("Kapat")}">${I("close-line", 18)}</button>`;
   if (haberKapali && haberKapali !== k) haberKapali = "";
   const cz = (o) => `<span class="cz"><i style="width:${o}%"></i></span>`;
   let c = "", h = "";
-  if (sinirSn > 0) h = `<b class="dv num">${sinirSn}</b><span class="y2">${T("sn sonra tekrar ara. Trade sitesinin istek sınırı doldu.")}</span><span class="bos"></span><button class="yv" data-id="sinirx" aria-label="${T("Kapat")}">${I("close-line", 18)}</button>${cz(Math.min(100, sinirSn / 60 * 100))}`;
+  if (sinirSn > 0) h = `<b class="dv num">${sinirSn}</b><span class="y2">${T(sinirBiz ? "sn sonra tekrar ara. Resmi trade sitesi 10 dakika engellemesin diye kısa bir ara." : "sn sonra tekrar ara. Resmi trade sitesi aramalarını geçici olarak engelledi.")}</span><span class="bos"></span><button class="yv" data-id="sinirx" aria-label="${T("Kapat")}">${I("close-line", 18)}</button>${cz(Math.min(100, sinirSn / 60 * 100))}`;
   else if (haberKapali) h = "";
   else if (u.state === "downloading") { c = "gnc"; h = `<b class="dv num">${yuzde(u.percent ?? 0)}</b><span class="y2">${T("{v} iniyor. Oynamaya devam edebilirsin.", { v })}</span><span class="bos"></span>${kpt}${cz(u.percent ?? 0)}`; }
   else if (u.state === "ready") { c = "gnc"; h = `<b>${T("{v} hazır", { v })}</b><span class="y2">${T("Ayarların ve build'lerin korunur.")}</span><span class="bos"></span><button class="dg ana" data-id="updinstall">${T("Şimdi kur ve yeniden başlat")}</button><button class="dg yalin" data-id="haberx">${T("Daha sonra")}</button>`; }
@@ -100,7 +100,7 @@ function sinirBasla(n) { sinirSn = n; clearInterval(sinirT); sinirT = setInterva
 function flash(text) {
   // "58 sn sonra tekrar dene": the limit gets the counting bar, everything else a short note.
   const m = String(text ?? "").match(/(\d+)\s*(sn|s|sec)\b/i);
-  if (m && /sınır|limit/i.test(text)) return sinirBasla(Number(m[1]));
+  if (m && /resmi trade sitesi|official trade site/i.test(text)) { sinirBiz = /kısa bir ara|short pause/i.test(text); return sinirBasla(Number(m[1])); }
   if (S?.state?.collapsed) { seritNot = String(text ?? ""); seritCiz(); clearTimeout(flash.t); flash.t = setTimeout(() => { seritNot = ""; seritCiz(); }, 4500); return; }
   const f = $("#flash"); f.innerHTML = `<span>${esc(text)}</span>`; f.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => (f.hidden = true), 4500);
 }

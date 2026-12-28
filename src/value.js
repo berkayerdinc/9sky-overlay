@@ -4,7 +4,7 @@ const VALUE_HOW = {
   similar: "aynı mod'ların çoğu, roll'lar biraz düşük ya da yüksek",
   near: "roll'larının çoğu buna yakın kopyalar",
   name: "aynı unique'in bütün kopyaları",
-  core: "aynı taban, en önemli 2 mod'u taşıyanlar",
+  core: "daha zayıf eşyalar: alt sınır",
   floor: "aynı taban, mod'suz: alt sınır",
 };
 function valueFmt(div, exPer) {

@@ -6,7 +6,7 @@
 export function register(ctx) {
   const { ipcMain, mod, state, save } = ctx;
   const T = () => mod.trade;
-  const wrap = async (fn) => { try { await ctx.tradeInit(); return await fn(); } catch (e) { return { error: e.message, retryAt: e.retryAt ?? null }; } };
+  const wrap = async (fn) => { try { await ctx.tradeInit(); return await fn(); } catch (e) { return { error: e.message, retryAt: e.retryAt ?? null, own: !!e.own }; } };
   // When searching is possible again (the Market's countdown).
   ipcMain.handle("market:limits", async () => { await ctx.tradeInit().catch(() => {}); return T().limits(); });
 

@@ -36,62 +36,23 @@ class Yol {
   sok() { this.bag.abort(); }
 }
 
-/* ---------- the build at a level ---------- */
-const yhGem = (b, l) => { const g = new Set(); return b.gems.filter((x) => inR(x, l) && !g.has(`${x.skill}|${x.supports}`) && g.add(`${x.skill}|${x.supports}`)); };
-const yhKeys = (g) => [`${g.skill}|*`, ...g.supports.map((s) => `${g.skill}|${s}`)];
+/* ---------- the build at a level (the rules: yol.mjs) ---------- */
+const yhSt = () => ({ ...S.state, act: actOf() });
+const yhGem = (b, l) => YOL.yhGem(b, l), yhKeys = (g) => YOL.yhKeys(g), eTr = (n) => YOL.eTr(n), yhDurak = (b) => YOL.yhDurak(b), yhEsya = (b, l) => YOL.yhEsya(b, l, S.state.pinned), yhFark = (b, a, c) => YOL.yhFark(b, a, c, S.state.pinned), giyili = (u) => YOL.giyili(u, S.state.pinned);
+// The tasks with their texts ready for the page.
+const yhIsler = (b, l) => YOL.yhIsler(b, l, yhSt(), T).map((x) => ({ ...x, ad: esc(x.ad), ...(x.alt ? { alt: esc(x.alt) } : {}) }));
 const gemR = (n, s = 24) => { const u = S.build?.icons?.[n]; return u ? `<img class="sk" src="${esc(u)}" alt="" width="${s}" height="${s}" data-ys="vip-diamond-line" draggable="false">` : `<span class="gyok" style="width:${s}px;height:${s}px">${I("vip-diamond-line", Math.round(s * 0.55))}</span>`; };
 const OKK = (s = 22) => `<span class="okk">${I("arrow-right-line", s)}</span>`;
 const unvan = () => `<span class="nad unique">${I("vip-diamond-fill", 14)}Unique</span>`;
-/** The Turkish "until" ending of a number, as it is read: 37'ye, 45'e, 60'a. */
-const eTr = (n) => `'${n % 10 ? ["", "e", "ye", "e", "e", "e", "ya", "ye", "e", "a"][n % 10] : { 10: "a", 20: "ye", 30: "a", 40: "a", 50: "ye", 60: "a", 70: "e", 80: "e", 90: "a", 100: "e" }[n] ?? "e"}`;
-/** The road's stops: the build's tree stages; a build with hardly any stage (a single PoB) takes its gem changes. */
-function yhDurak(b) {
-  let l = [...new Set((b.treeStages ?? []).map((s) => s.level))].filter((x) => x > 1).sort((a, c) => a - c);
-  if (l.length < 3) l = [...new Set([...l, ...setups(b).map((x) => x.level)])].filter((x) => x > 1).sort((a, c) => a - c).filter((x, i, a) => !i || x - a[i - 1] > 2).slice(0, 14);
-  if (l.length < 2) l = [...new Set([...l, 16, 31, 45, 54, 61, 65])].sort((a, c) => a - c);
-  return l;
-}
-/** Gear at a level: rare targets and the uniques planned in the other slots, in the order they are worn. */
-function yhEsya(b, l) {
-  const u = gearRows(b, l), uk = new Set(u.map((x) => x.key));
-  const r = b.slots.filter((s) => s.stages.length && (s.stages.some((x) => inR(x, l)) || !uk.has(s.slot))).map((s) => ({ key: s.slot, ad: s.label, s, ...slotState(s, l) }));
-  return [...r, ...u.map((x) => ({ ...x, ad: x.label, uq: true, st: null }))].sort((a, c) => SLOT_ORDER.indexOf(a.key) - SLOT_ORDER.indexOf(c.key)).map((x, i, a) => ({ ...x, id: `${x.key}${a.slice(0, i).filter((y) => y.key === x.key).length || ""}` }));
-}
-const giyili = (u) => Object.values(S.state.pinned ?? {}).find((p) => p?.name?.toLowerCase() === u.name.toLowerCase());
 const runeTxt = (rs) => [...new Set(rs)].map((n) => { const c = rs.filter((x) => x === n).length; return c > 1 ? `${n} ×${c}` : n; }).join(", ");
 /* Pictures of gear: what is worn, the planned unique, the base the guide's stage names, else a plain picture of the slot. */
-const SINIF_RES = { Staves: "staff", Staff: "staff", Quarterstaves: "quarterstaff", Wands: "wand", Wand: "wand", Bows: "bow", Crossbows: "crossbow", Spears: "spear", Sceptres: "sceptre", "One Hand Maces": "mace", "Two Hand Maces": "mace2", "One Hand Swords": "sword", "Two Hand Swords": "sword2", "One Hand Axes": "axe", "Two Hand Axes": "axe2", Daggers: "dagger", Claws: "claw", Flails: "flail", Talismans: "talisman", Quivers: "quiver", Foci: "focus", Focus: "focus", Shields: "shield", Bucklers: "buckler" };
-const yhSlotRes = (x) => { const c = x.s?.classes?.map((k) => SINIF_RES[k]).find(Boolean); return `img/slot/${c ?? { ring2: "ring", weapon: "mace", offhand: "shield", weapon2: "mace", offhand2: "shield" }[x.key] ?? x.key}.webp`; };
-function yhRes(x, simdi) {
-  const A = S.arts ?? {}, taban = x.st?.note?.match(/: ([^:]+)$/)?.[1], uq = x.uq ? (S.build.uniques ?? []).find((u) => u.name === x.name)?.art ?? A[x.name] : null;
-  return (simdi && x.worn?.length ? A[x.worn[0].name] ?? (S.build.uniques ?? []).find((u) => u.name === x.worn[0].name)?.art : null) ?? uq ?? A[taban] ?? yhSlotRes(x);
-}
+const yhSlotRes = (x) => `img/slot/${YOL.slotRes(x)}.webp`;
+const yhRes = (x, simdi) => YOL.esyaRes(x, S.build, simdi, S.arts ?? {}) ?? yhSlotRes(x);
 const yhImg = (src, k = "") => `<img src="${esc(src)}" alt="" data-ys="t-shirt-line" draggable="false"${k}>`;
 const YDRM = { good: ["iyi", "İyi", "checkbox-circle-fill"], ok: ["idare", "İdare eder", "alert-fill"], bad: ["zayif", "Zayıf", "spam-fill"], none: ["yok", "Bilinmiyor", "question-line"] };
 const yhDrm = (t) => `<span class="drm ${YDRM[t][0]}">${I(YDRM[t][2], 16)}${T(YDRM[t][1])}</span>`;
-/** What changes on the way from level a to level b. */
-function yhFark(b, a, c) {
-  const A = yhGem(b, a), B = yhGem(b, c), h = (l) => Object.fromEntries(yhEsya(b, l).filter((x) => !x.uq).map((x) => [x.key, x])), ha = h(a), hc = h(c);
-  return { yeni: B.filter((g) => !A.some((x) => x.skill === g.skill)), gunc: B.filter((g) => A.some((x) => x.skill === g.skill) && !A.some((x) => x.skill === g.skill && x.supports.join() === g.supports.join())), giden: A.filter((g) => !B.some((x) => x.skill === g.skill)), uniq: (b.uniques ?? []).filter((u) => u.from > a && u.from <= c && (u.to ?? 100) >= c), slot: Object.values(hc).filter((x) => ha[x.key] && JSON.stringify(ha[x.key].st?.want) !== JSON.stringify(x.st?.want)) };
-}
-
 /* ---------- the tasks, in order ---------- */
 const YH = { T: null, konu: null, slot: null, cur: null, geri: null, yol: null, bid: null, lv: null, logYok: false, uyariKapali: "" };
-const BEL = { Eldiven: "eldiveni", Kemer: "kemeri", Kask: "kaskı", Bot: "botu", Asa: "asayı", Focus: "focus'u", "Gövde zırhı": "gövde zırhını", "Gövde": "gövde zırhını", "Yüzük": "yüzüğü", "Yüzük 1": "birinci yüzüğü", "Yüzük 2": "ikinci yüzüğü", Kolye: "kolyeyi", Charm: "charm'ı", Silah: "silahı", "Sol el": "sol elini" };
-function yhIsler(b, l) {
-  const out = [], ek = yhGem(b, l).map((g) => ({ g, ana: !sock()[`${g.skill}|*`], s: g.supports.filter((s) => !sock()[`${g.skill}|${s}`]) })).filter((x) => x.ana || x.s.length);
-  if (ek.length) out.push({ id: "gem", ad: T("Gem'leri tamamla"), ek });
-  const ti = (b.ascendancyOrder ?? []).findIndex((a, i) => !S.state.done[`asc:${i}`] && l >= (TRIALS[i]?.lv ?? 99) - 4);
-  if (ti >= 0) { const a = b.ascendancyOrder[ti]; out.push({ id: "asc", ad: `Ascendancy: ${esc(a.name)}`, alt: esc(T(TRIALS[ti]?.where ?? "{n}. deneme", { n: a.trial })), k: `asc:${ti}`, dg: "Aldım" }); }
-  const ts = stageNow(b, l);
-  if (ts && !S.state.done[`tree:${ts.part}`]) out.push({ id: "agac", ad: T("Pasif ağacı ilerlet"), alt: `${T("Aşama {p}: sv {l}{ek} kadar {n} puan.", { p: ts.part, l: ts.to ?? ts.level, ek: eTr(ts.to ?? ts.level), n: ts.points })}${ts.notables?.length ? ` ${T("Hedef: {x}", { x: ts.notables.slice(0, 3).map(esc).join(", ") })}` : ""}${ts.respec ? ` ${T("Respec: birkaç düğüm silah seti ağaçlarına taşınıyor.")}` : ""}`, k: `tree:${ts.part}`, dg: "Dağıttım", url: ts.url });
-  const E = yhEsya(b, l), zy = E.filter((x) => x.tone === "bad"), bl = E.filter((x) => x.tone === "none").length;
-  if (zy.length) { const n = zy.slice(0, 2).map((x) => T(x.ad)), tr = S.state.lang !== "en", son = tr ? BEL[n.at(-1)] ?? `${n.at(-1)} slotunu` : n.at(-1); const x = [...n.slice(0, -1), son].join(tr ? " ve " : " and "), t = T("{x} yükselt", { x }); out.push({ id: "zayif", ad: esc(t[0].toLocaleUpperCase(tr ? "tr" : "en") + t.slice(1)), alt: `${T("Bu seviye için zayıf:")} ${zy.map((y) => esc(T(y.ad))).join(", ")}`, zy }); }
-  if (bl) out.push({ id: "tani", ad: S.state.capture ? T("Şimdi taktıklarını kopyala") : T("Taktıklarını kaydet"), alt: `${T("{n} slot bilinmiyor.", { n: bl })} ${T("Oyunda I ile karakter ekranını aç, taktığın her eşyada bir kez Ctrl+C. Uygulama oyunun envanterini kendisi okuyamaz.")}` });
-  const act = actOf(); if (act && b.acts?.[act]) b.acts[act].map((x, i) => [x, `act${act}:${i}`]).filter(([, k]) => !S.state.done[k]).slice(0, 2).forEach(([x, k]) => out.push({ id: k, ad: esc(x), k, dg: "Yaptım" }));
-  return out;
-}
-const yhSay = (ek) => { const a = ek.filter((x) => x.ana).length, b = ek.reduce((t, x) => t + x.s.length, 0); return [a ? T("{n} gem", { n: a }) : "", b ? T("{n} destek", { n: b }) : ""].filter(Boolean).join(", "); };
 /** The folded strip's line: the same first task, with its one button. */
 function seritIs() {
   const b = S.build; if (!b) return { ad: T("Build seçilmedi"), ek: `<span class="y2">${T("Yolun build'inle başlar")}</span>`, dg: "" };
@@ -100,7 +61,7 @@ function seritIs() {
   if (s.id === "gem") { const x = s.ek[0]; return { ad: s.ad, ek: `<span class="iliski">${x.s[0] && !x.ana ? `<span class="kay">${gemR(x.s[0], 32)}<span class="ad2">${esc(x.s[0])}</span></span>${OKK(18)}` : ""}<span class="kay">${gemR(x.g.skill, 32)}<span class="ad2${x.ana ? "" : " y2"}">${esc(x.g.skill)}</span></span>${x.ana && x.s.length ? `<span class="y2 num">+ ${T("{n} destek", { n: x.s.length })}</span>` : ""}</span>`, dg: `<button class="dg ana" data-gemhep="${esc(x.g.skill)}">${T("Taktım")}</button>` }; }
   return { ad: `<span class="uz1">${s.ad}</span>`, ek: "", dg: s.id === "tani" ? `<button class="dg${S.state.capture ? " ana" : ""}" data-id="capture">${T(S.state.capture ? "Bitirdim" : "Başlat")}</button>` : s.dg ? `<button class="dg ana" data-k="${esc(s.k)}">${T(s.dg)}</button>` : "" };
 }
-function seritOran() { const b = S.build; if (!b) return 0; const D = [1, ...yhDurak(b)], l = S.state.level; if (l >= D.at(-1)) return 100; let i = 0; while (D[i + 1] <= l) i++; return Math.round((i + (l - D[i]) / (D[i + 1] - D[i])) / (D.length - 1) * 1000) / 10; }
+const seritOran = () => (S.build ? YOL.yolOran(S.build, S.state.level) : 0);
 
 /* ---------- the left block ---------- */
 const uzun = (t) => { const n = t.replace(/<[^>]+>|&\w+;/g, "x").length; return n > 90 ? " u3" : n > 48 ? " u2" : n > 26 ? " u1" : ""; };
@@ -155,14 +116,8 @@ function yhYolcu(b, t) {
 
 /* ---------- the four doors and what opens under them ---------- */
 function yhKonu(b) {
-  const l = S.state.level, t = YH.T, git = t !== l, G = yhGem(b, t), E = yhEsya(b, t), ek = git ? [] : yhGem(b, l).map((g) => ({ ana: !sock()[`${g.skill}|*`], s: g.supports.filter((s) => !sock()[`${g.skill}|${s}`]) })).filter((x) => x.ana || x.s.length), zy = E.filter((x) => x.tone === "bad"), bl = E.filter((x) => x.tone === "none").length;
-  const U = b.uniques ?? [], un = U.filter((u) => inR(u, t)), uy = U.filter((u) => u.from > t && u.from <= t + 12), eks = un.filter((u) => !giyili(u)), rem = b.reminders.filter((r) => inR(r, t)), dar = innerWidth < 900, r1 = E.find((x) => ["body", "helmet", "gloves"].includes(x.key)) ?? E[0], uq = eks[0] ?? un[0] ?? uy[0];
-  return [
-    ["gem", T("Gem'ler"), git ? T("{n} gem", { n: G.length }) : !G.length ? T("Bu seviyede plan yok") : ek.length ? T("{x} eksik", { x: dar ? T("{n} parça", { n: ek.reduce((a, x) => a + x.s.length + (x.ana ? 1 : 0), 0) }) : yhSay(ek) }) : T("Hepsi takılı"), G[0] ? gemR(G[0].skill, 44) : `<span class="yk">${I("vip-diamond-line", 26)}</span>`],
-    ["esya", T("Ne takmalıyım"), !E.length ? T("Hedef yok") : git ? T("Sv {l} hedefleri", { l: t }) : zy.length ? T("{x} zayıf", { x: dar ? T("{n} slot", { n: zy.length }) : zy.slice(0, 2).map((x) => T(x.ad)).join(", ") }) : bl ? T("{n} slot bilinmiyor", { n: bl }) : T("Hepsi yerinde"), r1 ? yhImg(yhRes(r1, !git)) : `<span class="yk">${I("t-shirt-line", 26)}</span>`],
-    ["uniq", T("Unique'ler"), un.length && !eks.length && !git ? T("Hepsi takılı") : [eks.length ? T("{n} şimdi", { n: eks.length }) : "", uy.length ? T("{n} yakında", { n: uy.length }) : ""].filter(Boolean).join(", ") || T("Bu seviyede yok"), uq?.art ? yhImg(uq.art) : `<span class="yk">${I("vip-diamond-line", 26)}</span>`],
-    ["not", T("Unutma"), rem.length ? T("{n} savaş notu", { n: rem.length }) : T("Not yok"), `<span class="yk">${I("sword-line", 28)}</span>`],
-  ];
+  const res = (r) => (r.gem ? gemR(r.gem, 44) : r.esya ? yhImg(yhRes(r.esya, r.simdi)) : r.unique ? yhImg(r.unique.art) : `<span class="yk">${I(r.icon, r.icon === "sword-line" ? 28 : 26)}</span>`);
+  return YOL.yhKonu(b, YH.T, yhSt(), T, { dar: innerWidth < 900 }).map((x) => [x.key, x.title, x.answer, res(x.res)]);
 }
 const TKK = `<span class="tk">${I("check-line", 14)}</span>`;
 const yhMarket = (a, ad, ana) => `<button class="dg${ana ? " ana" : ""}" ${a}>${I("search-line", 18)}${T("Markette ara")}</button><button class="yv" ${a} data-site="1" aria-label="${esc(ad)}: ${T("Sitede aç (tarayıcı)")}" data-ip="${T("Sitede aç (tarayıcı)")}">${I("external-link-line", 18)}</button>`;
@@ -179,11 +134,11 @@ const YHI = {
   },
   esya(b) {
     const t = YH.T, git = t !== S.state.level, E = yhEsya(b, t); if (!E.length) return `<p class="t26">${T("Bu build eşya hedefi vermiyor")}</p><p class="ack">${T("Taktığın eşyayı Ctrl+C ile karşılaştırabilirsin.")}</p>`;
-    const sr = { bad: 0, none: 1, ok: 2, good: 3 }, x = E.find((y) => y.id === YH.slot) ?? [...E].sort((a, c) => sr[a.tone] - sr[c.tone])[0], want = x.st?.want?.slice().sort((a, c) => c.weight - a.weight) ?? [], u = x.uq ? (b.uniques ?? []).find((y) => y.name === x.name) : null, hd = (y) => (y.uq ? y.name : (y.st?.want ?? []).slice().sort((a, c) => c.weight - a.weight).slice(0, 4).map((w) => `${T(STAT_LBL[w.stat] ?? w.stat)}${w.target ? ` ${w.target}+` : ""}`).join(", ")), rs = x.st?.runes ?? u?.runes, bl = E.filter((y) => y.tone === "none").length;
+    const sr = { bad: 0, none: 1, ok: 2, good: 3 }, x = E.find((y) => y.id === YH.slot) ?? [...E].sort((a, c) => sr[a.tone] - sr[c.tone])[0], want = x.st?.want?.slice().sort((a, c) => c.weight - a.weight) ?? [], u = x.uq ? (b.uniques ?? []).find((y) => y.name === x.name) : null, hd = (y) => (y.uq ? y.name : (y.st?.want ?? []).slice().sort((a, c) => c.weight - a.weight).slice(0, 4).map((w) => `${T(YOL.STAT_LBL[w.stat] ?? w.stat)}${w.target ? ` ${w.target}+` : ""}`).join(", ")), rs = x.st?.runes ?? u?.runes, bl = E.filter((y) => y.tone === "none").length;
     return `<div class="gy"><div><div class="raf">${E.map((y) => `<button data-slot="${esc(y.id)}" aria-pressed="${y.id === x.id}" data-ip="${esc(T(y.ad))}|${esc(hd(y))}"><span class="im">${yhImg(yhRes(y, !git))}</span><b>${esc(T(y.ad))}</b>${git ? `<span class="t13 y3">${T("sv {l}", { l: y.uq ? y.from : y.st?.from ?? 1 })}+</span>` : yhDrm(y.tone)}</button>`).join("")}</div></div>
       <section class="dt"><div class="bi">${yhImg(yhRes(x, !git))}</div><h2>${esc(T(x.ad))}</h2>${git ? `<p class="alt">${T("Seviye {l} hedefi", { l: t })}</p>` : `<p class="alt">${x.worn?.length ? `${T("Üstünde:")} <b>${x.worn.map((w) => esc(w.name)).join(" + ")}</b>` : T("Üstündekini bilmiyoruz")}</p><p class="dr">${yhDrm(x.tone)}</p><p class="tnt"><button class="dg${S.state.capture ? " ana" : ""}" data-id="capture" data-ip="${T("Taktığın her eşyada bir kez Ctrl+C")}|Ctrl+Alt+G">${S.state.capture ? T("Bitirdim") : bl ? T("Taktıklarımı kaydet ({n} bilinmiyor)", { n: bl }) : T("Taktıklarımı yenile")}</button></p>`}${x.stale && !git ? `<p class="odul uyari">${I("alert-fill", 18)}<span>${T("Ctrl+C ile bir kez daha tanıt")}</span></p>` : ""}
-        ${x.uq ? `<div class="usc2"><b>${esc(x.name)}</b>${unvan()}${x.later ? `<p>${T("{l}. seviyeden", { l: x.from })}, ${T("o zamana kadar elindekiyle devam")}</p>` : ""}${u?.why ? `<p>${esc(whyT(u.why))}</p>` : ""}</div>` : `<dl class="hd">${want.slice(0, 4).map((w) => `<dt>${w.target ? `${w.target}+` : I("add-line", 22)}</dt><dd>${esc(T(STAT_LBL[w.stat] ?? w.stat))}</dd>`).join("")}</dl>`}
-        ${rs?.length ? `<p class="rn1"><b>${T("Rünler")}</b> ${esc(runeTxt(rs))}</p>` : ""}<div class="sat">${x.uq ? yhMarket(`data-trade-unique="${esc(x.name)}"`, x.name, 1) : yhMarket(`data-trade-slot="${esc(x.key)}" data-title="${esc(T(SLOT_TR[x.key] ?? x.key))}"`, T(x.ad), 1)}</div></section></div>`;
+        ${x.uq ? `<div class="usc2"><b>${esc(x.name)}</b>${unvan()}${x.later ? `<p>${T("{l}. seviyeden", { l: x.from })}, ${T("o zamana kadar elindekiyle devam")}</p>` : ""}${u?.why ? `<p>${esc(whyT(u.why))}</p>` : ""}</div>` : `<dl class="hd">${want.slice(0, 4).map((w) => `<dt>${w.target ? `${w.target}+` : I("add-line", 22)}</dt><dd>${esc(T(YOL.STAT_LBL[w.stat] ?? w.stat))}</dd>`).join("")}</dl>`}
+        ${rs?.length ? `<p class="rn1"><b>${T("Rünler")}</b> ${esc(runeTxt(rs))}</p>` : ""}<div class="sat">${x.uq ? yhMarket(`data-trade-unique="${esc(x.name)}"`, x.name, 1) : yhMarket(`data-trade-slot="${esc(x.key)}" data-title="${esc(T(YOL.SLOT_TR[x.key] ?? x.ad ?? x.key))}"`, T(x.ad), 1)}</div></section></div>`;
   },
   uniq(b) {
     const t = YH.T, U = b.uniques ?? [], now = U.filter((u) => inR(u, t)).sort((a, c) => !!giyili(a) - !!giyili(c)), son = U.filter((u) => u.from > t && u.from <= t + 12);

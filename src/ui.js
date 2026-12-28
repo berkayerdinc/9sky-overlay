@@ -9,14 +9,13 @@ const loadTrades = async () => { TH = await sky.call("trade-history", TH_DAYS); 
 const FB = { name: localStorage.getItem("fbname") ?? "", email: localStorage.getItem("fbemail") ?? "", kind: "bug", message: "", shot: null, busy: false, error: "", sent: null };
 const loadInfo = async () => { INFO = await sky.call("app-info"); render(); LEAGUES = await sky.call("leagues").catch(() => null); render(); };
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const inR = (x, l) => (x.from ?? 1) <= l && l <= (x.to ?? 100);
+// The Yol Haritası's rules (yol.mjs, shared with 9SKY Vision), with this page's state. YOL is there before the first state comes.
+const inR = (x, l) => YOL.inR(x, l), setups = (b) => YOL.setups(b), stageNow = (b, l) => YOL.stageNow(b, l);
 const actOf = () => (S.area ? S.area.act : S.state.level >= 66 ? 7 : null);
 const sock = () => S.state.socketed ?? {};
 const ico = (name, cls = "i") => { const u = S.build?.icons?.[name]; return u ? `<img class="${cls}" src="${esc(u)}" alt="">` : ""; };
 const TITLES = { trades: "Ticaret", updates: "Güncellemeler", feedback: "Geri bildirim", security: "Güvenlik", price: "Fiyat", market: "Market", roadmap: "Yol Haritası", guide: "Ana Hikâye Rehberi", build: "Build", items: "Eşya", route: "Act Rotası", set: "Ayarlar" };
-const SLOT_TR = { wand: "Asa", focus: "Focus", staff: "Chiming Staff", body: "Gövde", helmet: "Kask", gloves: "Eldiven", boots: "Bot", ring: "Yüzük 1", ring2: "Yüzük 2", amulet: "Kolye", belt: "Kemer", jewel: "Jewel", flask: "Mana Flask", charm: "Charm" };
 
-const STAT_LBL = { dps: "DPS", attackAdds: "Attack Dmg", attackLevels: "+Attack / Melee", projectileLevels: "+Projectile", minionLevels: "+Minion", fireSpellLevels: "+Fire Spell", coldSpellLevels: "+Cold Spell", lightningSpellLevels: "+Lightning Spell", physSpellLevels: "+Physical Spell", fireDamage: "Fire Dmg", coldDamage: "Cold Dmg", lightningDamage: "Lightning Dmg", attackSpeed: "Attack Speed", critChance: "Crit", critDamage: "Crit Dmg", strength: "Str", dexterity: "Dex", chaosSpellLevels: "+Chaos Spell", spellLevels: "+tüm Spell", chaosLevels: "+Chaos beceri", moreSpellDamage: "more Spell Dmg", spellDamage: "Spell Dmg", chaosDamage: "Chaos Dmg", castSpeed: "Cast Speed", es: "ES", esFlat: "ES", esInc: "%ES", life: "Life", mana: "Mana", res: "direnç", allRes: "tüm direnç", chaosRes: "Chaos direnç", spirit: "Spirit", movementSpeed: "hareket", manaOnKill: "Kill'de Mana", decay: "Decay", intelligence: "Int", manaRegen: "Mana regen", witheredMagnitude: "Withered", skillDuration: "Süre", focusEs: "Focus ES", recovery: "Recovery", chargesUsed: "az şarj", charmDuration: "süre", critSpell: "Spell krit" };
 // Language: quest-journal steps carry an English original (text_en); PoB-imported unique notes are generated Turkish.
 const stepText = (s) => (S.state.lang === "en" && s.text_en) || s.text;
 const whyT = (s) => (S.state.lang === "en" ? String(s ?? "").replace(/^(.+): build'in planladığı unique\.$/, (_, l) => T("{slot}: build'in planladığı unique.", { slot: T(l) })) : s);
@@ -42,18 +41,6 @@ const priceCls = (p) => (!p || p.error ? "none" : !p.total || p.low == null ? "n
 const priceNote = (p) => T(priceCls(p) === "ok" ? "güvenilir" : priceCls(p) === "thin" ? "az ilan / kısmi eşleşme: tahmini" : "benzer ilan yok");
 
 /* ---------- gem setups by level ---------- */
-function setups(b) {
-  const lv = [...new Set(b.gems.flatMap((g) => [g.from, (g.to ?? 100) + 1]))].filter((x) => x <= 100).sort((a, c) => a - c);
-  const key = (g) => `${g.skill}|${g.supports.join(",")}`;
-  const out = []; let prev = [];
-  for (const l of lv) {
-    const cur = b.gems.filter((g) => inR(g, l));
-    if (!cur.length) continue;
-    out.push({ level: l, gems: cur, prev, added: cur.filter((g) => !prev.some((p) => p.skill === g.skill)), removed: prev.filter((p) => !cur.some((g) => g.skill === p.skill)), changed: cur.filter((g) => prev.some((p) => p.skill === g.skill && key(p) !== key(g))) });
-    prev = cur;
-  }
-  return out;
-}
 const supDiff = (g, prev) => { const p = prev.find((x) => x.skill === g.skill); return p ? { add: g.supports.filter((s) => !p.supports.includes(s)), rem: p.supports.filter((s) => !g.supports.includes(s)) } : { add: g.supports, rem: [] }; };
 const missing = (cur) => cur.flatMap((g) => [...(sock()[`${g.skill}|*`] ? [] : [g.skill]), ...g.supports.filter((s) => !sock()[`${g.skill}|${s}`]).map((s) => `${s} → ${g.skill}`)]);
 
@@ -116,59 +103,11 @@ function itemCard(v) {
     ${v.slot && !S.state.capture ? `<div class="lines"><button class="btn" id="pin">${T("Bunu taktım, kaydet")}</button></div>` : ""}</div>`;
 }
 
-// The stage the player's level is in (from–to); builds made before stage ranges: the first stage at or above it.
 /** " · Set 2": the weapon set a gem is used from at this level, only when the build says so ("Set 1" stood on every gem before). */
 const setAd = (g, l) => { const s = g.sets ? g.sets.find((x) => x.from <= l && l <= x.to)?.set : g.set; return s ? `Set ${esc(String(s))}` : ""; };
-function stageNow(b, l) { const st = b.treeStages ?? []; return st.find((s) => s.from != null && s.from <= l && l <= s.to) ?? st.find((s) => s.from == null && s.level >= l) ?? st.at(-1); }
 function checks(prefix, items) { return items.map((t, i) => { const k = `${prefix}:${i}`, d = S.state.done[k]; return `<label class="check${d ? " done" : ""}"><input type="checkbox" data-k="${k}"${d ? " checked" : ""}><span>${esc(t)}</span></label>`; }).join(""); }
 
 
-/* ---------- Yol Haritası: where am I, what to do, wear and buy, what comes next ---------- */
-// Ascendancy trials by order (the usual campaign point for each).
-const TRIALS = [{ lv: 22, where: "Act 2 · Trial of the Sekhemas ya da Act 3 · Trial of Chaos" }, { lv: 38, where: "Act 3 sonu · ikinci deneme" }, { lv: 60, where: "Ana hikâye sonu · üçüncü deneme" }, { lv: 75, where: "Endgame · dördüncü deneme" }];
-function slotState(s, l) {
-  const st = s.stages.find((x) => inR(x, l)) ?? s.stages.filter((x) => (x.to ?? 100) < l).at(-1) ?? s.stages[0];
-  const P = S.state.pinned;
-  // Two ring slots (Yüzük 1 / Yüzük 2), each judged with its own ring. Builds made before had one "ring" slot for both.
-  const oneRing = s.slot === "ring" && !(S.build?.slots ?? []).some((x) => x.slot === "ring2");
-  const worn = oneRing ? [P.ring, P.ring2].filter(Boolean) : P[s.slot] ? [P[s.slot]] : [];
-  // A record saved before 0.7.2 has no text to score again: it counts as unknown until it is copied once more.
-  const stale = worn.some((w) => w.stale);
-  // A worn unique has no points against the slot's stat targets: the player chose it (often what the guide wants).
-  const scored = worn.filter((w) => !w.unique && w.score != null), plain = worn.some((w) => !w.unique && w.score == null); // plain: worn, but the guide sets no target for it
-  const score = scored.length && !stale ? Math.min(...scored.map((w) => w.score ?? 0)) : null;
-  const tone = plain && !stale ? "ok" : worn.length && !scored.length && !stale ? "good" : score == null ? "none" : score >= st.good ? "good" : score >= st.ok ? "ok" : "bad";
-  return { st, worn, score, tone, stale };
-}
-/*
- * Slots the build fills with a unique (build.gear, from its PoB: both rings, belt, flasks…), for "Ne takmalıyım" next to
- * the rare slot targets. Slot targets only come from rare items, so a build planned in uniques listed no slot at all, and
- * Solerai's Radiance (Radiant Grief leveling: in the PoB from 16, wearable from 45) showed nowhere until level 33.
- * Per slot: the unique planned at this level, else the next one; a slot with a rare target at this level keeps that row.
- * Builds made before importer rev 5 have no gear: their uniques' own slots stand in.
- */
-const SLOT_ORDER = ["weapon", "offhand", "weapon2", "offhand2", "helmet", "body", "gloves", "boots", "belt", "amulet", "ring", "ring2", "flask", "charm"];
-function gearRows(b, l) {
-  const gear = b.gear ?? (b.uniques ?? []).filter((u) => u.slot).map((u) => ({ slot: u.slot, label: SLOT_TR[u.slot] ?? u.slot, name: u.name, from: u.from, to: u.to }));
-  const rare = new Set(b.slots.filter((s) => s.stages.some((x) => inR(x, l))).map((s) => s.slot));
-  const P = S.state.pinned ?? {}, out = [];
-  for (const key of [...new Set(gear.map((g) => g.slot))]) {
-    if (rare.has(key)) continue;
-    const mine = gear.filter((g) => g.slot === key && (g.to ?? 100) >= l).sort((a, c) => a.from - c.from);
-    // Flasks and charms have several slots under one key: every one planned now is listed. Nothing planned now: the next
-    // one if its PoB stage starts within 12 levels (as "Yakında"), not a level-91 amulet at level 20.
-    const now = mine.filter((x) => inR(x, l));
-    const pick = now.length ? (key === "flask" || key === "charm" ? now : now.slice(0, 1)) : mine.filter((x) => x.from <= l + 12).slice(0, 1);
-    for (const g of pick) {
-      // The level it can be worn from: the guide's for this unique (its level requirement), else the PoB stage's.
-      const u = (b.uniques ?? []).find((x) => x.name === g.name);
-      const from = Math.max(g.from ?? 1, u?.from ?? 1);
-      const w = P[key] ?? null, has = w?.name?.toLowerCase() === g.name.toLowerCase();
-      out.push({ key, label: g.label, name: g.name, from, later: from > l, worn: w ? [w] : [], tone: has ? "good" : w && !w.stale ? (from > l ? "good" : "ok") : "none", stale: !!w?.stale });
-    }
-  }
-  return out;
-}
 /* ---------- shared bits (Item info, Trades): login line, advice box ---------- */
 const ago = (iso) => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 60 ? T("{n} dk", { n: m }) : m < 1440 ? T("{n} sa", { n: Math.round(m / 60) }) : T("{n} g", { n: Math.round(m / 1440) }); };
 // Same as trade.fmt: cheap amounts keep two significant digits instead of reading "0 ex".
@@ -271,7 +210,7 @@ const views = {
 };
 
 function render() {
-  if (!S) return;
+  if (!S || !globalThis.YOL) return; // the shared rules load with the page; main sends the state again once it is up
   applyStatic();
   header();
   if (S.state.collapsed) return; // only the strip is on screen
@@ -398,6 +337,7 @@ sky.on("state", async (d) => {
   if (!refolded && S.state.collapsed) { refolded = true; S = await sky.call("collapse", true, SERIT_H); render(); }
 });
 sky.on("judged", (v) => { last = v; epIzle(v); if (!EP.kay) EP.sec = null; if (tab === "guide" || tab === "items") render(); });
+sky.on("line", (l) => { SIRA = l; if (tab === "items") render(); }); sky.call("line").then((l) => { SIRA = l ?? []; });
 sky.on("go-tab", (t) => go(t));
 sky.on("trade-history", () => { if (tab === "trades") loadTrades(); });
 sky.on("update", (u) => { INFO = { ...INFO, update: u }; header(); if (S && !S.state.collapsed && (tab === "updates" || tab === "set")) render(); });

@@ -1,6 +1,166 @@
 {
   "versions": [
     {
+      "version": "1.0.13",
+      "date": "2026-12-28",
+      "notes": {
+        "tr": [
+          "Ritual'dan ya da stash'ten 20-30 eşyayı durmadan kopyala: hepsi sıraya girer, hiçbiri atlanmaz. Fiyatlar arkada aranır ve Eşyalar sayfasındaki Son fiyatlar listesine düşer.",
+          "Fiyat kartındaki geri sayım kalktı. Fiyatı sırada olan eşyada güçlü yanlarını, unique'te piyasadaki kopyaların fiyatını hemen görürsün.",
+          "Trade sitesinin tanıdığı hakkı artık neredeyse sonuna kadar kullanıyoruz: 20 eşyanın fiyatı yaklaşık 1 dakika 15 saniyede tamamlanır. Site 5 dakikada en çok 30 aramaya izin verdiği için fazlası sırada bekler.",
+          "Markette ara, eşyanın bütün satırları açık gelir. İstemediğin satırı kapatıp aramayı genişletirsin.",
+          "Rehberdeki Markette ara, rehberin planladığı eşyanın satırlarıyla arıyor; bulamazsa adım adım genişletiyor.",
+          "Kart, rehberin o eşyaya hangi rune'ları taktığını söylüyor.",
+          "Son fiyatlar listesi 10 yerine 40 eşyayı tutuyor."
+        ],
+        "en": [
+          "Copy 20-30 items from a ritual or your stash without stopping: all of them join a line and none is skipped. Prices are looked up in the background and land in Recent prices on the Items page.",
+          "The countdown on the price card is gone. While an item waits you see its strong points at once, and for a unique what its copies go for.",
+          "We now use almost all of what the trade site allows: 20 items are priced in about 1 minute 15 seconds. The site allows 30 searches in 5 minutes, so anything beyond that waits in line.",
+          "Search market opens with every line of the item ticked. Untick what you don't care about to widen the search.",
+          "Search market from a guide looks for the lines of the item the guide plans, and widens step by step when nobody sells it.",
+          "The card says which runes the guide puts in that item.",
+          "Recent prices keeps 40 items instead of 10."
+        ]
+      }
+    },
+    {
+      "version": "1.0.12",
+      "date": "2026-12-28",
+      "notes": {
+        "tr": [
+          "Düzeltildi: Çok arama yapınca Market \"339 dakika sonra yeniden açılır\" diyerek saatlerce kilitlenebiliyordu. Bu bekleme trade sitesinden değil, bizim hatamızdan geliyordu.",
+          "Resmi trade sitesi bir internet bağlantısına 6 saatte 600 arama hakkı veriyor. Biz son 60 aramayı boşuna kilitliyorduk, artık onları da kullanabiliyorsun.",
+          "Arka arkaya fiyat bakarken daha az beklersin: uzun kullanımda dakikada 3 yerine 4-5 eşyaya bakabiliyorsun. Hâlâ kısa bir ara olabilir, çünkü site 5 dakikada en çok 30 aramaya izin veriyor ve aşanı 30 dakika engelliyor.",
+          "Yalnızca son 10 arama aralıklı gidiyor. Bizim koyduğumuz bir ara artık hiçbir zaman 10 dakikayı geçmez.",
+          "İkinci silah setinin aramasında sekme adı artık düzgün yazıyor."
+        ],
+        "en": [
+          "Fixed: after many searches the Market could lock for hours (\"opens again in 339 minutes\"). That wait didn't come from the trade site, it was our mistake.",
+          "The official trade site gives one internet connection 600 searches in 6 hours. We locked the last 60 for no reason; you can use them now.",
+          "Less waiting when you check prices back to back: 4-5 items a minute over a long session instead of 3. A short pause can still come, because the site allows 30 searches in 5 minutes and blocks you for 30 minutes if you go over.",
+          "Only the last 10 searches are spaced out. A pause of ours is never longer than 10 minutes.",
+          "The tab for your second weapon set's search now has its proper name."
+        ]
+      }
+    },
+    {
+      "version": "1.0.11",
+      "date": "2026-12-28",
+      "notes": {
+        "tr": [
+          "10 DAKİKALIK ENGEL SORUNUNU AŞTIK. Eskiden arka arkaya 7-8 eşyaya bakınca resmi trade sitesi seni 10 dakika engelleyebiliyordu. Bu sürümü yayınlamadan önce 216 kez eşya fiyatına baktık: 10 dakikalık engel bir kez bile gelmedi.",
+          "En zorlu denemede 30 eşyayı 7 dakikada arka arkaya kopyaladık. Sonuç aynı: 0 engel.",
+          "Hiç beklemeyecek miyim? Yaklaşık 15 eşyaya ara vermeden bakabilirsin. Çok hızlı devam edersen kart kısa bir ara verip geri sayar: çoğunlukla 20 saniyeden az, nadiren 1 dakikayı biraz geçer. Bu, 10 dakikalık engel değil; onu önleyen kısa mola. O sırada \"Canlı ilanları hemen gör\" düğmesi aynı aramayı resmi trade sitesinde, oyunun üstünde açar.",
+          "10 dakikalık engeli yine de görürsen geri bildirimden bize yaz, hemen bakalım.",
+          "Her eşya artık kendi dengiyle fiyatlanıyor: önce aynı satırları ve aynı değerleri taşıyan ilanlar aranıyor. Pahalı eşyan, kendinden zayıf ucuz ilanlar yüzünden ucuz görünmüyor.",
+          "Silahlar toplam DPS ve crit ile, zırhlar savunma değerleriyle kıyaslanıyor. Sceptre'daki \"Allies in your Presence\" satırları, kemerdeki charm slotu ve jewel'in bütün satırları da fiyata giriyor.",
+          "Loreweave gibi kopyadan kopyaya değişen unique'ler, onları değerli yapan satırla aranıyor.",
+          "Magic ve normal eşyalarda item level hesaba katılıyor: yüksek item level'lı bir base artık düşük olanlarla kıyaslanmıyor.",
+          "Eşyanın dengi yoksa kart kesin fiyat uydurmuyor: \"en az\" diyor ya da benzerlerini aramayı öneriyor."
+        ],
+        "en": [
+          "WE GOT PAST THE 10-MINUTE BLOCK. Before, checking 7 or 8 items in a row could make the official trade site block you for 10 minutes. Before releasing this version we priced items 216 times: the 10-minute block didn't come once.",
+          "In the hardest test we copied 30 items back to back in 7 minutes. Same result: 0 blocks.",
+          "Will I never wait? You can check about 15 items without a pause. If you keep going very fast, the card takes a short break and counts down: usually under 20 seconds, rarely a little over a minute. That is not the 10-minute block; it is the short break that prevents it. Meanwhile \"See live listings now\" opens the same search on the official trade site, over the game.",
+          "If you still see the 10-minute block, tell us through feedback and we'll look into it right away.",
+          "Every item is now priced against its equals: listings with the same lines and the same values are searched first. An expensive item no longer looks cheap because of weaker, cheaper listings.",
+          "Weapons are compared by total DPS and crit, armour by its defences. A sceptre's \"Allies in your Presence\" lines, a belt's charm slots and every line of a jewel count toward the price too.",
+          "Uniques that differ from copy to copy, such as Loreweave, are searched by the line that makes them valuable.",
+          "Item level counts on magic and normal items: a high item level base is no longer compared with low ones.",
+          "When nothing equal is listed, the card doesn't make up a firm price: it says \"at least\" or offers to search for similar items."
+        ]
+      }
+    },
+    {
+      "version": "1.0.10",
+      "date": "2026-12-27",
+      "notes": {
+        "tr": [
+          "Fiyat bakarken uzun bekleme kalktı. Art arda yaklaşık 8 eşyaya bakabilirsin; sonra dakikalarca durmak yerine eşya başına kısa bir ara veriliyor.",
+          "Rare eşyaların hepsinin fiyatı aranıyor. Hakkın azaldı diye atlanan eşya yok.",
+          "Beklerken kart nedenini açıkça yazıyor: Path of Exile'ın resmi trade sitesi seni 10 dakika engellemesin diye.",
+          "Aynısı satılmayan eşyada \"Benzerlerini ara\" düğmesi, benzerlerin kaça gittiğini gösteriyor."
+        ],
+        "en": [
+          "No more long waits when you check prices. You can check about 8 items in a row; after that there is a short pause per item instead of several minutes.",
+          "Every rare item is priced. None are skipped because your searches run low.",
+          "While you wait, the card says why: so Path of Exile's official trade site doesn't block you for 10 minutes.",
+          "When nobody sells the exact item, \"Search similar items\" shows what similar ones sell for."
+        ]
+      }
+    },
+    {
+      "version": "1.0.9",
+      "date": "2026-12-27",
+      "notes": {
+        "tr": [
+          "Unique'ler artık takabileceğin seviyeden itibaren gösteriliyor. 1.0 birçok unique'in seviyesini yükseltmişti, uygulama hâlâ eskisini yazıyordu (Meginord's Girdle: 1 yerine 40).",
+          "31 build'in ilk aşamalarında, o seviyede takılamayan unique'lerin yerine takabileceğin eşyalar geldi.",
+          "Bir build'i silince aşamaları oyundaki Build Planner'dan da siliniyor. Bir karakterinde seçili olan aşama kalır."
+        ],
+        "en": [
+          "Uniques are now shown from the level you can wear them. 1.0 raised the level of many uniques and the app still had the old numbers (Meginord's Girdle: 40, not 1).",
+          "In the early stages of 31 builds, uniques you couldn't wear yet are replaced with items you can.",
+          "Deleting a build now removes its stages from the game's Build Planner too. A stage one of your characters has selected stays."
+        ]
+      }
+    },
+    {
+      "version": "1.0.8",
+      "date": "2026-12-27",
+      "notes": {
+        "tr": [
+          "Build'i oyuna gönderince bazı gem'ler görünmüyordu. Artık Build Planner'da seçtiğin aşamanın gem'leri her seviyede çıkıyor. Daha önce gönderdiysen build'i bir kez daha oyuna gönder.",
+          "Summon Squire'ın ve Blasphemy'nin içine takılacak gem'ler de oyuna gidiyor. Yakaladığın canavar için kesmen gereken Tame Beast de listede.",
+          "Ice Shot Deadeye ve Explosive Grenade Amazon build'lerinde aşamalar artık doğru seviyede açılıyor.",
+          "Plan iki elli silahın yanında kalkan ya da Sceptre taşıyorsa eşya kartı artık \"takılmaz\" demiyor."
+        ],
+        "en": [
+          "Some gems didn't show up after you sent a build to the game. The stage you pick in the Build Planner now shows its gems at any level. If you sent a build before, send it to the game once more.",
+          "Gems that go inside Summon Squire and Blasphemy now reach the game too, and so does Tame Beast, the gem you cut for a beast you want to catch.",
+          "The stages of the Ice Shot Deadeye and Explosive Grenade Amazon builds now open at the right levels.",
+          "When the plan holds a shield or a Sceptre beside a two-handed weapon, the item card no longer says it can't be worn."
+        ]
+      }
+    },
+    {
+      "version": "1.0.7",
+      "date": "2026-12-27",
+      "notes": {
+        "tr": [
+          "Overlay'i açmadan önce kopyaladığın eşya artık Ctrl+C ile okunuyor. Önceden aynı eşyayı yeniden kopyalasan da kart açılmıyordu.",
+          "Prayers for Rain gibi, \"Energy Shield Recharge\" satırı olan eşyaların statları artık tam okunuyor. Fiyatı da kendi statlarına göre aranıyor."
+        ],
+        "en": [
+          "An item you copied before opening the overlay is now read when you press Ctrl+C. Before, the card didn't open even if you copied the same item again.",
+          "Items with an \"Energy Shield Recharge\" line, such as Prayers for Rain, are now read in full, and their price is searched by their own stats."
+        ]
+      }
+    },
+    {
+      "version": "1.0.6",
+      "date": "2026-12-26",
+      "notes": {
+        "tr": [
+          "Art arda fiyat bakarken 10 dakika bekleme sorunu düzeltildi. Sınırı trade sitesi koyuyor; uygulama artık bu sınıra daha dikkatli uyuyor, böylece uzun beklemeye çok daha seyrek düşersin.",
+          "Ctrl+C kartında, trade sitesinin sınırına göre kaç sorgu hakkın kaldığını görüyorsun. Hak bitince kart geri sayar, süre dolunca fiyatı kendisi getirir.",
+          "Hakkın azaldığında benzer eşyalar kendiliğinden aranmaz. İstersen karttaki \"Benzerlerini ara\" düğmesine basarsın.",
+          "Mobalytics'ten indirdiğin build dosyalarında eşyalar artık okunuyor: \"Ne takmalıyım\" bölümünde her slotun hedef statlarını görür, aynı statlarla Market'te ararsın. Daha önce eklediğin dosyayı bir kez daha içe aktar.",
+          "Witch, Huntress, Duelist, Shadow, Druid ve Abyssal Lich'te bazı pasiflerin adı yanlış görünüyordu. Artık kendi sınıfının pasiflerini görüyorsun.",
+          "Supporting Fire kullanan Tactician build'leri içe aktarılınca bu skill artık kaybolmuyor."
+        ],
+        "en": [
+          "Fixed the 10-minute wait after several price checks in a row. The trade site sets this limit; the app now keeps to it more carefully, so long waits should be much rarer.",
+          "The Ctrl+C card shows how many searches you have left under the trade site's limit. When they run out, the card counts down and gets the price by itself.",
+          "When you are running low, similar items aren't searched automatically. Press \"Search similar items\" on the card if you want them.",
+          "Items in build files from Mobalytics are now read: \"What to wear\" shows the target stats for each slot, and you can search the Market with them. Import a file you added earlier once more.",
+          "Some passives had the wrong name for Witch, Huntress, Duelist, Shadow, Druid and Abyssal Lich. You now see your own class's passives.",
+          "Tactician builds with Supporting Fire no longer lose that skill when you import them."
+        ]
+      }
+    },
+    {
       "version": "1.0.5",
       "date": "2026-12-25",
       "notes": {

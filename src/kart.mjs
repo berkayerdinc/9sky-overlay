@@ -51,7 +51,7 @@ export function karar(v, T) {
 }
 
 /** What the price was compared with, in one sentence ("" when there is nothing to say). */
-export const NEYE = (p, T) => p.foil ? T("Foil unique: yalnızca foil ilanlarla karşılaştırıldı.") : p.byHand ? T("Senin seçtiğin satırlara göre.") : p.basis === "rolls" ? T("Rolları buna yakın (±%15) ilanlara göre.") : p.basis === "near" ? T("Rollarının çoğu buna yakın ilanlara göre (hepsi birebir değil).") : p.basis === "name" ? T("Bu rollara yakın ilan az: aynı unique'in bütün kopyalarına göre. İyi roll'lu olan çok daha pahalı olabilir.") : p.basis === "similar" && p.min ? T("Güçlü mod'larından biri eksik olan eşyalara göre: seninki daha pahalıya gidebilir.") : p.basis === "similar" ? T("Birebir aynısı az: aynı mod'ların çoğu, roll'ları biraz düşük ya da yüksek eşyalara göre.") : p.basis === "core" ? T("Bu mod'larla ilan yok: aynı tabanda en önemli 2 mod'u taşıyan eşyalara göre.") : p.basis === "floor" && p.unique ? T("Bu roll'larla ilan yok: diğer kopyaların fiyatı yalnızca alt sınır. Seninki çok daha değerli olabilir.") : p.basis === "floor" ? T("Bu mod'larla ilan yok: aynı tabanın mod'suz fiyatı. Senin eşyan bundan pahalı.") : p.basis === "base" ? T("Aramaya uygun mod'u yok: yalnızca aynı türdeki eşyalara göre. Gerçek değeri farklı olabilir.") : p.missing?.length && !p.unique ? (p.missing.length === 1 ? T("1 mod aramaya girmedi: fiyat eksik olabilir.") : T("{n} mod aramaya girmedi: fiyat eksik olabilir.", { n: p.missing.length })) : "";
+export const NEYE = (p, T) => p.foil ? T("Foil unique: yalnızca foil ilanlarla karşılaştırıldı.") : p.byHand ? T("Senin seçtiğin satırlara göre.") : p.basis === "rolls" ? T("Rolları buna yakın (±%15) ilanlara göre.") : p.basis === "near" ? T("Rollarının çoğu buna yakın ilanlara göre (hepsi birebir değil).") : p.basis === "name" ? T("Bu rollara yakın ilan az: aynı unique'in bütün kopyalarına göre. İyi roll'lu olan çok daha pahalı olabilir.") : p.basis === "similar" && p.min ? T("Güçlü mod'larından biri eksik olan eşyalara göre: seninki daha pahalıya gidebilir.") : p.basis === "similar" ? T("Birebir aynısı az: aynı mod'ların çoğu, roll'ları biraz düşük ya da yüksek eşyalara göre.") : p.basis === "core" ? T("Bu kadar güçlü ilan yok: fiyat daha zayıf eşyalardan geliyor, seninki daha pahalı olabilir.") : p.basis === "floor" && p.unique ? T("Bu roll'larla ilan yok: diğer kopyaların fiyatı yalnızca alt sınır. Seninki çok daha değerli olabilir.") : p.basis === "floor" ? T("Bu mod'larla ilan yok: aynı tabanın mod'suz fiyatı. Senin eşyan bundan pahalı.") : p.basis === "base" ? T("Aramaya uygun mod'u yok: yalnızca aynı türdeki eşyalara göre. Gerçek değeri farklı olabilir.") : p.missing?.length && !p.unique ? (p.missing.length === 1 ? T("1 mod aramaya girmedi: fiyat eksik olabilir.") : T("{n} mod aramaya girmedi: fiyat eksik olabilir.", { n: p.missing.length })) : "";
 
 /**
  * The value table of a priced item (trade.mjs valueOf) as rows, amounts in divine:
@@ -109,8 +109,6 @@ export function takas(p, T) {
   };
   return [1, ...(p.stack > 1 ? [p.stack] : [])].map((count) => ({ count, label: count > 1 ? T("Elindeki {n} adet", { n: count }) : T("1 adet"), amounts: at(count) })).filter((r) => r.amounts.length);
 }
-/** The trade search was left out to save requests (price() → skipped). */
-export const skippedPrice = (L) => ({ note: L("Üst seviye mod'u yok. Trade sitesindeki arama hakkın azaldığı için fiyatı aranmadı; merak edersen Markette ara.", "It has no top-tier mod. Your trade site searches are running low, so its price wasn't looked up; use Search market if you want it."), weak: true });
 /** A price as text ("3.2 div"; a stack: "0.02 ex · 7× = 0.14 ex"). */
 export function fmtPrice(p, { trade, L }) {
   if (p.kind === "ninja") {
@@ -285,8 +283,11 @@ export const KART_EN = {
   "Benzer ilan yok": "No similar listings",
   "Bu, değersiz demek değil. En az önemsediğin satırın işaretini kaldır, yeniden fiyatla.": "That doesn't mean it's worthless. Untick the line you care about least and price it again.",
   "sonra": "to go",
-  "Trade sitesinin istek sınırı doldu": "The trade site's request limit is reached",
-  "Süre dolunca fiyatı kendisi gelir, bir şey yapma. Kart kapanırsa Eşyalar sayfasında görürsün.": "The price comes by itself when the time is up, nothing to do. If the card closes, find it on the Items page.",
+  "Path of Exile'ın resmi trade sitesi seni 10 dakika engellemesin diye kısa bir ara": "A short pause so Path of Exile's official trade site doesn't block you for 10 minutes",
+  "Path of Exile'ın resmi trade sitesi aramalarını geçici olarak engelledi": "Path of Exile's official trade site is refusing your searches for now",
+  "Beklemek zorunda değilsin: aynı arama resmi trade sitesinin kendi penceresinde, oyunun üstünde açılır. Beklersen fiyat buraya kendisi gelir.": "You don't have to wait: the same search opens on the official trade site, over the game. If you do wait, the price appears here by itself.",
+  "Süre dolunca fiyatı kendisi gelir, bir şey yapma.": "The price comes by itself when the time is up, nothing to do.",
+  "Canlı ilanları hemen gör": "See live listings now",
   "Fiyat şimdi aranıyor.": "Looking up the price now.",
   "7 günde": "in 7 days",
   "Saatte {n} divine değerinde el değiştiriyor.": "{n} divine worth changes hands per hour.",
@@ -315,7 +316,7 @@ export const KART_EN = {
   "Bu rollara yakın ilan az: aynı unique'in bütün kopyalarına göre. İyi roll'lu olan çok daha pahalı olabilir.": "Few listings near these rolls: based on every copy of this unique. A well-rolled one can cost far more.",
   "Güçlü mod'larından biri eksik olan eşyalara göre: seninki daha pahalıya gidebilir.": "From items without one of its strong mods: yours can sell for more.",
   "Birebir aynısı az: aynı mod'ların çoğu, roll'ları biraz düşük ya da yüksek eşyalara göre.": "Few exact matches: based on items with most of the same mods at somewhat lower or higher rolls.",
-  "Bu mod'larla ilan yok: aynı tabanda en önemli 2 mod'u taşıyan eşyalara göre.": "Nothing listed with these mods: from items on the same base with its 2 key mods.",
+  "Bu kadar güçlü ilan yok: fiyat daha zayıf eşyalardan geliyor, seninki daha pahalı olabilir.": "Nothing this strong is listed: the price comes from weaker items, yours may be worth more.",
   "Bu roll'larla ilan yok: diğer kopyaların fiyatı yalnızca alt sınır. Seninki çok daha değerli olabilir.": "Nothing listed with these rolls: the other copies' price is only a floor. Yours can be worth far more.",
   "Bu mod'larla ilan yok: aynı tabanın mod'suz fiyatı. Senin eşyan bundan pahalı.": "Nothing listed with these mods: the bare base price. Your item is worth more.",
   "Aramaya uygun mod'u yok: yalnızca aynı türdeki eşyalara göre. Gerçek değeri farklı olabilir.": "No mod worth searching: compared with items of the same kind only. Its real value may differ.",

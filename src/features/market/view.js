@@ -51,14 +51,17 @@
   async function run(t = tabObj()) {
     if (!t) return;
     if (locked()) return render();
+    if (!t.keep) t.widened = false; // the player's own search: no longer the guide's wider one
+    t.keep = false;
     const seq = (t.seq = (t.seq ?? 0) + 1);
     t.busy = true; t.err = null; t.started = Date.now(); render(); tickBusy();
     const r = await withTimeout(sky.call("market:search", t.model));
     if (t.seq !== seq) return;
     t.busy = false;
-    if (r?.retryAt) { t.err = null; showLimit(r.retryAt); }
+    if (r?.retryAt) { t.err = null; M.limitOwn = r.own; showLimit(r.retryAt); }
     else if (r?.error) t.err = r.error;
-    else { t.res = r; t.done = { at: Date.now(), ms: Date.now() - t.started }; if (r.value) t.value = { value: r.value, exaltPerDiv: r.exaltPerDiv }; else if (t.value?.value?.search) t.value = null; }
+    else if (t.wider?.length && (r.total ?? r.listings?.length ?? 0) < 3) { t.model = t.wider.shift(); t.widened = t.keep = true; return run(t); }
+    else { t.wider = null; t.res = r; t.done = { at: Date.now(), ms: Date.now() - t.started }; if (r.value) t.value = { value: r.value, exaltPerDiv: r.exaltPerDiv }; else if (t.value?.value?.search) t.value = null; }
     persist(); render();
   }
   // The "Searching… N s" counter ticks without redrawing the page.
@@ -98,6 +101,8 @@
     else { newTab(o.model, title); if (M.tabs.length > 8) { M.tabs.shift(); M.cur = M.tabs.length - 1; } }
     // Opened from a Ctrl+C item: its value row (four prices) sits above the listings.
     tabObj().value = o.price ?? null;
+    // From a guide's slot: a second, wider search for when hardly anyone sells what the guide plans.
+    tabObj().wider = o.wider ?? null; tabObj().widened = false;
     if (o.auto) run();
   }
 
@@ -136,7 +141,7 @@
     if (tab === "market") render();
     tick();
   }
-  const limitBox = () => (locked() ? `<section class="mbos mk-limit" role="status"><b class="uy">${I("alert-fill", 22)}${T("Trade sitesinin istek sınırı doldu")}</b><p class="num">${T("Arama {t} sonra yeniden açılır.", { t: "<b>…</b>" })}</p><div class="gs"><i></i></div></section>` : "");
+  const limitBox = () => (locked() ? `<section class="mbos mk-limit" role="status"><b class="uy">${I("alert-fill", 22)}${T(M.limitOwn ? "Path of Exile'ın resmi trade sitesi seni 10 dakika engellemesin diye kısa bir ara" : "Path of Exile'ın resmi trade sitesi aramalarını geçici olarak engelledi")}</b><p class="num">${T("Arama {t} sonra yeniden açılır.", { t: "<b>…</b>" })}</p><div class="gs"><i></i></div></section>` : "");
   const locked = () => M.limitAt > Date.now();
 
   /* ---------- a listing: the game's item window, the seller strip under it; or one line in the list ---------- */
@@ -224,7 +229,7 @@
     const u = v.unit?.cur === "chaos" && v.sell && v.sell.quick * v.unit.perDiv >= 1 ? v.unit : null, a = (d) => (u ? curText(esc(`${Math.max(1, Math.round(d * u.perDiv))} chaos`), 18) : m(d)), y = (d) => (u ? `<small>≈ ${m(d)}</small>` : "");
     if (v.sell && !v.floor) o.push(`<div class="on"><dt>${T("Önerilen satış")}</dt><dd><span>${T("Hızlı")}</span><b class="ys">${a(v.sell.quick)}</b>${y(v.sell.quick)}</dd>${v.sell.patient ? `<dd><span>${T("Sabırlı")}</span><b>${a(v.sell.patient)}</b>${y(v.sell.patient)}</dd>` : "<dd></dd>"}</div>`);
     const tip = v.floor && p.unique ? T("Bu roll'larla ilan yok: ucuza satma. Sitede yalnızca fiyatı belirleyen satırı arayıp en yakın ilanlara bak, yüksek başla ve satılmazsa düşür.")
-      : v.floor ? T("Bu mod'larla ilan yok. Aynı tabanın mod'suz fiyatı alt sınır: senin eşyan bundan pahalı satılmalı. Alt sınırın birkaç katından başla, 1 günde satılmazsa düşür.")
+      : v.floor ? T("Bu kadar güçlü ilan yok, bulunanlar daha zayıf: bu fiyat alt sınır. Birkaç katından başla, 1 günde satılmazsa düşür.")
       : !v.exact && v.similar ? T("Birebir aynısı yok: benzerlerin orta fiyatı tahmin. Sabırlı fiyatla listele, satılmazsa hızlı fiyata in.") : "";
     return `<section class="mdg"><h2>${T(v.search ? "Bu aramaya göre değer" : "Senin eşyanın değeri")}</h2><dl class="dgr num">${o.join("")}</dl>${u ? `<p class="mdt">${curIco("chaos", 18)}<span>${T("Benzer eşyaların satıcılarının %{p}'i chaos istiyor: ilanını chaos ile gir.", { p: u.share })}</span></p>` : ""}${tip ? `<p class="mdt">${I("information-line", 18)}<span>${tip}</span></p>` : ""}</section>`;
   }
@@ -305,7 +310,7 @@
     if (t.err) return errBox(t.err, "mk-run3");
     if (t.busy && !r) return `<div class="isk"></div><div class="isk"></div>`;
     if (!r) return `<p class="mbos">${T("Bir eşya adı yaz ya da filtreleri seç, sonra Ara. Oyunda Ctrl+C yaptığın eşya için Ctrl+C penceresindeki \"Markette ara\" bu sekmeyi o eşyanın bütün statlarıyla doldurur.")}</p>`;
-    const cut = r.simplified ? `<section class="mbos"><p>${T("Bu arama trade sitesine göre fazla karmaşık: bazı satırlar aramaya katılmadı. Tamamını, giriş yaparak sitede açabilirsin.")}</p><button class="dg" id="mk-fullsite">${T("Sitede aç")}${I("external-link-line", 16)}</button></section>` : "";
+    const cut = (t.widened && r.listings.length ? `<p class="y2">${T("Rehberdeki eşyaya yakın ilan yok denecek kadar az. Aynı ana satırları taşıyan, biraz daha zayıf ilanları gösteriyoruz.")}</p>` : "") + (r.simplified ? `<section class="mbos"><p>${T("Bu arama trade sitesine göre fazla karmaşık: bazı satırlar aramaya katılmadı. Tamamını, giriş yaparak sitede açabilirsin.")}</p><button class="dg" id="mk-fullsite">${T("Sitede aç")}${I("external-link-line", 16)}</button></section>` : "");
     if (!r.listings.length) return `${cut}<section class="mbos"><b class="uy">${I("search-line", 22)}${T("İlan yok")}</b><p>${T("Filtrelerden bazılarını kapatıp tekrar ara.")}${canLoosen(m) ? ` ${T("Ya da alt sınırları biraz düşür: benzer eşyaların fiyatı görünür. Fiyat biçerken en yakın ilanların biraz üstünü düşün.")}` : ""}</p>${canLoosen(m) ? `<button class="dg ana" id="mk-loose">${T("En düşük değerleri %15 indir ve ara")}</button>` : ""}</section>`;
     return `${cut}<ul class="${M.compact ? "mll" : "mls"}${t.busy ? " mk-stale" : ""}">${r.listings.map(M.compact ? satir : kart).join("")}</ul>${r.listings.length < Math.min(r.total, r.ids.length) ? `<button class="dg mk-more" id="mk-more"${t.moreBusy ? ' disabled aria-busy="true"' : ""}>${t.moreBusy ? T("Yükleniyor…") : T("10 ilan daha")}</button>` : ""}`;
   }
@@ -498,7 +503,8 @@
     render();
   });
   Object.assign(EN, {
-    "Trade sitesinin istek sınırı doldu": "The trade site's request limit is reached", "Arama {t} sonra yeniden açılır.": "Search reopens in {t}.", "Takas ücreti": "Trade fee", "eşya sv {n}": "item lv {n}", "Hızlı": "Quick", "Sabırlı": "Patient", "Stat grubu": "Stat group", "ağırlık": "weight",
+    "Path of Exile'ın resmi trade sitesi seni 10 dakika engellemesin diye kısa bir ara": "A short pause so Path of Exile's official trade site doesn't block you for 10 minutes", "Path of Exile'ın resmi trade sitesi aramalarını geçici olarak engelledi": "Path of Exile's official trade site is refusing your searches for now", "Arama {t} sonra yeniden açılır.": "Search reopens in {t}.", "Takas ücreti": "Trade fee", "eşya sv {n}": "item lv {n}", "Hızlı": "Quick", "Sabırlı": "Patient", "Stat grubu": "Stat group", "ağırlık": "weight",
+    "Rehberdeki eşyaya yakın ilan yok denecek kadar az. Aynı ana satırları taşıyan, biraz daha zayıf ilanları gösteriyoruz.": "Hardly anyone sells something this close to the guide's item. These have the same main lines and are a little weaker.",
     "Stat ekle: yaz ve seç": "Add a stat: type and pick", "Stat grubu ekle": "Add stat group", "Filtreleri kapat": "Close the filters", "İlan yok": "No listings", "Filtrelerden bazılarını kapatıp tekrar ara.": "Turn some filters off and search again.",
     "Ya da alt sınırları biraz düşür: benzer eşyaların fiyatı görünür. Fiyat biçerken en yakın ilanların biraz üstünü düşün.": "Or lower the minimums a little, so similar items show their prices. When you price yours, aim a little above the closest ones.",
     "Aramalar": "Searches", "sekmeyi kapat": "close the tab", "Kart": "Cards", "Liste": "List", "Boş. Bir aramayı kalple kaydet.": "Empty. Save a search with the heart.", "Trade arama linki": "Trade search link", "Market açılamadı": "The market didn't open",

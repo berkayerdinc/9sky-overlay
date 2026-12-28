@@ -91,11 +91,11 @@ for (const c of ["tr", "de", "fr", "es", "pt", "ru", "ja", "ko", "th", "zh-Hant"
 const cache = J("test/fixtures/trade-cache.json"); T.setLang("en"); M.setModData({ tiers: J("data/mod-tiers.json"), uniques: J("data/unique-rolls.json"), bases: J("data/unique-bases.json"), guides: [] });
 let asked = 0; T.setFetcher(async () => { asked++; throw new Error("offline"); }); await T.init((k) => cache[k] ?? null, () => {});
 const heads = (o) => ({ status: 200, headers: new Headers(o) });
-assert.equal(T.room(), 1);
-T._rate.learn("search", heads({ "x-rate-limit-ip": "30:300:600", "x-rate-limit-ip-state": "18:300:0" }));
-assert.ok(T.room() > 0.2 && T.room() < 0.3, String(T.room()));
+T._rate.sent = []; assert.equal(T.room(), 1); // the lists above were requests too
+T._rate.learn("search", heads({ "x-rate-limit-ip": "30:300:600", "x-rate-limit-ip-state": "4:300:0" }));
+assert.ok(T.room() > 0.7 && T.room() < 0.9, String(T.room()));
 const junk = I.parseItem("Item Class: Belts\nRarity: Rare\nDire Clasp\nHeavy Belt\n--------\nItem Level: 80\n--------\n+12 to maximum Life\n+7% to Fire Resistance");
-asked = 0; const r = await T.price(junk); assert.ok(r.skipped && asked === 0, "a weak rare spends no search when the allowance is low");
+asked = 0; await T.price(junk).catch(() => {}); assert.equal(asked, 1, "a weak rare is searched too, however little is left");
 const look = T.quickLook(junk), strong = T.quickLook(I.parseItem("Item Class: Amulets\nRarity: Rare\nGrim Locket\nBloodstone Amulet\n--------\nItem Level: 81\n--------\n+3 to Level of all Melee Skills\n+20 to Strength"));
 assert.ok(look.weak && !strong.weak && /Melee/.test(strong.strong[0]), JSON.stringify([look, strong]));
 assert.deepEqual(T.quickLook(I.parseItem(talisman)), { weak: false, strong: ["731 DPS"] });

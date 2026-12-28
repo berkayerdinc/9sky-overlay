@@ -27,10 +27,10 @@ if (guides) {
   // Not only minions: a Sceptre or a Focus does nothing for a bow or dagger build, and mana or Strength alone is no upgrade.
   const bow = await load("ice-shot-deadeye"), filler = ["+90 to maximum Mana", "+120 to Stun Threshold", "+25 to Strength", "15% increased Rarity of Items found"];
   assert.equal(I.judge(rare("Sceptres", "Rattling Sceptre", filler), bow, 60, {}, "tr").tone, "skip");
-  const knight = await load("plague-harvester-knight"), belt = rare("Belts", "Rawhide Belt", ["+90 to maximum Life", "+38% to Fire Resistance", "+36% to Cold Resistance"]);
-  const uq = { name: "Meginord's Girdle", itemClass: "Belts", unique: true, score: null, stats: {}, text: "" };
-  const kept = I.judge(belt, knight, 10, { belt: uq }, "tr");
-  assert.equal(kept.tone, "skip"); assert.match(kept.lines[0], /Meginord's Girdle zaten takılı/);
+  const knight = await load("flicker-strike-knight"), belt = rare("Helmets", "Iron Crown", ["+90 to maximum Life", "+38% to Fire Resistance", "+36% to Cold Resistance"]);
+  const uq = { name: "Goldrim", itemClass: "Helmets", unique: true, score: null, stats: {}, text: "" };
+  const kept = I.judge(belt, knight, 12, { helmet: uq }, "tr");
+  assert.equal(kept.tone, "skip"); assert.match(kept.lines[0], /Goldrim zaten takılı/);
   // The whole set of guides: no weapon class outside the guide's hands reads "Wear it".
   const said = [];
   for (const x of guides) {

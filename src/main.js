@@ -292,22 +292,28 @@ function watchClipboard() {
   const dbg = (m) => process.env.SKY_DEBUG && fs.appendFileSync(path.join(ROOT, "test-logs/debug.txt"), m + "\n");
   dbg("watch start");
   let busy = true;
-  // What is on the clipboard at start is old: remember it, judge only new copies.
-  clipboard.readText().then((t) => { lastClip = t ?? ""; busy = false; }, () => { busy = false; });
+  // What is on the clipboard at start is old: remember it, judge only new copies. An item copied before the app (re)started
+  // gets the invisible mark of checkClip: the game writes the same text again on Ctrl+C, which looked like no copy at all, so
+  // the very item the player opened the overlay for stayed unread (27 Dec 2026).
+  const remember0 = async () => {
+    lastClip = (await clipboard.readText()) ?? "";
+    if (mod.item.markable(lastClip)) { lastClip += "\u200b"; await clipboard.writeText(lastClip); }
+  };
+  remember0().catch(() => {}).finally(() => { busy = false; });
   // On Windows the clipboard is read only while Path of Exile 2 is running (checked every 5 s); with
   // the game closed nothing is read. When the game starts, what is already copied counts as old.
   // The same on a Mac, by the list of running programs. (Development runs without the game: always on.)
   let gameOn = !app.isPackaged && process.platform !== "win32";
   if (!gameOn && mac.MAC) {
     const look = () => mac.running((on) => {
-      if (on && !gameOn) { clipboard.readText().then((t) => { lastClip = t ?? ""; gameOn = true; }, () => { gameOn = true; }); if (!state.logFile || !fs.existsSync(state.logFile)) startLog(); }
+      if (on && !gameOn) { remember0().catch(() => {}).finally(() => { gameOn = true; }); if (!state.logFile || !fs.existsSync(state.logFile)) startLog(); }
       else if (!on) gameOn = false;
     });
     look(); setInterval(look, 5000);
   } else if (!gameOn) {
     const look = () => require("node:child_process").execFile("tasklist", ["/FO", "CSV", "/NH"], { windowsHide: true, maxBuffer: 4 << 20 }, (err, out) => {
       const on = !err && /"PathOfExile[^"]*\.exe"/i.test(out);
-      if (on && !gameOn) { clipboard.readText().then((t) => { lastClip = t ?? ""; gameOn = true; }, () => { gameOn = true; }); gameStarted(); }
+      if (on && !gameOn) { remember0().catch(() => {}).finally(() => { gameOn = true; }); gameStarted(); }
       else if (!on) gameOn = false;
     });
     look(); setInterval(look, 5000);
@@ -358,10 +364,7 @@ let priceBusy = Promise.resolve(), lastSearch = 0;
 const cacheFile = (k) => path.join(USER(), `cache-${k}.json`);
 const tradeInit = () => { if (state.league !== undefined && !tradeInit.leagueSet) { mod.trade.setLeague(state.league); tradeInit.leagueSet = true; } return tradeInit0(); };
 const tradeInit0 = () => mod.trade.init((k) => load(cacheFile(k), null), (k, d) => fs.writeFileSync(cacheFile(k), JSON.stringify(d)));
-/*
- * Trade searches one at a time. latest: an automatic Ctrl+C price that is dropped when a newer Ctrl+C
- * came while it waited, so ten quick copies don't run twenty searches for items nobody looks at any more.
- */
+/* Trade searches one at a time. latest: a re-price from the card, dropped when a newer one came while it waited. */
 let priceGen = 0;
 function queued(fn, { latest = false } = {}) {
   const gen = latest ? ++priceGen : null;
@@ -374,16 +377,15 @@ function queued(fn, { latest = false } = {}) {
   priceBusy = job.catch(() => {});
   return job;
 }
-/** The last 10 priced items (Eşyalar → Son fiyatlar), newest first; the same item again moves to the top. */
+/** The last 40 priced items (Eşyalar → Son fiyatlar), newest first; the same item again moves to the top. none: nobody sells its like. */
 function remember(v, p) {
-  if (p.median == null && p.value == null) return;
-  const e = { at: new Date().toISOString(), name: v.name || v.base || v.title, rarity: v.rarity ?? null, art: v.art ?? null, text: p.text, reliability: p.kind === "ninja" ? "high" : p.reliability ?? null, url: p.url ?? null };
-  state.priceHistory = [e, ...(state.priceHistory ?? []).filter((x) => x.name !== e.name)].slice(0, 10);
+  const none = p.median == null && p.value == null;
+  const e = { at: new Date().toISOString(), name: v.name || v.base || v.title, rarity: v.rarity ?? null, art: v.art ?? null, text: p.text, ...(none ? { none } : {}), reliability: p.kind === "ninja" ? "high" : p.reliability ?? null, url: p.url ?? null };
+  state.priceHistory = [e, ...(state.priceHistory ?? []).filter((x) => x.name !== e.name)].slice(0, 40);
   save(); send("state", snapshot());
 }
 const fmtPrice = (p) => mod.kart.fmtPrice(p, { trade: mod.trade, L });
 function priceCheck(item, v) {
-  clearTimeout(priceCheck.again);
   const yol = mod.kart.priceRoute(item, { L, autoPrice: state.autoPrice });
   if (yol.via === "none") {
     v.price = yol.price;
@@ -396,24 +398,41 @@ function priceCheck(item, v) {
     send("judged", v);
     return;
   }
-  const myVerdict = v;
-  const job = yol.via === "ninja"
-    ? tradeInit().then(() => mod.kart.ninjaPriceOf(item, { trade: mod.trade, L }))
-    : queued(() => mod.trade.price(item), { latest: true });
-  job.then((p) => {
-    if (p.skipped) { myVerdict.price = mod.kart.skippedPrice(L); return; }
-    p.text = fmtPrice(p); myVerdict.price = p; remember(myVerdict, p);
-  }, (e) => {
-    myVerdict.price = { error: e.message };
-    // The site makes us wait: say what the mods show meanwhile, and price the same item by itself when the wait is over.
-    if (e.retryAt) {
-      try { myVerdict.price.look = mod.trade.quickLook(item); } catch {}
-      myVerdict.price.retryAt = e.retryAt;
-      priceCheck.again = setTimeout(() => { if (lastJudged?.v === myVerdict) priceCheck(item, myVerdict); }, Math.max(1000, e.retryAt - Date.now() + 1500));
-    }
-  })
-    .then(() => advise(item, myVerdict))
-    .then(() => { if (lastJudged?.v === myVerdict) { pop && !pop.isDestroyed() && popSend(myVerdict); send("judged", myVerdict); } });
+  if (yol.via === "ninja") {
+    tradeInit().then(() => mod.kart.ninjaPriceOf(item, { trade: mod.trade, L })).then((p) => { p.text = fmtPrice(p); v.price = p; remember(v, p); }, (e) => { v.price = { error: e.message }; })
+      .then(() => priced(item, v));
+    return;
+  }
+  priceLine().add(item, v);
+}
+/** The card's advice made with what is known now, and the card itself when it still shows this item. */
+const priced = (item, v) => advise(item, v).then(() => { if (lastJudged?.v === v) { pop && !pop.isDestroyed() && popSend(v); send("judged", v); } });
+/*
+ * Every copied item is priced, one search at a time (seri.mjs): 30 items copied in a row all get their price, in the list of
+ * recent prices. While the trade site's allowance fills up the card says what is known without a search, never "wait".
+ */
+let theLine = null;
+const lineView = (x) => ({ name: x.v.name || x.v.base || x.v.title, rarity: x.v.rarity ?? null, art: x.v.art ?? null, text: x.near ?? null, strong: x.look?.strong ?? [], weak: x.weak });
+let lineNow = []; ipcMain.handle("line", () => lineNow.map(({ v, ...y }) => y));
+function priceLine() {
+  return theLine ??= mod.seri.line({
+    current: () => lastJudged?.v ?? null,
+    first: (item) => { try { return mod.trade.quickLook(item); } catch { return null; } },
+    price: (item) => queued(() => mod.trade.price(item, null, theLine.waiting() >= 4 ? { most: 2 } : {})),
+    on: {
+      async wait(x, e) {
+        // A unique's going rate is already here (poe.ninja's list): shown at once, its rolls are searched when its turn comes.
+        if (x.near == null && /^Unique$/i.test(x.item.rarity)) try { const d = await mod.trade.ninjaUnique(x.item.name); x.near = d == null ? "" : mod.trade.fmt(d, mod.trade.exaltPerDiv()); } catch { x.near = ""; }
+        if (x.v.price?.total != null) return; // priced meanwhile
+        x.v.price = { error: e.message, retryAt: e.retryAt, own: !!e.own, look: x.look, near: x.near || null, line: theLine.waiting() };
+        lineNow = lineNow.map((y) => (y.v === x.v ? { ...lineView(x), v: x.v } : y)); send("line", lineNow.map(({ v, ...y }) => y));
+        return priced(x.item, x.v);
+      },
+      done(x, p) { p.text = fmtPrice(p); p.left = mod.trade.left(); x.v.price = p; remember(x.v, p); return priced(x.item, x.v); },
+      fail(x, e) { x.v.price = { error: e.message }; return priced(x.item, x.v); },
+      change(list) { lineNow = list.map((x) => ({ ...lineView(x), v: x.v })); send("line", lineNow.map(({ v, ...y }) => y)); },
+    },
+  });
 }
 let lastJudged = null;
 
@@ -511,17 +530,18 @@ ipcMain.handle("pop-pin", () => {
   if (lastJudged?.v?.slot && pop && !pop.isDestroyed()) popSend({ ...lastJudged.v, pinnedNow: true });
 });
 // "Yeniden fiyatla": the same item, searched with exactly the lines the player ticked ({ row id: ticked }).
+// "Benzerlerini ara" ({ wide: true }): the wider search left out while the site's allowance ran low.
 ipcMain.handle("pop-reprice", async (_e, picks) => {
   const j = lastJudged; if (!j || !picks || typeof picks !== "object") return;
   const v = j.v, old = v.price;
-  try { const p = await queued(() => mod.trade.price(j.item, picks), { latest: true }); p.text = fmtPrice(p); v.price = p; remember(v, p); await advise(j.item, v); }
+  try { const p = await queued(() => (picks.wide === true ? mod.trade.price(j.item, null, { wide: true }) : mod.trade.price(j.item, picks)), { latest: true }); p.text = fmtPrice(p); p.left = mod.trade.left(); v.price = p; remember(v, p); await advise(j.item, v); }
   catch (e) { v.price = old && !old.error ? { ...old } : { error: e.message }; flash(e.message); }
   if (lastJudged === j && pop && !pop.isDestroyed() && pop.isVisible()) popSend(v);
   send("judged", v);
 });
 // "Markette ara": this same item in the Market view, every stat in the filter panel (the search the
 // price came from). Currency-like items open the Exchange tab. "Sitede aç": the same search on the site.
-const itemMarket = async () => { await tradeInit(); return { model: mod.trade.itemModel(lastJudged.item), price: lastJudged.v?.price?.value ? lastJudged.v.price : null, exchange: mod.kart.isMoney(lastJudged.item) ? lastJudged.item.name || lastJudged.item.base : null }; };
+const itemMarket = async () => { await tradeInit(); return { model: mod.trade.everyLine(mod.trade.itemModel(lastJudged.item)), price: lastJudged.v?.price?.value ? lastJudged.v.price : null, exchange: mod.kart.isMoney(lastJudged.item) ? lastJudged.item.name || lastJudged.item.base : null }; };
 ipcMain.handle("pop-market", async () => {
   if (!lastJudged) return;
   hidePopup();
@@ -552,12 +572,15 @@ ipcMain.handle("pop-page", () => {
   const q = new URLSearchParams({ name: it.rarity === "Unique" ? it.name || it.base : it.name && /currency|gem|rune|soul core|omen|essence/i.test(it.itemClass ?? "") ? it.name : it.base || it.name, base: it.base ?? "", lang: state.lang === "en" ? "en" : "tr" });
   shell.openExternal(`${SITE}/api/item?${q}`);
 });
+// While our own allowance fills up: the same search on the official site itself, in its own window over the game. The page
+// asks and shows the listings; nothing is read from it.
+ipcMain.handle("pop-live", async () => { if (!lastJudged) return; await tradeInit(); hidePopup(); openTradeSite(mod.trade.siteUrl(mod.trade.toQuery(mod.trade.siteModel(lastJudged.item)))); });
 ipcMain.handle("pop-site", async () => {
   if (!lastJudged) return;
   const p = lastJudged.v.price;
   if (p?.url && sec.linkRule(p.url) === "open") return shell.openExternal(p.url);
   await tradeInit();
-  shell.openExternal(mod.trade.siteUrl(mod.trade.toQuery(mod.trade.itemModel(lastJudged.item))));
+  shell.openExternal(mod.trade.siteUrl(mod.trade.toQuery(mod.trade.siteModel(lastJudged.item))));
 });
 
 // v0.5: a 16:9 desktop window (it was a narrow 360 px column); folded in game it is only the header bar.
@@ -879,7 +902,7 @@ ipcMain.handle("send-feedback", async (_e, f) => {
 if (process.env.SKY_NOGPU) app.disableHardwareAcceleration();
 app.whenReady().then(async () => {
   const imp = (f) => import(pathToFileURL(path.join(__dirname, f)).href);
-  mod = { trades: await imp("trades.mjs"), chat: await imp("chat.mjs"), item: await imp("item.mjs"), l10n: await imp("l10n.mjs"), log: await imp("log.mjs"), trade: await imp("trade.mjs"), importer: await imp("importer.mjs"), mods: await imp("mods.mjs"), kart: await imp("kart.mjs") };
+  mod = { trades: await imp("trades.mjs"), chat: await imp("chat.mjs"), item: await imp("item.mjs"), l10n: await imp("l10n.mjs"), log: await imp("log.mjs"), trade: await imp("trade.mjs"), importer: await imp("importer.mjs"), mods: await imp("mods.mjs"), kart: await imp("kart.mjs"), seri: await imp("seri.mjs") };
   mod.importer.setSiteCache(path.join(USER(), "overlay-builds.json"));
   // Mod tiers, unique roll ranges, unique bases and the 9SKY guide builds' skill profiles (for "a set for …").
   try {
@@ -906,8 +929,9 @@ app.whenReady().then(async () => {
   try { mod.item.setGemTags(load(path.join(ROOT, "data", "gem-tags.json"), {}), load(path.join(ROOT, "data", "gems.json"), {})); } catch {}
   mod.l10n.setDir(path.join(ROOT, "data", "l10n"));
   mod.log.setLangs(mod.l10n.logStrings(), mod.l10n.charNames());  mod.trades.setWords(mod.l10n.logStrings());
-  // Prices and searches: a separate session kept in memory, and no cookie is ever sent or kept.
-  mod.trade.setFetcher((url, opts) => session.fromPartition("trade").fetch(url, { ...opts, credentials: "omit" }));
+  // Prices and searches: a separate session kept in memory, with the visitor cookie the site hands out and no sign-in.
+  mod.trade.setFetcher(tradeFetch);
+  mod.trade.setLists((k) => load(path.join(ROOT, "data", "trade-lists", `${k.replace("trade-", "")}.json`), null));
   mod.trade.setVersion(app.getVersion());
   state = { ...state, ...load(statePath(), {}) };
   // Characters saved before 1.0.3 carry the class in the game's language ("Cadı"): after the file is read, not before.
@@ -1049,6 +1073,8 @@ ipcMain.handle("add-site-build", async (_e, slug) => {
 });
 ipcMain.handle("delete-build", (_e, id) => {
   if (!safeId(id)) return snapshot();
+  const left = unsend(id); // before its files go: they name what was sent
+  if (left) flash(L(`${left} aşama oyunda bir karakterinde seçili olduğu için Build Planner'da kaldı. Oyunda başka bir plan seç, oyunu kapat, sonra "Oyundan temizle"ye bas.`, `${left} stage(s) stayed in the Build Planner because a character has them selected. Pick another plan in the game, close the game, then press "Remove from game".`));
   // A bundled build (app folder) can't be deleted from disk: it is hidden from the list instead.
   if (!fs.existsSync(path.join(userBuilds(), `${id}.json`))) state.hiddenBuilds = [...new Set([...(state.hiddenBuilds ?? []), id])];
   fs.rmSync(path.join(userBuilds(), `${id}.json`), { force: true });
@@ -1104,6 +1130,20 @@ const activePlans = () => {
     return new Set((m ? JSON.parse(m[1]) : []).map((x) => path.basename(String(x.path ?? "")).toLowerCase()));
   } catch { return new Set(); }
 };
+// A build deleted from the overlay leaves the game too (its stages used to stay in the Build Planner); a stage a character
+// has selected is kept, as in "Oyundan temizle". Returns how many stayed.
+function unsend(id) {
+  let kept = 0;
+  try {
+    const src = [path.join(ROOT, "native", builds()[id]?.native ?? id), userNative(id)].find((d) => fs.existsSync(d)), active = activePlans();
+    for (const f of src ? fs.readdirSync(src).filter((x) => /^9sky_.*\.build$/i.test(x)) : []) {
+      const at = path.join(plannerDir(), f);
+      if (!fs.existsSync(at)) continue;
+      if (active.has(f.toLowerCase())) kept++; else fs.rmSync(at, { force: true });
+    }
+  } catch (e) { console.error("unsend", e?.message); }
+  return kept;
+}
 ipcMain.handle("clear-native", () => {
   let n = 0, kept = 0;
   const active = activePlans();
@@ -1150,8 +1190,8 @@ ipcMain.handle("collapse", (_e, on, headerH) => {
 ipcMain.handle("pin-window", () => { state.pinnedWin = !state.pinnedWin; applyPin(); save(); flash(state.pinnedWin ? L("Panel sol üst köşeye sabitlendi.", "Panel pinned to the top-left corner.") : L("Panel serbest: başlıktan sürükleyebilirsin.", "Panel unpinned: drag it by the header.")); return snapshot(); });
 // "Markette ara" opens the search in the overlay's Market view (a new search tab, run at once) so the
 // player never leaves the game; "Sitede aç" opens the very same search on the trade site.
-async function marketIn(makeQuery, title) {
-  try { await tradeInit(); showMarket({ model: mod.trade.queryToModel(makeQuery(), title), auto: true }); return { ok: true }; } catch (e) { return { ok: false, msg: e.message }; }
+async function marketIn(makeQuery, title, makeWider = null) {
+  try { await tradeInit(); const wider = (makeWider?.() ?? []).filter(Boolean).map((q) => mod.trade.queryToModel(q, title)); showMarket({ model: mod.trade.queryToModel(makeQuery(), title), ...(wider.length ? { wider } : {}), auto: true }); return { ok: true }; } catch (e) { return { ok: false, msg: e.message }; }
 }
 function showMarket(r) {
   if (win.isMinimized()) win.restore();
@@ -1166,10 +1206,14 @@ ipcMain.handle("trade-slot", (_e, key, site, title) => {
   const s = b?.slots.find((x) => x.slot === key);
   if (!s) return { ok: false, msg: L("Slot bulunamadı.", "Slot not found.") };
   const st = s.stages.find((x) => (x.from ?? 1) <= state.level && state.level <= (x.to ?? 100)) ?? s.stages.at(-1);
-  const q = () => mod.trade.slotQuery(s, st, state.level);
-  return site ? tradeOpen(q) : marketIn(q, title ?? key);
+  // Made from the item the guide plans; imported builds without one keep the stat list.
+  const g = () => mod.trade.guideQueries(s, st, state.level), q = () => g()?.near ?? mod.trade.slotQuery(s, st, state.level);
+  return site ? tradeOpen(q) : marketIn(q, title ?? key, () => [g()?.mid, g()?.wide]);
 });
-ipcMain.handle("trade-unique", (_e, name, site) => (site ? tradeOpen : marketIn)(() => mod.trade.uniqueQuery(name), name));
+ipcMain.handle("trade-unique", (_e, name, site) => {
+  const u = (builds()[state.build]?.uniques ?? []).find((x) => x.name === name), g = () => mod.trade.uniqueQueries(u), q = () => g()?.near ?? mod.trade.uniqueQuery(name);
+  return site ? tradeOpen(q) : marketIn(q, name, () => [g()?.wide]);
+});
 /* ---------- Market view (src/features/market): Ctrl+Alt+D and "Fiyat" open the last copied item there ---------- */
 ipcMain.handle("market:last-item", async () => (lastJudged ? itemMarket() : null));
 // Item info's price line: the last copied item and its price.
@@ -1180,6 +1224,25 @@ ipcMain.handle("eval-item", () => (lastJudged ? { item: { name: lastJudged.item.
  * nothing is sent on the player's behalf; it names itself as the overlay. The sign-in stays in this window's
  * own storage (persist:poe), which no other request of the app uses.
  */
+/*
+ * Price checks keep the visitor cookie the trade site hands out, as any browser does. Without it every request looked like
+ * another stranger, and the site closed for 10 minutes after 26 to 30 of them (measured 26 and 27 Dec 2026); with it only the
+ * limits the site states apply. The jar is the price checks' own ("trade", in memory): the player's sign-in lives in
+ * another one (persist:poe) that no price check ever touches.
+ */
+let jar = null;
+function tradeFetch(url, opts) {
+  if (!jar) {
+    jar = session.fromPartition("trade");
+    // The site marks its cookies for use inside its own pages only (Partitioned); these requests come from no page.
+    jar.webRequest.onHeadersReceived({ urls: ["https://www.pathofexile.com/*"] }, (d, next) => {
+      const h = { ...d.responseHeaders };
+      for (const k of Object.keys(h)) if (/^set-cookie$/i.test(k)) h[k] = h[k].map((c) => c.split(";").filter((p) => !/^\s*partitioned\s*$/i.test(p)).join(";"));
+      next({ responseHeaders: h });
+    });
+  }
+  return jar.fetch(url, { ...opts, credentials: "include" });
+}
 let siteWin = null;
 function openTradeSite(url) {
   if (siteWin && !siteWin.isDestroyed()) { siteWin.loadURL(url).catch(() => {}); siteWin.show(); siteWin.focus(); return; }

@@ -28,26 +28,30 @@ const cheap = Array.from({ length: 20 }, (_, i) => copy(`cheap${i}`, 1 + (i % 3)
 if (!T.exaltPerDiv?.()) { /* no rates offline: divine listings still convert (1:1) */ }
 
 market = [...cheap, copy("a", 5, 15, 40, 10), copy("b", 5, 10, 39, 10.5), copy("c", 5, 14, 31, 11)];
-let p = await T.price(I.parseItem(text(5)));
+let p = await T.price(I.parseItem(text(5))); assert.ok(p.narrow && p.median == null, "nobody sells it: the card offers the wider search instead of a wrong price");
+p = await T.price(I.parseItem(text(5)), null, { wide: true });
 assert.ok(p.median >= 10, `+5 priced at ${p.median}`);
 assert.ok(searches.length <= 3, `${searches.length} searches`);
-// Nobody sells a +5: the other copies are a floor, and say so.
-market = [...cheap]; p = await T.price(I.parseItem(text(5).replace("Item Level: 69", "Item Level: 70").replace("33%", "34%")));
+T._rate.reset();
+// Nobody sells a +4: the other copies are a floor, and say so. (Another level: a search's answer is kept for 10 minutes.)
+market = [...cheap]; p = await T.price(I.parseItem(text(4)), null, { wide: true });
 assert.ok(p.basis === "floor" && p.reliability === "low" && p.value.floor, `${p.basis} ${p.reliability}`);
+T._rate.reset();
 // Ticked by hand: exactly those lines, one search.
 market = [...cheap, copy("a", 5, 15, 40, 10)]; searches = [];
 p = await T.price(I.parseItem(text(5)), { [LV]: true, [RAR]: false, [MANA]: false, [rows[0].id]: false });
 assert.ok(p.byHand && p.median === 10 && searches.length === 1);
 assert.equal(searches[0].stats.flatMap((g) => g.filters).filter((f) => !f.disabled).length, 1);
+T._rate.reset();
 // A rare: cheap items that only share its base life and some resistance never set its price (22 Dec 2026: a 2 Divine
 // amulet priced at 2 Exalted). Nobody has its strong lines but two: those two are the estimate.
 const amulet = "Item Class: Amulets\nRarity: Rare\nGrim Locket\nBloodstone Amulet\n--------\nItem Level: 81\n--------\n+38 to maximum Life (implicit)\n--------\n50% increased maximum Energy Shield\n17% increased Rarity of Items found\n20% increased Cast Speed\n+18% to all Elemental Resistances\n54% increased Mana Regeneration Rate\n";
-const rr = T.itemModel(I.parseItem(amulet)).stats[0].rows.filter((r) => r.on), by = (re) => rr.find((r) => re.test(r.text)).id;
-const junk = (i) => ({ id: `junk${i}`, div: 0.005 + i / 1000, v: { [by(/total maximum Life/)]: 60, [by(/Elemental Resistance/)]: 60, [by(/Mana Regeneration/)]: 60 } });
-const twin = (n, div) => ({ id: n, div, v: { [by(/maximum Energy Shield/)]: 45, [by(/Rarity/)]: 16, [by(/Cast Speed/)]: 18, [by(/Mana Regeneration/)]: 50, [by(/Elemental Resistance/)]: 20, [by(/total maximum Life/)]: 0 } });
+const rr = T.itemModel(I.parseItem(amulet)).stats[0].rows.filter((r) => r.on || r.pseudo), by = (re) => rr.find((r) => re.test(r.text)).id;
+const junk = (i) => ({ id: `junk${i}`, div: 0.005 + i / 1000, v: { [by(/total maximum Life/)]: 60, [by(/Elemental Resistance/)]: 60 } });
+const twin = (n, div) => ({ id: n, div, v: { [by(/maximum Energy Shield/)]: 45, [by(/Rarity/)]: 16, [by(/Cast Speed/)]: 18, [by(/Elemental Resistance/)]: 20, [by(/total maximum Life/)]: 0 } });
 market = [...Array.from({ length: 20 }, (_, i) => junk(i)), twin("t1", 1.8), twin("t2", 2), twin("t3", 2.4)]; searches = [];
-p = await T.price(I.parseItem(amulet));
-assert.ok(p.median >= 1.8 && p.basis === "similar", `rare priced at ${p.median} (${p.basis})`);
+p = await T.price(I.parseItem(amulet), null, { wide: true });
+assert.ok(p.median >= 1.8 && ["similar", "exact"].includes(p.basis), `rare priced at ${p.median} (${p.basis})`);
 assert.ok(searches.length <= 4, `${searches.length} searches`);
 console.log("keyline ok");
 // A cheap instant buyout that stood for hours is the floor; a minute-old "1 Divine" beside 29s may be a slip.

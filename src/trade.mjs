@@ -1,7 +1,8 @@
 // Price check: an item's own mods → a search on the official trade site (pathofexile.com/trade2),
 // the cheapest listings fetched and converted to Divine / Exalted with poe.ninja's rates.
 // Same API the trade site uses; one search + one fetch per check, within its rate limits.
-import { playerFit, lineTiers, uniqueRoll, guideSet, affixes, chanceTargets } from "./mods.mjs";
+import { worthOf } from "./worth.mjs";
+import { playerFit, lineTiers, levelStep, uniqueRoll, uniqueVaries, guideSet, affixes, chanceTargets } from "./mods.mjs";
 // Says who is asking, with this app's version (main.js setVersion).
 const ua = (v) => `9SKY-Overlay/${v} (contact: hello@ninthskygames.com)`;
 const BASE = "https://www.pathofexile.com/api/trade2";
@@ -13,7 +14,7 @@ let stats = null; // template text → { explicit, implicit, rune, local }
 // game copies the plural ("Has 2 Charm Slots", "Loads 2 additional bolts"): a second key without plural s / articles.
 const sing = (k) => k.replace(/\b(an?)\b/g, "#").replace(/\b(\w{3,}?)s\b/g, "$1");
 let statsSing = null;
-const statOf = (line) => stats?.get(tpl(line)) ?? statsSing?.get(sing(tpl(line)));
+const statOf = (line) => stats?.get(tpl(line)) ?? statsSing?.get(sing(tpl(line))) ?? stats?.get(`${tpl(line)} (global)`) ?? statsSing?.get(sing(`${tpl(line)} (global)`)); // "+1 Charm Slot"
 let bases = null; // every base type the trade site knows ("Withered Wand", "Topaz Ring", …)
 let RAW = {}; // the trade site's own lists for the Market view: stats, items, filters, static (currency)
 let league = null, wantLeague = null;
@@ -26,7 +27,7 @@ let ratesAt = 0;
 // Lower case: the trade site's texts and the game's differ in case now and then ("Rare monster" / "Rare Monster").
 const tpl = (s) => s.replace(/[+-]?\d+(?:\.\d+)?/g, "#").replace(/\s+/g, " ").trim().toLowerCase();
 
-// Requests go through main.js's fetcher, which never sends a cookie: a price check or a Market search is
+// Requests go through main.js's fetcher, which never sends the player's sign-in: a price check or a Market search is
 // never tied to the player's account, signed in or not.
 let doFetch = (url, opts) => fetch(url, opts);
 export const setFetcher = (fn) => { doFetch = fn; };
@@ -41,6 +42,77 @@ const LT = (tr, en) => (LANG === "en" ? en : tr);
  */
 const LIM = new Map(); // policy → { rules: [[max, periodS]], hits: [ms], until: ms, chain: Promise }
 const policyOf = (url) => (/\/search\//.test(url) ? "search" : /\/fetch\//.test(url) ? "fetch" : /\/exchange\//.test(url) ? "exchange" : /\/whisper/.test(url) ? "whisper" : "data");
+/*
+ * In front of those rules something closes a connection for 10 minutes, without a rate-limit header. Measured 26 and 27 Dec
+ * 2026: after 26 to 30 requests in 10 minutes when each came without the visitor cookie the site hands out (as they did until
+ * 1.0.10); with the cookie kept (main.js tradeFetch) it stayed open well past that, and only
+ * the stated rules applied. 92 requests in 10 minutes passed that way. The share below is only a ceiling over
+ * the stated rules, which decide the pace (paceWait); until 1.0.11 it let through half of what they allow. After a refusal without a header it falls back for an hour to what was safe without the cookie.
+ */
+const MIN = 60e3, NORMAL = { max: 60, per: 12 }, CAREFUL = { max: 6, per: 1.4 }, SHARED = ["search", "fetch", "exchange", "data"];
+let sent = [], refusedAt = 0; // ms of each request; the last refusal of that kind
+let test = null;
+const shares = () => test ?? (Date.now() - refusedAt < 60 * MIN ? CAREFUL : NORMAL);
+/*
+ * The site's long rule: 600 searches in 6 hours, for everyone on the connection together. Its count says how many, never how
+ * old they are, so how long a full window lasts can't be worked out. Until 1.0.11 it closed at 90% and stayed closed for the
+ * whole six hours: a player with 59 searches left was told to wait 340 minutes (28 Dec 2026). Now everything but the last ten
+ * can be used freely; those go one at a time, minutes apart, and each answer brings the site's new count.
+ */
+const LONG = 3600, LAST = 10;
+const capOf = (max, period) => (period >= LONG ? Math.max(1, max - LAST) : period > 60 ? Math.max(1, max - 2) : Math.max(1, max - 1));
+/** Milliseconds a nearly full long window holds the next request: never more than ten minutes after the last one. */
+function longWait(l, max, period, now) {
+  const left = max - usedOf(l, period, now); if (left > LAST) return 0;
+  const last = Math.max(l.hits.at(-1) ?? 0, l.site?.[period]?.at ?? 0);
+  return Math.max(0, last + (left > 3 ? 1 : left > 0 ? 3 : 10) * MIN - now);
+}
+/*
+ * The rule a player meets first: 30 searches in 5 minutes, half an hour closed for more. Two are left as a margin, the other
+ * 28 go as fast as the one-minute rule lets them: a ritual's 20 items are priced in 72 seconds. (1.0.12 spread the last third
+ * over the window, which made the same 20 take 112.) The items beyond wait in the line (seri.mjs), not in the player's way.
+ */
+/** When each request in the window was made: ours, and the ones the site counted beyond them, taken as spread evenly before its answer. */
+function timesIn(l, period, now) {
+  const p = period * 1000, ours = l.hits.filter((t) => now - t < p), st = l.site?.[period], n = st && now - st.at < p ? st.extra ?? 0 : 0;
+  for (let i = 0; i < n; i++) { const t = st.at - (p * (i + 0.5)) / n; if (now - t < p) ours.push(t); }
+  return ours.sort((a, b) => a - b);
+}
+/** Milliseconds a rule of a minute to an hour holds the next request. */
+function paceWait(l, max, period, now) {
+  const cap = Math.max(1, max - 2), T = timesIn(l, period, now);
+  return T.length < cap ? 0 : Math.max(0, T[T.length - cap] + period * 1000 - now) + 100;
+}
+/** Requests of one kind within the last `period` seconds: ours, and what the site counted beyond them (a browser on the same connection). */
+function usedOf(l, period, now = Date.now()) {
+  if (period >= LONG) { const st = l.site?.[period], since = st && now - st.at < period * 1000 ? st : null; return since ? since.hits + l.hits.filter((t) => t > since.at).length : l.hits.filter((t) => now - t < period * 1000).length; }
+  const ours = l.hits.filter((t) => now - t < period * 1000).length, st = l.site?.[period];
+  return ours + (st && now - st.at < period * 1000 ? st.extra ?? 0 : 0); // ours leave the count one by one as they age
+}
+/** Requests the shared count lets through right now (a fraction while one is filling up). */
+function bothLeft(now = Date.now()) {
+  const { max, per } = shares();
+  let have = max, at = 0;
+  for (const t of sent) { have = Math.min(max, have + ((t - at) / MIN) * per) - 1; at = t; }
+  have = Math.min(max, have + ((now - at) / MIN) * per);
+  // What the site counted beyond ours: a browser on the same connection. It fills up again at the same rate.
+  const others = SHARED.reduce((a, k) => { const st = LIM.get(k)?.site?.[300]; return a + (st && now - st.at < 5 * MIN ? Math.max(0, Math.min(max, st.extra ?? 0) - ((now - st.at) / MIN) * per) : 0); }, 0);
+  return Math.max(0, have - others);
+}
+/** Milliseconds until the shared count lets this kind through (0 = now). A search leaves room for its listings. */
+function bothWait(p, now = Date.now()) {
+  if (!SHARED.includes(p)) return 0;
+  const need = (p === "search" ? 2 : 1) - 1e-6;
+  let ms = 0;
+  while (bothLeft(now + ms) < need && ms < 10 * MIN) ms += 1000;
+  const l = LIM.get(p);
+  return Math.max(ms, ...(l?.rules ?? []).filter(([, period]) => period > 60 && period < LONG).map(([max, period]) => paceWait(l, max, period, now)));
+}
+/** Items that can be priced right now without a pause (one search and one page of listings each). */
+export const left = () => {
+  const l = LIM.get("search"), now = Date.now(), free = l ? l.rules.filter(([, period]) => period > 60).map(([max, period]) => capOf(max, period) - (period >= LONG ? usedOf(l, period, now) : timesIn(l, period, now).length)) : [];
+  return { left: l?.until > now ? 0 : Math.max(0, Math.min(Math.floor(bothLeft() / 2 + 1e-6), ...free)) };
+};
 async function gate(p) {
   const l = LIM.get(p) ?? { rules: [[5, 10]], hits: [], until: 0, chain: Promise.resolve() };
   LIM.set(p, l);
@@ -53,19 +125,25 @@ async function gate(p) {
       l.hits = l.hits.filter((t) => now - t < 3600e3);
       let ms = Math.max(0, l.until - now);
       for (const [max, period] of l.rules) {
+        if (period >= LONG) { ms = Math.max(ms, longWait(l, max, period, now)); continue; }
+        if (period > 60) { ms = Math.max(ms, paceWait(l, max, period, now)); continue; }
         const inWin = l.hits.filter((t) => now - t < period * 1000);
-        // The site's own count for this rule (browser use on the same IP), plus what we sent since it told us.
-        const st = l.site?.[period], since = st && now - st.at < period * 1000 ? st.hits + l.hits.filter((t) => t > st.at).length : 0;
-        const used = Math.max(inWin.length, since);
-        // A margin under the stated limits: a live test got a 429 (10-minute ban) at 24 of 30 searches per
-        // 5 minutes, with every stated count below its limit. Short windows stop one early, longer ones at 80%.
-        const cap = period >= 60 ? Math.max(1, Math.floor(max * 0.8)) : Math.max(1, max - 1);
+        // Ours leave the count as they age; what the site counted beyond them (a browser on the same connection) stays for the
+        // period. Until 1.0.10 the site's last number stood still, so a full window held the next search far too long.
+        const used = usedOf(l, period, now);
+        // A margin under the stated limits: short windows stop one early, longer ones at 90%.
+        const cap = capOf(max, period);
         if (used >= cap) ms = Math.max(ms, (inWin.length ? period * 1000 - (now - inWin[0]) : Math.min(period * 1000, 10000)) + 100);
       }
+      // A pause of our own over 15 s is said at once: the card counts down and prices the item by itself.
+      const both = bothWait(p, now);
+      ms = Math.max(ms, both);
+      if (ms > 15000) throw limitError(Math.ceil(ms / 1000), true);
       if (!ms) break;
       await wait(Math.min(ms, 30000));
     }
     l.hits.push(Date.now());
+    if (SHARED.includes(p)) { sent = sent.filter((t) => Date.now() - t < 10 * MIN).concat(Date.now()); keepBans?.("trade-sent", { sent, refusedAt }); }
   });
   l.chain = turn.catch(() => {});
   return turn;
@@ -85,28 +163,40 @@ function learn(p, r) {
     const [hits, period, ban] = part.split(":").map(Number);
     if (ban > 0) l.until = Math.max(l.until, now + ban * 1000);
     if (!period) continue;
-    if ((l.site[period]?.hits ?? -1) <= hits || now - (l.site[period]?.at ?? 0) > 1000) l.site[period] = { hits, at: now };
+    if ((l.site[period]?.hits ?? -1) <= hits || now - (l.site[period]?.at ?? 0) > 1000) l.site[period] = { hits, at: now, extra: Math.max(0, hits - l.hits.filter((t) => now - t < period * 1000).length) };
   }
-  if (r.status === 429) { l.until = Date.now() + (Number(r.headers.get("retry-after")) || 60) * 1000; keepBans?.("trade-bans", limits()); }
+  if (r.status === 429) {
+    l.until = Date.now() + (Number(r.headers.get("retry-after")) || 60) * 1000;
+    // Refused by the shared count (no rate-limit header): it closes every kind of request, not only this one.
+    if (!r.headers.get("x-rate-limit-ip") && SHARED.includes(p)) {
+      refusedAt = Date.now(); keepBans?.("trade-sent", { sent, refusedAt });
+      for (const k of SHARED) { if (!LIM.has(k)) LIM.set(k, { rules: [[5, 10]], hits: [], until: 0, chain: Promise.resolve() }); LIM.get(k).until = Math.max(LIM.get(k).until, l.until); }
+    }
+    keepBans?.("trade-bans", limits());
+  }
 }
-export const _rate = { learn: (p, r) => { if (!LIM.has(p)) LIM.set(p, { rules: [[5, 10]], hits: [], until: 0, chain: Promise.resolve() }); learn(p, r); return LIM.get(p); } }; // tests
+export const _rate = { gate, bothLeft, bothWait, reset() { LIM.clear(); sent = []; refusedAt = 0; }, set sent(v) { sent = v; }, set share(v) { test = v; }, learn: (p, r) => { if (!LIM.has(p)) LIM.set(p, { rules: [[5, 10]], hits: [], until: 0, chain: Promise.resolve() }); learn(p, r); return LIM.get(p); } }; // tests
 // Bans survive a restart, so reopening the overlay shows the countdown instead of asking again.
 let keepBans = null;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-function limitError(sec) {
-  const e = new Error(LT(`Trade sitesinin istek sınırı doldu; ${sec} sn sonra tekrar dene.`, `The trade site's request limit is reached; try again in ${sec} s.`));
+/** own: our short pause before the site refuses; without it, the site itself refused. */
+function limitError(sec, own = false) {
+  const e = new Error(own
+    ? LT(`Path of Exile'ın resmi trade sitesi seni 10 dakika engellemesin diye kısa bir ara: ${sec} sn sonra tekrar dene.`, `A short pause so Path of Exile's official trade site doesn't block you for 10 minutes: try again in ${sec} s.`)
+    : LT(`Path of Exile'ın resmi trade sitesi bu bağlantıdan gelen aramaları geçici olarak engelledi; ${sec} sn sonra tekrar dene.`, `Path of Exile's official trade site is refusing searches from this connection for now; try again in ${sec} s.`));
+  e.own = own;
   e.retryAt = Date.now() + sec * 1000;
   return e;
 }
 /** How much of the site's search allowance is left right now (0–1), by its tightest rule and with our margin. */
 export function room() {
   const l = LIM.get("search"), now = Date.now();
-  if (!l) return 1;
+  const both = Math.min(1, bothLeft() / shares().max);
+  if (!l) return both;
   if (l.until > now) return 0;
-  return Math.max(0, Math.min(1, ...l.rules.filter(([, period]) => period >= 60).map(([max, period]) => {
-    const inWin = l.hits.filter((t) => now - t < period * 1000).length, st = l.site?.[period];
-    const since = st && now - st.at < period * 1000 ? st.hits + l.hits.filter((t) => t > st.at).length : 0, cap = Math.max(1, Math.floor(max * 0.8));
-    return (cap - Math.max(inWin, since)) / cap;
+  return Math.max(0, Math.min(both, ...l.rules.filter(([, period]) => period >= 60).map(([max, period]) => {
+    const cap = capOf(max, period);
+    return (cap - usedOf(l, period, now)) / cap;
   })));
 }
 /** When each kind of trade request is free again (ms timestamps; 0 = now). */
@@ -158,8 +248,11 @@ async function json(url, opts = {}) {
 // After one failed refresh the site counts as down for a minute: the other lists use their copies at once
 // instead of each trying (and waiting on the request limit) in turn.
 let siteDownUntil = 0;
-async function cachedData(cacheGet, cacheSet, key, url, maxAge = 3 * 864e5) {
-  const cached = cacheGet(key);
+let bundled = () => null; // the lists as they were when this version was built (main.js setLists)
+export const setLists = (fn) => { bundled = fn; };
+async function cachedData(cacheGet, cacheSet, key, url, maxAge = 14 * 864e5) {
+  // The app carries the lists: a fresh install spent five uncounted requests on them before its first price (until 1.0.10).
+  const cached = [cacheGet(key), bundled(key)].filter((x) => x?.data).sort((a, b) => b.at - a.at)[0];
   if (cached && (Date.now() - cached.at < maxAge || Date.now() < siteDownUntil)) return cached.data;
   try {
     const data = (await json(url)).result;
@@ -175,6 +268,8 @@ export async function init(cacheGet, cacheSet) {
   if (!keepBans) {
     keepBans = cacheSet;
     for (const [p, until] of Object.entries(cacheGet("trade-bans") ?? {})) if (until > Date.now()) LIM.set(p, { rules: [[5, 10]], hits: [], until, chain: Promise.resolve() });
+    const kept = cacheGet("trade-sent") ?? {};
+    sent = (kept.sent ?? []).filter((t) => t <= Date.now()).concat(sent); refusedAt = Math.min(kept.refusedAt ?? 0, Date.now());
   }
   if (!stats) {
     const data = await cachedData(cacheGet, cacheSet, "trade-stats", `${BASE}/data/stats`);
@@ -205,7 +300,7 @@ export async function init(cacheGet, cacheSet) {
     RAW[k] = await cachedData(cacheGet, cacheSet, `trade-${k}`, `${BASE}/data/${k}`);
   }
   if (!league) {
-    const l = (await cachedData(cacheGet, cacheSet, "trade-leagues", `${BASE}/data/leagues`, 6 * 3600e3)).filter((x) => x.realm === "poe2").map((x) => x.id);
+    const l = (await cachedData(cacheGet, cacheSet, "trade-leagues", `${BASE}/data/leagues`, 3 * 864e5)).filter((x) => x.realm === "poe2").map((x) => x.id);
     RAW.leagues = l;
     league = (wantLeague && l.includes(wantLeague) ? wantLeague : null) ?? l.find((x) => !/^(Standard|Hardcore|HC |SSF|Solo)/i.test(x)) ?? "Standard";
   }
@@ -342,6 +437,7 @@ const MAP_PROP_LINE = /^(Revives Available|(Monster )?Pack Size|Rare Monsters|Ma
  * through their "increased" stat, corrupted / mirrored as they are, weapon DPS and defences shown
  * (unticked). Nothing is loosened behind the player's back: no match is "0 listings".
  */
+const RANGE = /\d to \d/; // "Adds 3 to 5": one roll; "35% chance to fire 2 additional" is not
 export function itemModel(item, { band = 0.1 } = {}) {
   const unique = /^Unique$/i.test(item.rarity), unid = !!item.unidentified, base = baseOf(item);
   const local = LOCAL_CLASSES.test(item.itemClass ?? "");
@@ -349,25 +445,44 @@ export function itemModel(item, { band = 0.1 } = {}) {
   // Negative rolls (Ventor's Gamble's "-22% to Fire Resistance") keep their sign: "at least as good" is -22 or more, widened to -25.
   const lo = (x) => (x < 0 ? (Number.isInteger(x) ? Math.floor(x * (1 + band)) : Math.floor(x * (1 + band) * 10) / 10) : Number.isInteger(x) ? (x <= 5 ? x : Math.floor(x * (1 - band))) : Math.floor(x * (1 - band) * 10) / 10);
   const rows = [], missing = [];
-  for (const raw of item.mods ?? []) {
+  // A stat the game writes on two or three lines ("… when you kill an" / "enemy affected by …") is one stat on the site.
+  // A flask's or charm's own numbers are no mods; counted as unread ones they made its price "low confidence".
+  const mods = (item.mods ?? []).map(String).filter((l) => !/^(Recovers [\d.]+ (Life|Mana) over|Consumes \d+ of|Currently has \d+ Charge|Lasts [\d.]+ Second)/.test(l)), bare = (l) => l.replace(/ \([a-z ]+\)$/, "").trim();
+  for (let i = 0; i < mods.length - 1; i++) {
+    if (statOf(bare(mods[i]))) continue;
+    for (const n of [3, 2]) {
+      const part = mods.slice(i, i + n); if (part.length < n || part.some((l) => /uses? remaining/.test(l)) || !statOf(part.map(bare).join(" "))) continue;
+      mods.splice(i, n, part.map(bare).join(" ") + (part[0].match(/ \([a-z ]+\)$/)?.[0] ?? "")); break;
+    }
+  }
+  for (const raw of mods) {
     const m = String(raw).match(/^(.*?)(?: \((implicit|rune|added rune|crafted|enchant|fractured|desecrated|augmented)\))?$/);
     const line = m[1].trim(), tag = m[2] === "augmented" ? null : m[2] === "added rune" ? "rune" : m[2];
     const gs = line.match(/^Grants Skill: Level (\d+) (.+)$/);
     if (gs) { const e = stats?.get(tpl(`Grants Skill: Level # ${gs[2]}`)); if (e?.skill) rows.push({ id: e.skill, text: line, min: Number(gs[1]), on: true }); continue; }
-    let e = statOf(line), neg = false;
+    // The site names a few stats by the item they sit on: "38% increased Duration" is "… (Charm)" there.
+    const own = /Charm/i.test(item.itemClass ?? "") ? "charm" : /Flask/i.test(item.itemClass ?? "") ? "flask" : /Jewel/i.test(item.itemClass ?? "") ? "jewel" : null;
+    let e = (own && stats?.get(`${tpl(line)} (${own})`)) || statOf(line), neg = false;
     if (!e && /\b(reduced|less)\b/.test(line)) { e = statOf(line.replace(/\breduced\b/, "increased").replace(/\bless\b/, "more")); neg = !!e; }
+    if (!e && /\bincreased\b/.test(line)) { e = statOf(line.replace(/\bincreased\b/, "reduced")); neg = !!e; }
     const kind = tag ?? "explicit";
     const id = e && ((local && e[`${kind}Local`]) || e[kind] || (/fractured|desecrated|crafted/.test(kind) ? (local && e.explicitLocal) || e.explicit : null));
     const uses = !id && line.match(/^(\d+) uses? remaining$/); // tablets
     if (uses) { rows.push({ id: "pseudo.pseudo_number_of_uses_remaining", text: line, line, kind: "uses", on: true, min: Number(uses[1]), v: Number(uses[1]), why: LT2("kalan kullanım: tabletin fiyatını belirler", "uses left: sets a tablet's price") }); continue; }
     if (!id) { if (/\d/.test(line) && !/^(Unidentified( \(Tier \d+\))?|Corrupted|Mirrored)$/.test(line)) missing.push(line); continue; }
     const nums = (line.match(/(?<![\w.])[-+]?\d+(?:\.\d+)?/g) ?? []).map(Number);
-    const v = nums.length === 2 && /\bto\b/.test(line) ? (nums[0] + nums[1]) / 2 : nums[0];
+    const v = nums.length === 2 && RANGE.test(line) ? (nums[0] + nums[1]) / 2 : nums[0];
     const row = { id, text: tag ? `${line} (${tag})` : line, on: !unique && kind !== "rune", line, kind, local: !!(local && e[`${kind}Local`]) };
     const alts = Object.entries(e).find(([k, v]) => k.endsWith("All") && Array.isArray(v) && v.includes(id))?.[1];
     if (alts?.length > 1) row.ids = alts;
     if (v != null) { if (neg) row.max = -lo(v); else row.min = lo(v); row.v = neg ? -v : v; } // v: the roll itself, for "comparable rolls"
     rows.push(row);
+  }
+  // The same stat from a prefix and a suffix (18% + 18% Rarity) is one number on the site: asked for apart, each half matched
+  // items with only one of them, and a helmet with 36% Rarity read as a Regal.
+  if (!unique) for (let i = rows.length - 1; i > 0; i--) {
+    const r = rows[i], first = rows.find((x) => x.id === r.id && x !== r); if (!first || r.v == null || first.v == null || r.min == null || first.min == null || /uses/.test(r.kind ?? "")) continue;
+    first.v += r.v; first.min = lo(first.v); first.sum = (first.sum ?? 1) + (r.sum ?? 1); first.text = first.text.replace(/[+-]?\d+(?:\.\d+)?/, (x) => `${x.startsWith("+") ? "+" : ""}${Math.round(first.v * 10) / 10}`); rows.splice(i, 1);
   }
   const P = propsOf(item);
   const f = { type_filters: {}, equipment_filters: {}, misc_filters: {}, trade_filters: {}, status_filters: { status: { on: true, option: "securable" } } };
@@ -391,6 +506,9 @@ export function itemModel(item, { band = 0.1 } = {}) {
     f.type_filters.rarity = { on: true, option: /^Normal$/i.test(item.rarity) ? "normal" : "nonunique" };
     const cap = ilvlCap(item.itemClass ?? "");
     if (item.itemLevel && cap) f.type_filters.ilvl = { on: unid, min: Math.min(item.itemLevel, cap) };
+    // A magic or normal item is a base to craft on: what it can still roll goes by its item level, and so does its price.
+    const step = !unid && /^(Magic|Normal)$/i.test(item.rarity) && item.itemLevel && CRAFTED.test(CATEGORY[item.itemClass] ?? "") ? levelStep(item.itemClass, item.itemLevel) : 0;
+    if (step >= 60 && f.type_filters.ilvl) f.type_filters.ilvl = { on: true, min: Math.min(step, cap) };
     if (unid) f.misc_filters.identified = { on: true, option: "false" };
   }
   // "Unidentified (Tier 4)": the tier its hidden mods were rolled at sets an unidentified item's price.
@@ -445,11 +563,17 @@ function smartSelect(item, model, P) {
   const pct = (x) => `%${Math.round(x * 100)}`;
   if (unique) {
     // Uniques: fixed lines tell nothing, rolls do. Three or fewer rolls: all of them; more: the good ones.
-    const variable = [];
+    const variable = [], plain = (r) => /Light Radius|Presence Area of Effect|Attribute Requirements/i.test(r.line ?? ""), telling = rows.filter((r) => r.v != null && r.kind !== "rune" && !plain(r)).length;
     for (const r of rows) {
       if (r.kind === "rune") { r.why = LT2("rün: fiyatı belirlemiyor", "rune: doesn't set the price"); continue; }
       const u = uniqueRoll(item.name, r.line ?? "");
+      // A timeless jewel: whose line it is sets the price; a number near its own is another jewel altogether.
+      if (/songworthy deeds|defilement of \d+ souls/.test(r.line ?? "")) { delete r.min; delete r.max; delete r.v; r.on = r.variant = true; r.why = LT2("kimin soyundan olduğu fiyatı belirler", "whose line it is sets the price"); continue; }
+      if (r.v == null && r.kind !== "implicit" && uniqueVaries(item.name, r.line ?? "", rows.map((x) => x.line ?? ""))) {
+        r.on = r.variant = true; r.why = LT2("her kopyada olmayan satır: fiyatı belirler", "not on every copy: sets the price"); continue;
+      }
       if (!u) continue;
+      if (telling >= 3 && plain(r)) { r.on = false; r.why = LT2("fiyatı belirlemiyor", "doesn't set the price"); continue; }
       r.range = [u.lo, u.hi];
       if (u.fixed) { r.on = false; r.fixed = true; r.why = LT2("sabit değer: her kopyada aynı", "fixed: the same on every copy"); continue; }
       // Where a lower number is the good one ("reduced …" ranges), quality runs the other way.
@@ -507,9 +631,12 @@ function smartSelect(item, model, P) {
   if (weapon) {
     const fe = model.filters.equipment_filters;
     const share = P.dps ? P.edps / P.dps : 0, pshare = P.dps ? P.pdps / P.dps : 0;
-    if (P.edps && share >= 0.15) { fe.edps = { on: true, min: Math.floor(P.edps * 0.9) }; model.dpsWhy = LT2(`elemental DPS ${Math.round(P.edps)}`, `elemental DPS ${Math.round(P.edps)}`); }
+    // Its whole DPS, always; its main kind on top when that is two thirds of it. Until 1.0.10 a weapon with 15% elemental
+    // damage was searched by that part alone: a 310 DPS quarterstaff by its 61 elemental DPS, so 15 Divine read as a few Exalted.
+    if (P.dps) { fe.dps = { on: true, min: Math.floor(P.dps * 0.9) }; model.dpsWhy = `DPS ${Math.round(P.dps)}`; }
+    if (P.edps && share >= 0.67) { fe.edps = { on: true, min: Math.floor(P.edps * 0.9) }; model.dpsWhy = LT2(`elemental DPS ${Math.round(P.edps)}`, `elemental DPS ${Math.round(P.edps)}`); }
     if (P.pdps && pshare >= 0.67 && PHYS_WEAPON.test(item.itemClass ?? "")) { fe.pdps = { on: true, min: Math.floor(P.pdps * 0.9) }; model.dpsWhy = LT2(`fiziksel DPS ${Math.round(P.pdps)}`, `physical DPS ${Math.round(P.pdps)}`); }
-    if (P.dps && !fe.pdps?.on && !fe.edps?.on) { fe.dps = { on: true, min: Math.floor(P.dps * 0.9) }; model.dpsWhy = `DPS ${Math.round(P.dps)}`; }
+    if (P.crit && rows.some((r) => r.kind !== "implicit" && r.kind !== "rune" && /(to|increased) Critical Hit Chance$/i.test(r.line ?? ""))) fe.crit = { on: true, min: Math.floor(P.crit * 9) / 10 };
     if (P.q20 && model.dpsWhy) model.dpsWhy += LT2(" (kalite %20'ye göre, trade sitesi böyle arar)", " (at 20% quality, as the trade site indexes it)");
     // The weapon's own damage / speed / crit lines (all local on a weapon): already inside its DPS.
     for (const r of rows) if (r.kind !== "implicit" && /^Adds \d+ to \d+ \w+ Damage$|^\d+% increased Physical Damage$|increased Attack Speed$|Critical Hit Chance$|to Accuracy Rating$/i.test(r.line ?? "")) { r.on = false; r.why = LT2("DPS filtresinin içinde", "inside the DPS filter"); r.absorbed = true; }
@@ -518,7 +645,7 @@ function smartSelect(item, model, P) {
     const fe = model.filters.equipment_filters;
     for (const [k, v] of [["ar", P.ar], ["ev", P.ev], ["es", P.es]]) if (v) fe[k] = { on: true, min: Math.floor(v * 0.9) };
     // The piece's own defence lines (local on armour): already inside its Armour / Evasion / ES numbers.
-    for (const r of rows) if (r.kind !== "implicit" && /^\d+% increased (Armour|Evasion Rating|Energy Shield)(,? (and )?(Armour|Evasion Rating|Energy Shield))*$|^\+\d+ to (Armour|Evasion Rating|maximum Energy Shield)$/i.test(r.line ?? "")) { r.on = false; r.why = LT2("savunma değeri filtresinin içinde", "inside the defence filter"); r.absorbed = true; }
+    for (const r of rows) if (r.kind !== "implicit" && /^\d+% increased (Armour|Evasion Rating|Evasion|Energy Shield)(,? (and )?(Armour|Evasion Rating|Evasion|Energy Shield))*$|^\+\d+ to (Armour|Evasion Rating|maximum Energy Shield)$/i.test(r.line ?? "")) { r.on = false; r.why = LT2("savunma değeri filtresinin içinde", "inside the defence filter"); r.absorbed = true; }
   }
   // Every other line: tier against what this item level can roll, a guide build set, or skill levels.
   const rest = rows.filter((r) => !drop.has(r) && !r.absorbed);
@@ -536,8 +663,11 @@ function smartSelect(item, model, P) {
     const t = TIERS.get(r.line ?? "") ?? null;
     const inSet = set?.fit.includes(r.line);
     if (!t) { r.on = true; r.why = inSet ? LT2(`${set.names.join(", ")} için uyumlu set`, `a set for ${set.names.join(", ")}`) : LT2("tier bilinmiyor: aranır", "tier unknown: searched"); continue; }
-    r.tier = t.tier; r.bestTier = t.best;
-    if (t.tiers > 1) {
+    r.tier = t.tier; r.bestTier = t.best; r.worth = worthOf(r.line, item.itemClass);
+    // Nobody pays for it, however good its tier; what buyers look for counts down to its fourth-best tier.
+    if (!r.worth) { r.on = false; r.why = LT2("alıcıların aradığı bir satır değil: aramayı daraltmasın", "not a line buyers look for: kept out of the search"); if (!mine && !inSet) continue; }
+    else if (r.worth >= 2 && t.tiers > 1 && t.rel <= 3) { r.on = true; r.why = LT2(`T${t.tier}: alıcıların aradığı satır`, `T${t.tier}: a line buyers look for`); }
+    else if (t.tiers > 1) {
       r.on = t.rel <= 1;
       r.why = r.on ? LT2(`T${t.tier}: bu item level'da en iyi ${t.rel ? "ikinci" : ""} tier`.replace("  ", " "), `T${t.tier}: ${t.rel ? "second-best" : "best"} tier for this item level`) : LT2(`T${t.tier} (bu ilvl'de en iyisi T${t.best}): aramayı daraltmasın`, `T${t.tier} (best here T${t.best}): kept out of the search`);
     } else {
@@ -603,7 +733,9 @@ export async function searchRaw(model) {
 export async function fetchFull(searchId, ids) {
   const out = [];
   for (let i = 0; i < ids.length; i += 10) {
-    const f = await json(`${BASE}/fetch/${ids.slice(i, i + 10).join(",")}?query=${searchId}&realm=poe2`);
+    let f;
+    // The limit reached at the second page: the first ten are still an answer.
+    try { f = await json(`${BASE}/fetch/${ids.slice(i, i + 10).join(",")}?query=${searchId}&realm=poe2`); } catch (e) { if (e.retryAt && out.length) break; throw e; }
     for (const r of f.result.filter(Boolean)) {
       const p = r.listing?.price ?? {};
       out.push({
@@ -688,38 +820,53 @@ export function sellerVals(listings) {
   return sellers.map((l) => l.div);
 }
 /** A listing's roll for a stat id ("explicit.stat_…"), read from its own mod line: signed, "Adds 1 to 4" → 2.5. */
+const ROLLS = new WeakMap(); // listing item → stat number → its roll
+/*
+ * Read from the lines' own texts: the place the site gives a stat in its lists (extended.hashes) is not the place of its
+ * line there. Read by that place, 89 of 150 real items came out unlike themselves (27 Dec 2026).
+ */
 function rollOf(it, id) {
-  const [kind] = id.split(".");
-  const list = it?.[`${kind}Mods`] ?? [];
-  const idx = (it?.extended?.hashes?.[kind] ?? []).find((h) => h[0] === id)?.[1]?.[0];
-  const line = idx != null ? list[idx] : null;
-  if (line == null) return null;
-  const txt = String(typeof line === "object" ? line.text ?? line.description ?? "" : line).replace(/\[([^\]|]+)\|([^\]]+)\]/g, "$2").replace(/\[([^\]]+)\]/g, "$1");
-  const nums = (txt.match(/(?<![\w.])[-+]?\d+(?:\.\d+)?/g) ?? []).map(Number);
-  if (!nums.length) return null;
-  const v = nums.length === 2 && /\bto\b/.test(txt) ? (nums[0] + nums[1]) / 2 : nums[0];
-  return /\b(reduced|less)\b/.test(txt) ? -v : v;
+  let got = ROLLS.get(it);
+  if (!got) {
+    ROLLS.set(it, got = new Map());
+    const value = (txt) => { const nums = (txt.match(/(?<![\w.])[-+]?\d+(?:\.\d+)?/g) ?? []).map(Number); return !nums.length ? null : nums.length === 2 && RANGE.test(txt) ? (nums[0] + nums[1]) / 2 : nums[0]; };
+    for (const kind of ["explicit", "fractured", "crafted", "desecrated", "implicit", "enchant"]) for (const line of it?.[`${kind}Mods`] ?? []) {
+      const txt = String(typeof line === "object" ? line.text ?? line.description ?? "" : line).replace(/\[([^\]|]+)\|([^\]]+)\]/g, "$2").replace(/\[([^\]]+)\]/g, "$1");
+      let e = statOf(txt), neg = false; const v = value(txt); if (v == null) continue;
+      if (!e && /\b(reduced|less)\b/.test(txt)) { e = statOf(txt.replace(/\breduced\b/, "increased").replace(/\bless\b/, "more")); neg = !!e; }
+      if (!e && /\bincreased\b/.test(txt)) { e = statOf(txt.replace(/\bincreased\b/, "reduced")); neg = !!e; }
+      // The base's own lines count apart from the rest: "implicit" keeps its name.
+      const own = kind === "implicit" || kind === "enchant" ? `${kind}.` : "";
+      for (const n of new Set(Object.values(e ?? {}).flat().filter((x) => typeof x === "string").map((x) => own + x.split(".")[1]))) got.set(n, (got.get(n) ?? 0) + (neg ? -v : v)); // a prefix and a suffix add up, as on the site
+    }
+  }
+  const [kind, n] = id.split(".");
+  return got.get(kind === "implicit" || kind === "enchant" ? `${kind}.${n}` : n) ?? null;
 }
-async function sellersOf(model) {
+const SCACHE = new Map(); // query → its answer for 10 minutes: "Benzerlerini ara" goes on from what the first search found
+async function sellersOf(model, short = false, again = false) {
+  const key = `${league}|${JSON.stringify(toQuery(model))}`, hit = SCACHE.get(key);
+  if (again && hit && Date.now() - hit.at < 10 * 60e3) return hit.r;
   const s = await searchRaw(model);
-  if (!s.ids.length) return { s, listings: [], vals: [] };
-  const listings = (await fetchFull(s.id, s.ids.slice(0, 20))).sort((a, b) => (a.div ?? 1e9) - (b.div ?? 1e9));
-  return { s, listings, vals: sellerVals(listings) };
+  // short (the allowance runs low): the ten cheapest listings, one request instead of two.
+  const listings = s.ids.length ? (await fetchFull(s.id, s.ids.slice(0, short ? 10 : 20))).sort((a, b) => (a.div ?? 1e9) - (b.div ?? 1e9)) : [];
+  const r = { s, listings, vals: sellerVals(listings) };
+  SCACHE.set(key, { at: Date.now(), r });
+  if (SCACHE.size > 60) SCACHE.delete(SCACHE.keys().next().value);
+  return r;
 }
 /*
  * The same item copied again within 10 minutes (Ctrl+C twice, comparing, closing and reopening) answers
  * from memory instead of spending the trade site's request limit on the same search.
  */
 const PCACHE = new Map();
-export async function price(item, picks = null) {
+/** most: how many searches this item may use (others are waiting in the line); a wider one left out is the card's button. */
+export async function price(item, picks = null, { wide = false, most = Infinity } = {}) {
   const model = picked(itemModel(item), picks);
   const key = `${league}|${picks ? "picked|" : ""}${JSON.stringify(toQuery(model))}`, hit = PCACHE.get(key);
-  if (hit && Date.now() - hit.at < 10 * 60e3) return { ...hit.r, cached: true };
-  // Half the allowance gone: a rare with no strong mod is not worth one of the searches left (a whole stash copied in a row
-  // ended in a ten-minute wait for the item that mattered). "Markette ara" still searches it.
-  if (!picks && room() < 0.5 && quickLook(item)?.weak) return { skipped: true };
-  const r = await priceFresh(item, model, !!picks);
-  PCACHE.set(key, { at: Date.now(), r });
+  if (hit && Date.now() - hit.at < 10 * 60e3 && !(hit.r.narrow && (wide || most > hit.most))) return { ...hit.r, cached: true };
+  const r = await priceFresh(item, model, !!picks, wide, most);
+  PCACHE.set(key, { at: Date.now(), r, most });
   if (PCACHE.size > 50) PCACHE.delete(PCACHE.keys().next().value);
   return r;
 }
@@ -738,9 +885,97 @@ const isKey = (r) => (r.kind !== "implicit" && KEY_LINE.test(r.line ?? r.text ??
 /** A line that makes a rare worth more than its base: a key line, a top-tier mod or a total built on one. */
 const isStrong = (r) => isKey(r) || (r.pseudo ? !!r.strong : r.kind !== "implicit" && r.kind !== "rune" && (r.tier == null || r.tier - r.bestTier <= 1));
 const strength = (r) => (isKey(r) ? 4 : 0) + (r.tier != null ? 2 - Math.min(2, r.tier - r.bestTier) : r.pseudo ? 1 : 0.5);
+/** How much a searched line weighs in a rare's price (0–3): what it is, then how good its tier is. */
+function power(r) {
+  if (isKey(r)) return 3;
+  if (/pseudo_increased_movement_speed/.test(r.id)) return 2.5;
+  if (r.pseudo) {
+    const v = (r.min ?? 0) / 0.9;
+    if (/elemental_resistance/.test(r.id)) return v >= 75 ? 2 : v >= 45 ? 1.5 : v >= 25 ? 0.8 : 0.4;
+    if (/total_life/.test(r.id)) return v >= 100 ? 2 : v >= 60 ? 1.5 : v >= 40 ? 0.8 : 0.4;
+    if (/energy_shield/.test(r.id)) return r.strong ? 2 : 0.6;
+    if (/chaos_resistance/.test(r.id)) return v >= 20 ? 1.2 : 0.5;
+    return /total_mana/.test(r.id) && r.strong ? 0.8 : 0.5; // attributes: they come with every item
+  }
+  return (r.worth ?? 1) * (r.tier != null ? 1 - 0.12 * Math.min(4, r.tier - r.bestTier) : 0.8);
+}
+/** The search for a rare: its key lines and its best other lines (five in all), the smaller ones as "most of these". null: nothing to search by. */
+export function rareModel(model, step = 0) {
+  const f = [0.9, 0.8, 0.75][step], m = structuredClone(widened(model, f)), eq = Object.values(m.filters.equipment_filters ?? {}).filter((x) => x.on);
+  const first = model.stats[0].rows, rows = m.stats[0].rows.filter((r) => r.on && power(r) >= 0.7).sort((a, b) => power(b) - power(a)).slice(0, 5);
+  if (!rows.length && !eq.length) return null;
+  for (const r of rows) if (isKey(r) && !r.pseudo) r.min = first.find((y) => y.id === r.id)?.min ?? r.min; // skill levels stay
+  if (step) for (const x of eq) x.min = Math.floor((x.min / 0.9) * f); // DPS and defences widen with the lines
+  // What must be there: the key lines and the best line; from the second step on only those are certain.
+  const must = step === 0 ? rows.length : Math.max(rows.filter(isKey).length, 1);
+  const and = rows.slice(0, must), rest = rows.slice(must), need = step === 2 ? 0 : Math.max(0, rest.length - 1);
+  m.stats = [{ type: "and", on: true, rows: and }]; if (need) m.stats.push({ type: "count", on: true, min: need, rows: rest });
+  m.compared = rows.map((r) => ({ id: r.id, ids: r.ids, v: first.find((y) => y.id === r.id)?.v ?? (r.pseudo && r.min != null ? r.min / f : undefined), w: power(r), sure: and.includes(r) }));
+  return m;
+}
+/**
+ * The same search for items as good as this one: its main lines at their own rolls instead of 90%, and with `small` its
+ * smaller lines too, at 80%. Of 300 matches the ten cheapest are those at the bottom of the 90%, not its equals.
+ */
+export function fullModel(model, small = true) {
+  const m = rareModel(model, 0); if (!m) return null;
+  const have = new Set(m.stats[0].rows.map((r) => r.id)), up = (x) => { if (x.min > 5) x.min = Math.floor(Math.round((x.min / 0.9) * 100) / 100); };
+  for (const r of m.stats[0].rows) { const v = model.stats[0].rows.find((x) => x.id === r.id)?.v; if (r.min == null) continue; if (v != null && v > 0) r.min = Math.floor(v * 10) / 10; else if (r.min > 0) up(r); }
+  for (const x of Object.values(m.filters.equipment_filters ?? {})) if (x.on && x.min) x.min = Math.floor((x.min / 0.9) * 0.97 * 10) / 10; // DPS and defences
+  if (small) m.stats[0].rows.push(...model.stats[0].rows.filter((r) => !have.has(r.id) && r.min != null && r.min > 0 && (r.pseudo ? /pseudo_total/.test(r.id) && power(r) >= 0.4 : r.kind !== "implicit" && r.kind !== "rune" && (r.worth ?? 0) >= 1)).map((r) => ({ ...structuredClone(r), on: true, min: r.min <= 5 ? r.min : Math.floor((r.min / 0.9) * 0.8) }))); // "+1 Maximum Impales" stays 1
+  return m;
+}
+/** Every line that counts, with its weight: what a listing is held against once it is read (rareModel searches by five at most). */
+export function wholeOf(model) {
+  const m = fullModel(model), rows = m?.stats[0].rows ?? [], base = rareModel(model, 0)?.compared ?? [];
+  // A weapon is its DPS and crit, worn gear its defences: a listing states them outside its mod lines.
+  const props = Object.entries(model.filters.equipment_filters ?? {}).filter(([k, x]) => x.on && x.min && k in PROP_W).map(([k, x]) => ({ prop: k, v: x.min / 0.9, w: PROP_W[k] }));
+  return props.concat(rows.filter((r) => !(r.max != null && r.min == null)).map((r) => base.find((c) => c.id === r.id) ?? { id: r.id, ids: r.ids, v: model.stats[0].rows.find((x) => x.id === r.id)?.v ?? (r.pseudo ? r.min / 0.8 : undefined), w: power(r) }));
+}
+const PROP_W = { dps: 3, pdps: 1, edps: 1, crit: 1.5, ar: 1, ev: 1, es: 1 };
+function propOf(it, k) {
+  if (k !== "crit") return it.extended?.[k] ?? null;
+  const p = (it.properties ?? []).find((x) => /Critical Hit Chance/.test(x.name ?? "")); return p ? parseFloat(p.values?.[0]?.[0]) || null : null;
+}
+/**
+ * "Search market" for an item: every line it has is ticked, at 90% of its roll, and the player unticks what they don't care
+ * about (with one or two ticked it looked like the search ignored the item). Free prefix
+ * and suffix counts aren't lines of the item: they stay for the player to tick.
+ */
+export function everyLine(model) {
+  const m = structuredClone(model);
+  for (const g of m.stats) for (const r of g.rows) if (!/empty_(prefix|suffix)/i.test(r.id)) r.on = true;
+  return m;
+}
+/** The search to open on the official site for an item: what its price is looked up by. */
+export const siteModel = (item) => { const m = itemModel(item); return (/^Rare$/i.test(item.rarity) && !item.unidentified && CATEGORY[item.itemClass] && rareModel(m, 0)) || m; };
+/** A listing's own total for one of the site's pseudo stats, from its mod lines (null: one we don't add up). */
+function totalOf(it, id) {
+  const lines = ["implicitMods", "fracturedMods", "explicitMods", "craftedMods", "desecratedMods", "runeMods"].flatMap((k) => it?.[k] ?? []).flatMap((m) => String(typeof m === "object" ? m.text ?? m.description ?? "" : m).replace(/\[([^\]|]+)\|([^\]]+)\]/g, "$2").replace(/[\[\]]/g, "").split("\n"));
+  const add = (re, by = () => 1) => lines.reduce((a, l) => { const m = l.match(re); return m ? a + Number(m[1]) * by(m) : a; }, 0);
+  if (/elemental_resistance/.test(id)) return add(/^([+-]?\d+)% to all Elemental Resistances$/i, () => 3) + add(/^([+-]?\d+)% to (?:Fire|Cold|Lightning) Resistance$/i) + add(/^([+-]?\d+)% to (?:Fire|Cold|Lightning) and (Fire|Cold|Lightning|Chaos) Resistances$/i, (m) => (/chaos/i.test(m[2]) ? 1 : 2));
+  if (/movement_speed/.test(id)) return add(/^(\d+)% increased Movement Speed$/i);
+  if (/chaos_resistance/.test(id)) return add(/^([+-]?\d+)% to (?:\w+ and )?Chaos Resistances?$/i);
+  const flat = id.match(/total_(life|mana|energy_shield|strength|dexterity|intelligence)$/)?.[1];
+  if (!flat) return null;
+  if (/life|mana|shield/.test(flat)) return add(new RegExp(`^\\+?(\\d+) to maximum ${flat.replace("_", " ")}$`, "i"));
+  return add(new RegExp(`^\\+?(\\d+) to (?:.*\\b)?(?:${flat}|all Attributes)\\b`, "i"));
+}
+/** How strong a listing is beside the copied item (1 = as strong), over the lines the item is priced by. */
+export function likeness(it, compared) {
+  if (!it?.extended?.hashes) return 1; // nothing to weigh: the search itself chose it
+  let sum = 0, all = 0;
+  for (const c of compared) {
+    if (c.v == null) continue; // a line without a number: the search itself asked for it
+    if (c.prop) { const got = propOf(it, c.prop); if (got != null) { all += c.w; sum += c.w * Math.min(1.05, got / c.v); } continue; }
+    let got = /^pseudo/.test(c.id) ? totalOf(it, c.id) : null; for (const id of c.ids ?? [c.id]) got ??= rollOf(it, id);
+    all += c.w; sum += c.w * Math.max(0, Math.min(1.05, got == null ? 0 : got / c.v));
+  }
+  return all ? sum / all : 1;
+}
 /** Stat groups asking for every key line and `need` of the others. */
 function groupsOf(rows, need) {
-  const keys = rows.filter(isKey), rest = rows.filter((r) => !isKey(r)), out = [];
+  const key = (r) => r.variant || isKey(r), keys = rows.filter(key), rest = rows.filter((r) => !key(r)), out = [];
   if (keys.length) out.push({ type: "and", on: true, rows: keys });
   if (rest.length && need > 0) out.push(need >= rest.length ? { type: "and", on: true, rows: rest } : { type: "count", on: true, min: need, rows: rest });
   return out.length ? out : [{ type: "and", on: true, rows: [] }];
@@ -755,14 +990,24 @@ export function quickLook(item) {
   if (!rows.length && !dps.length && (P.aps || !/^(armour|accessory|jewel)/.test(CATEGORY[item.itemClass] ?? ""))) return null;
   return { weak: !rows.length && !dps.length, strong: dps.concat(rows.sort((a, b) => strength(b) - strength(a)).slice(0, 3 - dps.length).map((r) => String(r.text ?? r.line).replace(/ \((\w+)\)$/, ""))) };
 }
-async function priceFresh(item, model, byHand) {
+/** wide: the player asked for similar items ("Benzerlerini ara"), so the search widens all the way. */
+async function priceFresh(item, model, byHand, wide = false, most = Infinity) {
   const unique = /^Unique$/i.test(item.rarity), plain = /^Normal$/i.test(item.rarity);
   const on = (model.stats[0]?.rows ?? []).filter((r) => r.on);
   const modsRead = (item.mods ?? []).some((l) => /\d/.test(l) && !/^(Place into|Right click|Corrupted|Mirrored)/i.test(l));
   const mapF = Object.values(model.filters.map_filters ?? {}).some((x) => x.on);
-  const tight = room() < 0.5; // fewer widening searches when the allowance runs low
+  // One search and one page of listings per item, so the shared count lasts for more of them. Nobody selling it at all:
+  // one wider search by itself when there is room for it now. Anything beyond that is a button on the card.
+  const tight = !wide;
+  let extra = 1;
+  const mayWiden = () => wide || (!r.vals.length && extra-- > 0 && !bothWait("search"));
+  let narrow = false; // a wider search was left out
+  // A wider search the limit stops doesn't cost the player what the first one found.
+  let asked = 1;
+  const more = async (m) => { if (++asked > most) { narrow = true; return null; } try { return await sellersOf(m, tight, wide); } catch (e) { if (!e.retryAt || (wide && !r?.vals.length)) throw e; narrow = true; return null; } };
   let lacks = false; // the price comes from items without one of its strong mods: a minimum
-  let basis = unique || plain || item.unidentified || on.length || mapF ? "exact" : modsRead ? "base" : "exact";
+  const byProps = Object.values(model.filters.equipment_filters ?? {}).some((x) => x.on); // a weapon by its DPS, armour by its defences
+  let basis = unique || plain || item.unidentified || on.length || mapF || byProps ? "exact" : modsRead ? "base" : "exact";
   let used = model, r, rollsN = 0;
   // Uniques: the price follows the rolls. (1) Copies with every roll comparable. Under 3 sellers: (2) the key
   // lines (skill levels, Spirit, movement speed) and most of the others, (3) the key lines alone.
@@ -774,71 +1019,141 @@ async function priceFresh(item, model, byHand) {
     for (const x of rolled.stats[0].rows) {
       const keep = x.on && !x.fixed;
       x.on = false;
+      if (x.variant) { x.on = true; win.push(x); continue; } // a line without a number: a copy has it or not
       if (x.v == null || !keep) continue;
       // Comparable = within a window both ways: whether more or less is better depends on the stat
       // ("reduced Rarity", "-22% Fire Resistance"). With the unique's roll range known: ±10% of that
       // range (Exiled Exchange 2's rule); otherwise ±15% of the value. Small numbers get ±1, skill levels none.
-      const w = /to Level of all .*Skills/i.test(x.line ?? "") ? 0 : Math.max(dec(x.v) ? 0.1 : 1, x.range ? Math.abs(x.range[1] - x.range[0]) * 0.1 : Math.abs(x.v) * 0.15);
+      const w = /to Level of all .*Skills|Maximum .*Resistances?\b/i.test(x.line ?? "") || (!x.range && Number.isInteger(x.v) && Math.abs(x.v) <= 3) ? 0 : Math.max(dec(x.v) ? 0.1 : 1, x.range ? Math.abs(x.range[1] - x.range[0]) * 0.1 : Math.abs(x.v) * 0.15);
       x.min = dec(x.v) ? Math.floor((x.v - w) * 10) / 10 : Math.floor(x.v - w);
       x.max = dec(x.v) ? Math.ceil((x.v + w) * 10) / 10 : Math.ceil(x.v + w);
       x.on = true;
       win.push(x);
     }
-    const keys = win.filter(isKey).length, rest = win.length - keys;
-    rollsN = win.length;
+    const keys = win.filter((x) => x.variant || isKey(x)).length, rest = win.length - keys;
+    rollsN = win.filter((x) => !x.variant).length;
     if (win.length) {
       const seen = new Set();
       for (const [need, b] of [[rest, "rolls"], [Math.ceil(rest * 0.6), "near"], [0, "near"]]) {
         if ((!need && !keys) || seen.has(need)) continue;
         seen.add(need);
         const m = { ...structuredClone(rolled), stats: groupsOf(win, need) };
-        const rr = await sellersOf(m);
-        if (rr.vals.length > (r?.vals.length ?? 0)) { r = rr; used = m; basis = b; }
+        if (r && !mayWiden()) { narrow = true; break; }
+        const rr = r ? await more(m) : await sellersOf(m, tight, wide);
+        if (!rr) break;
+        if (!r || rr.vals.length > r.vals.length) { r = rr; used = m; basis = b; }
         if (r?.vals.length >= 3) break;
       }
     }
-    if (!r) { const plainU = structuredClone(model); for (const x of plainU.stats[0].rows) x.on = false; r = await sellersOf(plainU); used = plainU; basis = keys ? "floor" : "name"; }
+    if (!r || (!r.vals.length && !narrow)) {
+      const plainU = structuredClone(model); for (const x of plainU.stats[0].rows) x.on = false;
+      const rr = r ? await more(plainU) : await sellersOf(plainU, tight, wide);
+      if (rr) { r = rr; used = plainU; basis = keys ? "floor" : "name"; }
+    }
   }
-  r ??= await sellersOf(model);
+  // A magic item sells as a base to craft on: other magic ones of its item level's reach. Nobody: the same at any item level,
+  // then rares with the same two lines; both say no more than "at least" (27 Dec 2026).
+  if (/^(Magic|Normal)$/i.test(item.rarity) && !byHand && !mapF && !item.unidentified && CRAFTED.test(CATEGORY[item.itemClass] ?? "")) {
+    const clean = structuredClone(model), lv = clean.filters.type_filters.ilvl; if (!plain) clean.filters.type_filters.rarity = { on: true, option: "magic" };
+    r = await sellersOf(clean, tight, wide); used = clean;
+    const any = structuredClone(clean); if (lv) any.filters.type_filters.ilvl.on = false;
+    const mixed = structuredClone(any); if (!plain) mixed.filters.type_filters.rarity.option = "nonunique";
+    for (const m of [lv?.on && any, !plain && mixed].filter(Boolean)) {
+      if (r.vals.length) break; if (!mayWiden()) { narrow = true; break; }
+      const rr = await more(m); if (rr?.vals.length) { r = rr; used = m; lacks = true; basis = "core"; }
+    }
+  }
+  const rare = /^Rare$/i.test(item.rarity) && !byHand && !mapF && !item.unidentified && !!CATEGORY[item.itemClass] && rareModel(model, 0);
+  if (rare) { basis = rare.stats.length > 1 ? "similar" : "exact"; used = rare; }
+  let loose = false; // priced from the cheapest of many, not from its equals
+  let few = null; // one or two equals: too few to be the market, better than a crowd of weaker ones
+  const whole = rare ? wholeOf(model) : [];
+  /*
+   * Its equals first: all of its lines at its own rolls. Three sellers of those are the price, with one search. Fewer: its
+   * main lines at 90%, and when that finds a crowd, whose cheapest are its weakest, the main lines at its own rolls. (Until
+   * 27 Dec 2026 the crowd came first: short of searches, a 2 Divine jewel read as a Regal.)
+   */
+  if (rare && whole.reduce((a, c) => a + c.w, 0) >= 2) {
+    const m = fullModel(model); r = await sellersOf(m, tight, wide); used = m;
+    if (r.vals.length < 3) {
+      if (r.vals.length) few = { r, m };
+      const r2 = await more(rare);
+      if (r2 && r2.vals.length >= r.vals.length) {
+        r = r2; used = rare;
+        if (r.s.total > 15 && r.vals.length >= 3) {
+          loose = true; const m3 = bothLeft() >= 6 ? fullModel(model, false) : null, r3 = m3 ? await more(m3) : null;
+          if (r3?.vals.length >= 3) { r = r3; used = m3; loose = false; } else if (r3) { if (r3.vals.length) few ??= { r: r3, m: m3 }; narrow = false; }
+        }
+      }
+    }
+  }
+  r ??= await sellersOf(rare || model, tight, wide);
+  // "Most of these" let weaker items in: only listings about as strong as this one set its price, the rest say "at least".
+  if (rare && used === rare && rare.stats.length > 1 && r.vals.length) {
+    const peers = r.listings.filter((l) => likeness(l.item, rare.compared) >= 0.85), vals = sellerVals(peers);
+    if (vals.length) r = { ...r, listings: peers, vals }; else { lacks = true; basis = "core"; }
+  }
   // The search before any widening: its sellers are the "exact" price of the value row (valueOf).
-  const exactR = basis === "exact" || basis === "rolls" ? r : null;
+  let exactR = basis === "exact" || basis === "rolls" ? r : null;
   // A waystone with too few matches: tier and pack size only (pack size sets most of its price).
-  if (mapF && !byHand && r.vals.length < 3) {
-    const wide = structuredClone(model);
-    for (const [k, x] of Object.entries(wide.filters.map_filters)) if (k !== "map_tier" && k !== "map_packsize") x.on = false;
-    const r2 = await sellersOf(wide);
-    if (r2.vals.length > r.vals.length) { r = r2; used = wide; basis = "similar"; }
+  if (mapF && !byHand && r.vals.length < 3 && !mayWiden()) narrow = true;
+  else if (mapF && !byHand && r.vals.length < 3) {
+    const wider = structuredClone(model);
+    for (const [k, x] of Object.entries(wider.filters.map_filters)) if (k !== "map_tier" && k !== "map_packsize") x.on = false;
+    const r2 = await more(wider);
+    if (r2?.vals.length > r.vals.length) { r = r2; used = wider; basis = "similar"; }
   }
   /*
-   * Few exact matches for a rare: no item is one of a kind, so the search widens, but never away from what makes
-   * this one worth money. Its strong lines (top-tier mods, skill levels, totals built on a top-tier mod) are what is
-   * compared; base implicits and low totals go first. (1) every strong line at 80% of its roll, (2) all but one
-   * strong line at 70%, (3) the two strongest at 80%: those items lack the rest, so their price is a minimum.
-   * Before 0.9.27 half of any lines at half their rolls was enough: a 2 Divine amulet was priced at 2 Exalted from
-   * items that shared its base life and some resistance (22 Dec 2026).
+   * A rare is never one of a kind, so what is compared is what buyers pay for (rareModel). (1) every such line at 90%,
+   * from four lines on one of the smaller ones may be missing, (2) at 80% with one more missing, (3) by request: its
+   * best line alone. From (2) on the listings are weighed against the item: only those about as strong set the price;
+   * weaker ones say no more than "at least this much". Until 1.0.10 the two highest tiers were enough, whatever they
+   * were: a 25 Divine staff could read as a few Exalted.
    */
-  if (basis === "exact" && !byHand && !unique && on.length && r.vals.length < 3) {
-    const strongIds = new Set(on.filter(isStrong).map((x) => x.id)), all = strongIds.size ? strongIds : new Set(on.map((x) => x.id)), n = all.size;
-    const steps = [[n, 0.8, "similar", n], ...(n >= 3 && !tight ? [[n - 1, 0.7, "similar", n]] : []), ...(n >= 3 ? [[2, 0.8, "core", 2]] : [])];
-    for (const [need, f, b, keep] of steps) {
-      const sim = widened(model, f);
-      let rows = sim.stats[0].rows.filter((x) => x.on && all.has(x.id));
-      if (keep < rows.length) rows = rows.sort((a, c) => strength(c) - strength(a)).slice(0, keep);
-      for (const x of rows) if (isKey(x) && !/^pseudo/.test(x.id)) x.min = model.stats[0].rows.find((y) => y.id === x.id)?.min ?? x.min; // key lines stay at their own value
-      sim.stats = groupsOf(rows, need - rows.filter(isKey).length);
-      const r2 = await sellersOf(sim);
-      if (r2.vals.length > r.vals.length) { r = r2; used = sim; basis = b; lacks = need < n; }
-      if (r.vals.length >= 3) break;
+  if (rare) for (const step of [1, 2]) {
+    if (r.vals.length >= (step === 1 ? 3 : 1) || lacks) break; // sellers enough, or weaker items only: a wider search finds more of those
+    if (step === 2 ? !wide : !mayWiden()) { narrow = true; break; }
+    const m = rareModel(model, step), r2 = m && await more(m);
+    if (!r2) break;
+    const peers = step === 2 ? [] : r2.listings.filter((l) => likeness(l.item, m.compared) >= 0.85), vals = sellerVals(peers);
+    if (vals.length > r.vals.length || (!r.vals.length && r2.vals.length)) {
+      lacks = !vals.length; basis = lacks ? "core" : "similar"; used = m;
+      r = { s: r2.s, listings: lacks ? r2.listings : peers, vals: lacks ? r2.vals : vals };
+    }
+    if (!wide) { narrow = r.vals.length < 3 || lacks; break; }
+  }
+  // The listings read, held against all of its lines: those as strong set the price; when they are all weaker, it is "at least".
+  if (rare && r.vals.length && !lacks) {
+    const like = r.listings.map((l) => likeness(l.item, whole)), peers = r.listings.filter((l, i) => like[i] >= 0.9), vals = sellerVals(peers);
+    if (vals.length >= 3) { const first = exactR === r; r = { ...r, listings: peers, vals }; if (first) exactR = r; }
+    else if (like.length && like.every((x) => x < 0.9)) loose = true; // near, none its equal
+    if (vals.length < 3 && like.length && like.slice().sort((a, b) => a - b)[Math.floor(like.length / 2)] < 0.85) {
+      exactR = null;
+      // Its equals: the one or two the narrow search found, else items with all of its lines but one.
+      let m = few?.m, rr = few?.r;
+      if (!rr && loose && bothLeft() >= 6) {
+        m = fullModel(model); const rows = m.stats[0].rows, keys = rows.filter((x) => isKey(x) && !x.pseudo), rest = rows.filter((x) => !keys.includes(x));
+        if (rest.length >= 3) {
+          for (const x of rest) if (x.min > 5) x.min = Math.floor(x.min * 0.85);
+          m.stats = [{ type: "and", on: true, rows: keys }, { type: "count", on: true, min: rest.length - 1, rows: rest }];
+          const found = await more(m), near = found?.listings.filter((l) => likeness(l.item, whole) >= 0.8) ?? [];
+          if (near.length) rr = { s: found.s, listings: near, vals: sellerVals(near) }; narrow = false;
+        }
+      }
+      if (rr?.vals.length) { r = rr; used = m; basis = "similar"; }
+      // Listings with hardly half of it say nothing about it, not even "at least": the card offers the wider search.
+      else if (!wide && like.every((x) => x < 0.6)) { r = { ...r, listings: [], vals: [] }; narrow = true; }
+      else { lacks = true; basis = "core"; }
     }
   }
   // Still nobody: the same base with no mods, the floor its mods add to.
-  if (!tight && !unique && !byHand && !mapF && !plain && r.vals.length === 0 && (on.length || basis === "base")) {
+  if (!tight && !narrow && !unique && !rare && !byHand && !mapF && !plain && r.vals.length === 0 && (on.length || basis === "base")) {
     const floor = structuredClone(model); for (const x of floor.stats[0].rows) x.on = false;
-    const r4 = await sellersOf(floor);
-    if (r4.vals.length) { r = r4; used = floor; basis = "floor"; }
+    const r4 = await more(floor);
+    if (r4?.vals.length) { r = r4; used = floor; basis = "floor"; }
   }
   const { s, listings, vals } = r;
-  const all = { total: s.total, url: s.url, byHand, min: lacks || basis === "floor" || basis === "core", picks: model, unique, foil: !!model.foil, league, model: used, missing: mapF ? [] : model.missing, basis, exactTotal: basis === "similar" ? undefined : s.total };
+  const all = { total: s.total, url: s.url, byHand, narrow, min: lacks || basis === "floor" || basis === "core", picks: model, unique, foil: !!model.foil, league, model: used, missing: mapF ? [] : model.missing, basis, exactTotal: basis === "similar" ? undefined : s.total };
   if (!s.ids.length) return { ...all, listings: [], reliability: "none" };
   const head = vals.slice(0, 10);
   // Similar items vary more than exact copies: the middle of up to 10 sellers. Exact copies: the middle of the
@@ -846,7 +1161,7 @@ async function priceFresh(item, model, byHand) {
   // sellers ask, and players reported items selling well above the estimate).
   const median = !head.length ? null : unique || basis === "similar" || basis === "near" ? head[Math.floor((head.length - 1) / 2)] : mid5(head);
   let reliability = !vals.length ? "none" : vals.length >= 6 ? "high" : vals.length >= 3 ? "medium" : "low";
-  if ((basis === "similar" || basis === "near" || basis === "name") && reliability === "high") reliability = "medium";
+  if ((loose || basis === "similar" || basis === "near" || basis === "name") && reliability === "high") reliability = "medium";
   if ((basis === "core" || basis === "floor") && reliability !== "none") reliability = "low";
   // Every copy of a unique with several rolls: the cheapest copies are the badly rolled ones.
   if (basis === "name" && rollsN >= 3 && reliability !== "none") reliability = "low";
@@ -877,7 +1192,7 @@ export function valueOf({ exactVals = [], vals = [], listings = [], basis, media
   const p75 = head.length ? head[Math.min(head.length - 1, Math.ceil(head.length * 0.75) - 1)] : null;
   const patient = p75 != null && q && p75 > q.div * 1.08 ? r3(p75) : null;
   const sell = q ? { quick: q.div, from: q.from, n: q.n, patient } : null;
-  return { exact, similar, avg, sell, floor: basis === "floor", unit: askUnit(listings, chaosDiv ?? rates?.chaos) };
+  return { exact, similar, avg, sell, floor: basis === "floor" || basis === "core", unit: askUnit(listings, chaosDiv ?? rates?.chaos) };
 }
 /*
  * The currency to write the ask in: chaos when most sellers of similar items ask chaos (one listing per seller),
@@ -1031,8 +1346,8 @@ const STAT_TEXT = {
 // The overlay's item classes → the trade site's category filter.
 const CATEGORY = { "One Hand Maces": "weapon.onemace", "Two Hand Maces": "weapon.twomace", "One Hand Swords": "weapon.onesword", "Two Hand Swords": "weapon.twosword", "One Hand Axes": "weapon.oneaxe", "Two Hand Axes": "weapon.twoaxe", Traps: "weapon.trap", "Tower Shields": "armour.towershield", Targes: "armour.targe", "Crest Shields": "armour.crestshield", Wands: "weapon.wand", Wand: "weapon.wand", Staves: "weapon.staff", Staff: "weapon.staff", Quarterstaves: "weapon.warstaff", Crossbows: "weapon.crossbow", Bows: "weapon.bow", Sceptres: "weapon.sceptre", Spears: "weapon.spear", Talismans: "weapon.talisman", Maces: "weapon.onemace", Swords: "weapon.onesword", Axes: "weapon.oneaxe", Daggers: "weapon.dagger", Claws: "weapon.claw", Flails: "weapon.flail",
   Foci: "armour.focus", Focus: "armour.focus", Shields: "armour.shield", Bucklers: "armour.buckler", Quivers: "armour.quiver", Helmets: "armour.helmet", "Body Armours": "armour.chest", Gloves: "armour.gloves", Boots: "armour.boots",
-  Rings: "accessory.ring", Amulets: "accessory.amulet", Belts: "accessory.belt", Jewels: "jewel", Jewel: "jewel", "Life Flasks": "flask.life", "Mana Flasks": "flask.mana", Charms: "flask" };
-const ARMOUR = /^armour\./;
+  Rings: "accessory.ring", Amulets: "accessory.amulet", Belts: "accessory.belt", Jewels: "jewel", Jewel: "jewel", "Life Flasks": "flask.life", "Mana Flasks": "flask.mana", Charms: "flask.charm" };
+const ARMOUR = /^armour\./, CRAFTED = /^(weapon|armour|accessory|jewel)/;
 
 /** A slot target (its wanted stats at this level) → a trade query: the right category, items you can wear now, most of the wanted stats. */
 export function slotQuery(slot, stage, level) {
@@ -1054,7 +1369,56 @@ export function slotQuery(slot, stage, level) {
     filters: { type_filters: { filters: { rarity: { option: "nonunique" }, ...(category ? { category: { option: category } } : {}) } }, ...(dps ? { equipment_filters: { filters: { dps: { min: dps } } } } : {}), ...(level ? { req_filters: { filters: { lvl: { max: level } } } } : {}) },
   };
 }
+const LOCAL_HIT = /^Adds .* Damage$|increased (Physical Damage|Attack Speed)$/i; // inside a weapon's DPS
+/**
+ * "Search in Market" for a guide's slot: two searches made from the item the guide plans, not from a fixed stat list
+ * (until 1.0.11 only 362 of the 888 lines buyers pay for were asked for, so gloves were searched by +1 Projectile Skills alone).
+ * near: its key lines at the guide's own level and its other lines (all but one from the fifth on) at 80%; then, each for when hardly anyone
+ * sells the one before, mid: most of them at 70%, and wide: half of them at 55%. null: nothing planned to search by.
+ * Live, 28 Dec 2026: with two thirds of the lines at 75% as the first search, 9 of 12 slots matched 10,000 listings and the
+ * cheapest carried a line or two of the guide's; a ring planned with three lines was searched by one.
+ */
+export function guideQueries(slot, stage, level) {
+  const cls = (stage.classes ?? slot.classes ?? [])[0], category = (stage.classes ?? slot.classes ?? []).map((c) => CATEGORY[c]).find(Boolean) ?? null;
+  if (!stage.item?.mods?.length || !category) return null;
+  const dps = stage.want?.find((w) => w.stat === "dps")?.target;
+  const item = { itemClass: cls, rarity: "Rare", name: "", base: stage.item.base, text: "", stats: {}, itemLevel: Math.max(1, Math.min(82, (stage.to ?? 100) + 2)), mods: stage.item.mods.filter((l) => !/^Grants Skill|^Allocates /.test(l) && !(dps && LOCAL_HIT.test(l))) };
+  const all = fullModel(itemModel(item))?.stats[0].rows ?? [], first = itemModel(item).stats[0].rows;
+  const rows = all.map((r) => { const f = first.find((x) => x.id === r.id); return { id: r.id, ids: r.ids, line: r.line ?? r.text, key: isKey(r) && !(/Movement Speed/i.test(r.line ?? r.text) && (f?.v ?? f?.min ?? 0) < 10), w: power(r), v: f?.v ?? (f?.min != null ? f.min / 0.9 : null) }; })
+    .sort((a, b) => b.key - a.key || b.w - a.w).filter((r, i) => r.key || (!/total_(strength|dexterity|intelligence)/.test(r.id) && (r.w >= 0.7 || i < 4))).slice(0, 8); // a plain item is its small lines
+  const def = Object.entries(stage.item.def ?? {});
+  if (!rows.length && !dps && !def.length) return null;
+  const make = (part, share) => {
+    const at = (r) => (r.v == null ? {} : { value: r.v < 0 ? { max: undefined, min: Math.floor(r.v * 1.25) } : { min: /to Level of all/i.test(r.line) || r.v <= 3 ? Math.floor(r.v) : Math.floor(r.v * (r.key ? Math.max(part, 0.8) : part)) } });
+    const keys = rows.filter((r) => r.key), rest = rows.filter((r) => !r.key), f = (r) => ({ id: r.id, ...at(r) });
+    const stats = []; if (keys.length) stats.push({ type: "and", filters: keys.map(f) });
+    if (rest.length) stats.push({ type: "count", value: { min: share === 1 ? (rest.length <= 4 ? rest.length : rest.length - 1) : Math.max(1, Math.round(rest.length * share)) }, filters: rest.map(f) });
+    const eq = { ...(dps ? { dps: { min: Math.floor(dps * (part + 0.1)) } } : {}), ...Object.fromEntries(def.map(([k, v]) => [k, { min: Math.floor(v * part) }])) };
+    return { status: { option: "securable" }, stats: stats.length ? stats : [{ type: "and", filters: [] }], filters: { type_filters: { filters: { rarity: { option: "nonunique" }, category: { option: category } } }, ...(Object.keys(eq).length ? { equipment_filters: { filters: eq } } : {}), ...(level ? { req_filters: { filters: { lvl: { max: level } } } } : {}) } };
+  };
+  return { near: make(0.8, 1), mid: make(0.7, 0.67), wide: make(0.55, 0.5) };
+}
 export const uniqueQuery = (name) => ({ status: { option: "securable" }, name, filters: { type_filters: { filters: { rarity: { option: "unique" } } } } });
+/**
+ * A unique the guide wears in maps, by its rolls: near is most of its rolls no further under the guide's than a quarter of
+ * their range, wide any copy with the lines not every copy has. While leveling any copy does: null, searched by name.
+ */
+export function uniqueQueries(u) {
+  if (!u?.item?.mods?.length || (u.to ?? 100) <= 65) return null;
+  const rows = itemModel({ itemClass: "", rarity: "Unique", name: u.name, base: u.item.base, text: "", stats: {}, itemLevel: 82, mods: u.item.mods.filter((l) => !/^Allocates |^Grants Skill/.test(l)) }).stats[0].rows; // an amulet's anoint is the player's own
+  const must = [...new Set(rows.filter((r) => r.variant).map((r) => r.id))].map((id) => ({ id })), rolls = [];
+  for (const r of rows) {
+    if (r.variant || r.fixed || !r.range || r.v == null || r.kind === "implicit" || /Light Radius|Presence Area of Effect|Attribute Requirements/i.test(r.line ?? "")) continue;
+    // A lower number is the good one where the range is written as "reduced …": there the limit is a maximum.
+    const [lo, hi] = r.range, slack = (hi - lo) * 0.25, whole = Number.isInteger(r.v), low = r.max != null && r.min == null;
+    if (r.v < lo || r.v > hi || rolls.some((x) => x.id === r.id)) continue; // read in another unit than its range, or the same stat twice
+    const v = low ? r.v + slack : Math.max(lo, r.v - slack);
+    rolls.push({ id: r.id, value: low ? { max: whole ? Math.ceil(v) : Math.round(v * 10) / 10 } : { min: whole ? Math.floor(v) : Math.round(v * 10) / 10 } });
+  }
+  if (!rolls.length && !must.length) return null;
+  const make = (withRolls) => { const stats = []; if (must.length) stats.push({ type: "and", filters: must }); if (withRolls && rolls.length) stats.push({ type: "count", value: { min: rolls.length <= 2 ? rolls.length : Math.round(rolls.length * 0.7) }, filters: rolls }); return { ...uniqueQuery(u.name), ...(stats.length ? { stats } : {}) }; };
+  return { near: make(true), wide: make(false) };
+}
 /**
  * A listing on the official site: the same search narrowed to its seller. Travelling is done there, by the
  * player, with the site's own button. The overlay must never send that request (or the site's whisper

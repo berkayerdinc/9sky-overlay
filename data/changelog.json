@@ -1,20 +1,34 @@
 {
   "versions": [
     {
-      "version": "1.0.16",
+      "version": "1.0.17",
       "date": "2026-12-31",
       "notes": {
         "tr": [
-          "Build'inin jewel'ları, flask'ları ve charm'ları artık Overlay'de: Build sayfasında ve Yol Haritası'nda \"Jewel ve flask\" bölümüne bak. Liste seviyene göre değişir.",
+          "Yeni \"Jewel ve flask\" bölümü: build'inin jewel'larını, flask'larını ve charm'larını Build sayfasında ve Yol Haritası'nda görürsün. Liste seviyene göre değişir.",
           "Her jewel'ın altında pasif ağaçta hangi yuvaya takılacağı yazar. Unique olanları tek tıkla markette ararsın.",
-          "Kendi eklediğin PoB'lar güncellemeden sonra kendiliğinden yenilenir.",
-          "Maxroll build'lerinin pasif ağacı artık eksiksiz gelir, \"Act 5 - 6\" aşaması da doğru seviyede başlar. Maxroll'dan eklediğin build için linki bir kez daha ekle."
+          "Yeni \"Geç\" düğmesi: yapmak istemediğin işi atla. Yapıldı sayılmaz, \"Geçtiklerin\" yazısına basınca geri gelir. Küçültülmüş şeritte de var.",
+          "Haritalara geçince \"Atlas ağacını planla\" adımı gelir: sitedeki planlayıcıyı ve Atlas puanı rehberini tek tıkla açarsın.",
+          "Düzeltildi: Korece, Japonca, Tayca ve Geleneksel Çince oyunda Ctrl+C hiç tepki vermiyordu. Eşyaların artık okunuyor.",
+          "Kakao Games istemcisinin kayıt dosyası artık tanınıyor; seviyen ve bölgen oradan okunur.",
+          "Düzeltildi: ikinci tek elli kılıcı ya da sceptre'ı kaydedince birincinin üstüne yazılıyordu. Taktıklarını kaydederken ikincisi artık öbür ele gider.",
+          "Düzeltildi: pasif ağaç sayacı görevlerden bedava gelen düğümleri de sayıyordu, \"140 puan\" gibi imkânsız sayılar çıkıyordu.",
+          "Maxroll build'lerinin pasif ağacı artık eksiksiz gelir, \"Act 5 - 6\" aşaması da doğru seviyede başlar.",
+          "\"Fareyi oyuna geçir\" düğmesi ve kısayolu kalktı. Yanlışlıkla açılınca panel bozulmuş gibi görünüyordu.",
+          "Kendi eklediğin PoB'lar güncellemeden sonra kendiliğinden yenilenir. Maxroll'dan eklediğin build için linki bir kez daha ekle."
         ],
         "en": [
-          "Your build's jewels, flasks and charms are now in the Overlay: look for \"Jewels & flasks\" on the Build page and the Roadmap. The list follows your level.",
+          "New \"Jewels & flasks\" section: see your build's jewels, flasks and charms on the Build page and the Roadmap. The list follows your level.",
           "Under every jewel you see which socket of the passive tree it goes in. Search for the unique ones on the market with one click.",
-          "PoBs you added yourself refresh on their own after the update.",
-          "The passive tree of Maxroll builds now comes in full, and their \"Act 5 - 6\" stage starts at the right level. If you added a build from Maxroll, add the link once more."
+          "New \"Skip\" button: put off a task you don't want to do. It isn't marked as done, and \"Skipped\" brings it back. It's on the folded strip too.",
+          "Once you reach maps, a \"Plan your Atlas tree\" step opens the planner and the Atlas points guide on our site with one click.",
+          "Fixed: Ctrl+C did nothing when the game ran in Korean, Japanese, Thai or Traditional Chinese. Your items are read now.",
+          "The Kakao Games client's log file is recognised, so your level and zone are read from it.",
+          "Fixed: saving a second one-handed sword or sceptre overwrote the first. While you save your gear, the second one now goes to the other hand.",
+          "Fixed: the passive tree counter included free nodes from quests and showed impossible totals like \"140 points\".",
+          "The passive tree of Maxroll builds comes in full, and their \"Act 5 - 6\" stage starts at the right level.",
+          "The \"Pass the mouse to the game\" button and its hotkey are gone. Turned on by accident, it made the panel look broken.",
+          "PoBs you added yourself refresh on their own after the update. If you added a build from Maxroll, add the link once more."
         ]
       }
     },

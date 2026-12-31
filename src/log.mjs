@@ -23,7 +23,8 @@ const LOG = "logs/Client.txt", GAME = "Path of Exile 2";
 export const steamLibraries = (vdf) => [...String(vdf).matchAll(/"path"\s+"([^"]+)"/g)].map((m) => m[1].replace(/\\\\/g, "/").replace(/\\/g, "/"));
 /** Install folders of Path of Exile 2 in Epic manifests (JSON .item files). */
 export const epicInstalls = (manifests) => manifests.map((t) => { try { const j = JSON.parse(t); return /Path of Exile 2/i.test(j.DisplayName ?? "") ? String(j.InstallLocation ?? "").replace(/\\/g, "/") : null; } catch { return null; } }).filter(Boolean);
-export const logFromExe = (exe) => (exe ? path.join(path.dirname(exe), "logs", "Client.txt") : null);
+/** The Korean client (Kakao Games, PathOfExile_KG.exe) writes the same log under its own name. */
+export const logFromExe = (exe, exists = fs.existsSync) => { if (!exe) return null; const d = path.join(path.dirname(exe), "logs"), kg = path.join(d, "KakaoClient.txt"); return /_KG\.exe$/i.test(exe) && exists(kg) ? kg : path.join(d, "Client.txt"); };
 /*
  * On a Mac: the native client's own folder, its Steam copy in any Steam library, and the Windows client under CrossOver.
  * The native client writes to Cache/Logs (found by the Exiled Exchange 2 project, pull request 1099, Dec 2026).

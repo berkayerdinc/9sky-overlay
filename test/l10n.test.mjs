@@ -20,3 +20,19 @@ for (const [f, want] of cases) {
   if (bad.length) { fail++; console.log("FAIL", f, bad.map((k) => `${k}: ${got[k]} (want ${want[k]})`).join(", ")); } else console.log("ok  ", f);
 }
 if (fail) process.exit(1);
+
+// Every language, plain and in the detailed copy 1.0 writes: Korean, Japanese, Thai and Chinese items were never read until
+// 31 Dec 2026, because the label's word is also the game's "item classes".
+{
+  const J = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, "data/l10n", f), "utf8")), labels = J("index.json").itemClass; let bad = 0;
+  for (const code of Object.keys(labels)) {
+    const d = J(`${code}.json`), of = (o, en) => Object.keys(o).find((k) => o[k] === en), st = (en) => Object.keys(d.stats).find((k) => d.stats[k][0] === en);
+    const life = st("{0:+d} to maximum Life"), cold = st("{0:+d}% to Cold Resistance"), head = [labels[code] + of(d.classes, "Rings"), `${of(d.h, "Rarity")}: ${of(d.h, "Rare")}`, "Xyz", "Sapphire Ring", "--------", `${of(d.h, "Item Level") ?? "Item Level"}: 80`, "--------"];
+    const plainT = [...head, cold.replace("#", "+25"), "--------", life.replace("#", "+70")], full = [...head, `{ ${of(d.h, "Implicit Modifier")} — x }`, cold.replace("#", "+25(20-30)"), "--------", '{ Zzz "A" (1) — x }', life.replace("#", "+70(60-79)")];
+    for (const [t, want] of [[plainT, ["+25% to Cold Resistance", "+70 to maximum Life"]], [full, ["+25% to Cold Resistance (implicit)", "+70 to maximum Life"]]]) {
+      const x = t.join("\r\n"), it = I.parseItem(L.toEnglish(x, L.detect(x)));
+      if (L.detect(x) !== code || it?.itemClass !== "Rings" || it.mods.join() !== want.join()) { bad++; console.log("FAIL", code, it?.itemClass, it?.mods); }
+    }
+  }
+  if (bad) process.exit(1); console.log(`ok   ${Object.keys(labels).length} languages, plain and detailed`);
+}

@@ -1,0 +1,21 @@
+// "Geç": a task put off leaves the list without counting as done, and can be brought back.
+import assert from "node:assert/strict";
+import * as Y from "../src/yol.mjs";
+const T = (s, p) => s.replace(/\{(\w+)\}/g, (_, k) => p?.[k] ?? "");
+const b = { name: "x", class: "Duelist", gems: [{ skill: "Cleave", supports: [], from: 1, to: 100, sets: [] }], slots: [], uniques: [], gear: [], reminders: [], ascendancyOrder: [], treeStages: [], acts: { 1: ["İlk iş", "İkinci iş", "Üçüncü iş"] } };
+const st = { level: 5, act: 1, lang: "tr", pinned: {}, socketed: {}, done: {} };
+const L = () => Y.yhIsler(b, 5, st, T).map((x) => x.id);
+assert.deepEqual(L(), ["gem", "act1:0", "act1:1"]);
+const g = Y.gecK(Y.yhIsler(b, 5, st, T)[0]); st.done[g] = true;
+assert.deepEqual(L(), ["act1:0", "act1:1"], "the skipped task is gone");
+assert.equal(st.done["act1:0"], undefined);
+st.done[Y.gecK({ k: "act1:0" })] = true;
+assert.deepEqual(L(), ["act1:1", "act1:2"], "the next task moves up");
+assert.equal(Y.gecilen(b, 5, st, T).length, 2);
+for (const x of Y.gecilen(b, 5, st, T)) st.done[Y.gecK(x)] = false;
+assert.deepEqual(L(), ["gem", "act1:0", "act1:1"], "brought back, nothing marked done");
+b.gems.push({ skill: "Rend", supports: [], from: 20, to: 100, sets: [] }); st.done[g] = true;
+assert.ok(Y.yhIsler(b, 25, { ...st, level: 25 }, T).some((x) => x.id === "gem"), "a new setup asks again");
+const at = (act, done = {}) => Y.yhIsler(b, 70, { ...st, level: 70, act, done }, T).find((x) => x.id === "atlas");
+assert.ok(!at(6) && !at(null), "no Atlas before maps"); assert.match(at(7).url, /tr\/poe2\/atlas-agaci$/); assert.ok(!at(7, { atlas: true }));
+console.log("skip: off the list, not done, comes back");

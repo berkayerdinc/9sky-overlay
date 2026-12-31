@@ -14,7 +14,7 @@ if (!window.TUR_KART) { const k = document.createElement("script"); k.src = "fea
     { target: "#charbtn", title: T("Karakterin"), text: T("Karakterini ve seviyeni buradan değiştir. Her karakterin build'i, renkleri ve işaretlediklerin ayrı durur.") },
     { target: null, title: T("Oyunda Ctrl+C"), text: T("Bir eşyanın üstündeyken Ctrl+C yap. Takmalı mısın, satmalı mısın, kaç eder: hepsi küçük bir kartta açılır."), img: "ctrl-c" },
     { target: null, title: T("Biri eşyanı almak isterse"), text: T("Trade penceresi oyunun üstünde açılır. Her düğme oyunun sohbetine tek bir komut yazar."), img: "trade" },
-    { target: "#ust [data-id=ct], #ust [data-id=pinwin], #ust [data-id=fold]", title: T("Oynarken"), text: T("Fareyi oyuna geçir, pencereyi sol üste sabitle ya da tek satıra daralt. Daralınca seviyen ve sıradaki iş görünür kalır.") },
+    { target: "#ust [data-id=pinwin], #ust [data-id=fold]", title: T("Oynarken"), text: T("Pencereyi sol üste sabitle ya da tek satıra daralt. Daralınca seviyen ve sıradaki iş görünür kalır.") },
     { target: "#ust [data-dsc]", title: T("Takılırsan"), text: T("Discord'umuzda sor, önerini yaz. Güncellemeleri de orada duyuruyoruz.") },
     { target: null, title: T("Hazırsın"), text: T("Oyunu Windowed Fullscreen modunda aç ve oynamaya başla. Build'in yoksa önce onu seç."), end: true },
   ];
@@ -76,7 +76,7 @@ if (!window.TUR_KART) { const k = document.createElement("script"); k.src = "fea
     "Karakterin": "Your character", "Karakterini ve seviyeni buradan değiştir. Her karakterin build'i, renkleri ve işaretlediklerin ayrı durur.": "Change your character and level here. Each character keeps its own build, colours and ticks.",
     "Oyunda Ctrl+C": "Ctrl+C in game", "Bir eşyanın üstündeyken Ctrl+C yap. Takmalı mısın, satmalı mısın, kaç eder: hepsi küçük bir kartta açılır.": "Hover an item and press Ctrl+C. Wear it, sell it, what it's worth: it all opens on a small card.",
     "Biri eşyanı almak isterse": "When someone wants your item", "Trade penceresi oyunun üstünde açılır. Her düğme oyunun sohbetine tek bir komut yazar.": "The trade window opens over the game. Every button types one command into the chat.",
-    "Oynarken": "While you play", "Fareyi oyuna geçir, pencereyi sol üste sabitle ya da tek satıra daralt. Daralınca seviyen ve sıradaki iş görünür kalır.": "Pass the mouse to the game, pin the window to the top left or fold it to one line. Folded, your level and next task stay in view.",
+    "Oynarken": "While you play", "Pencereyi sol üste sabitle ya da tek satıra daralt. Daralınca seviyen ve sıradaki iş görünür kalır.": "Pin the window to the top left or fold it to one line. Folded, your level and next task stay in view.",
     "Takılırsan": "If you get stuck", "Discord'umuzda sor, önerini yaz. Güncellemeleri de orada duyuruyoruz.": "Ask on our Discord or send an idea. Updates are announced there too.",
     "Hazırsın": "You're ready", "Oyunu Windowed Fullscreen modunda aç ve oynamaya başla. Build'in yoksa önce onu seç.": "Start the game in Windowed Fullscreen and play. No build yet? Pick one first.",
     "{a} / {b}": "{a} / {b}", "Tanıtımı geç": "Skip the tour", "Önceki": "Back", "Sonraki": "Next", "Bitir": "Finish", "Tanıtımı başlat": "Start the tour",

@@ -262,6 +262,8 @@ document.addEventListener("click", async (e) => {
   if (await sfTikla(t)) return;
   if (t.dataset.tab) return go(t.dataset.tab);
   for (const f of Object.values(FEATURES)) if (f.onClick && (await f.onClick(t, e))) return;
+  if (t.dataset.gec) { S = await sky.call("toggle-step", t.dataset.gec); render(); }
+  if (t.dataset.gecgeri) { for (const x of YOL.gecilen(S.build, S.state.level, yhSt(), T)) S = await sky.call("toggle-step", YOL.gecK(x)); render(); }
   if (t.dataset.k) { S = await sky.call("toggle-step", t.dataset.k); render(); }
   if (t.dataset.g) { S = await sky.call("toggle-gem", t.dataset.g); render(); }
   if (t.dataset.b) { S = await sky.call("set-build", t.dataset.b); if (tab === "pick") { go("build"); return; } render(); }
@@ -277,7 +279,6 @@ document.addEventListener("click", async (e) => {
   if (tid === "capture") { S = await sky.call("capture"); render(); }
   if (tid === "native") { const r = await sky.call("install-native"); flash(r.msg); refreshNative(); }
   if (tid === "native-clear") { if (!(await sor({ h: T("Oyundaki 9SKY rehberleri silinsin mi?"), p: [T("Overlay'deki build'lerin ve ilerlemen kalır."), T("Oyunda seçili planın silinirse oyun \"Failed to load build plan\" uyarısı verir: P → Build Planner'dan başka bir plan seç ya da build'i tekrar gönder.")], ok: T("Oyundan temizle") }))) return; const r = await sky.call("clear-native"); flash(r.msg); refreshNative(); }
-  if (tid === "ct") { S = await sky.call("click-through"); render(); }
   if (tid === "pinwin") { S = await sky.call("pin-window"); render(); }
   if (tid === "fold") { menuKapat(); S = await sky.call("collapse", !S.state.collapsed, SERIT_H); render(); }
   if (tid === "pick") { S = await sky.call("pick-log"); if (S.state.logFile) YH.logYok = false; render(); }

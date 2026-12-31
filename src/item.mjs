@@ -259,6 +259,23 @@ export function handsFor(build, item, lvl) {
   }
   return HANDS.filter((h) => out.has(h));
 }
+/** Weapons that go in either hand of a set. */
+const ONE_HAND = /^(One Hand (Swords|Axes|Maces)|Daggers|Claws|Flails|Sceptres)$/i, partner = (h) => (h.startsWith("offhand") ? h.replace("offhand", "weapon") : h.replace("weapon", "offhand"));
+/**
+ * Every hand the player may really hold it in: the planned ones and, for a one-handed weapon, the other hand of those sets.
+ * A guide that plans a sceptre and a shield still meets players with two sceptres while they level (a tester, 30 Dec 2026:
+ * the second was always taken for the main hand).
+ */
+export function handsMay(build, item, lvl, slot) {
+  const c = handsFor(build, item, lvl), out = new Set(c.length ? c : HANDS.includes(slot) ? [slot] : []);
+  if (ONE_HAND.test(item?.itemClass ?? "")) for (const h of [...out]) out.add(partner(h));
+  return HANDS.filter((h) => out.has(h));
+}
+/** An off-hand (shield, focus, quiver) is copied while a one-handed weapon holds its place: that weapon is in the main hand then. → [from, to] */
+export function makeRoom(item, pinned, slot) {
+  const P = pinned ?? {}, to = String(slot).startsWith("offhand") ? partner(slot) : null;
+  return to && !P[to] && P[slot] && ONE_HAND.test(P[slot].itemClass ?? "") && /^(Foci|Shields|Bucklers|Quivers|Tower Shields|Targes|Crest Shields)$/i.test(item?.itemClass ?? "") ? [slot, to] : null;
+}
 /**
  * The hand a weapon is saved to, from the slot it was judged for: the same copy keeps its hand, then an empty hand (of the
  * judged set; of any set for a unique the guide names there and while the player introduces what they wear), then the hand
@@ -266,10 +283,12 @@ export function handsFor(build, item, lvl) {
  */
 export function wearAt(build, item, lvl, pinned, slot, capture = false) {
   if (!HANDS.includes(slot)) return slot;
-  const c = handsFor(build, item, lvl), P = pinned ?? {};
-  if (!c.length) return slot;
-  const again = c.find((h) => P[h]?.text && P[h].text === item.text);
+  const P = pinned ?? {}, may = handsMay(build, item, lvl, slot), again = may.find((h) => P[h]?.text && P[h].text === item.text);
   if (again) return again;
+  let c = handsFor(build, item, lvl);
+  // Telling what is worn: a second one-handed weapon is the other hand's, also when the build plans one.
+  if (capture && may.length > c.length) { const free = (c.length ? c : [slot]).find((h) => !P[h]) ?? may.find((h) => !P[h]); if (free) return free; c = may; }
+  if (!c.length) return slot;
   const near = c.filter((h) => setNo(h) === setNo(slot)), home = near.length ? near : c.filter((h) => setNo(h) === setNo(c[0])), all = [...home, ...c.filter((h) => !home.includes(h))];
   const uq = /^Unique$/i.test(item.rarity ?? ""), pool = uq || capture ? all : home, free = pool.find((h) => !P[h]);
   if (free) return free;
@@ -400,7 +419,7 @@ export function judge(item, build, lvl, pinned = {}, lang = "tr", done = {}, at 
     if (s && s !== "charm" && s !== "flask") Object.assign(v, { slot: s === "weapon" && /^Sceptres$/i.test(item.itemClass) && (pinned?.weapon ? !/^Sceptres$/i.test(pinned.weapon.itemClass ?? "") : (build?.slots ?? []).some((r) => r.slot === "offhand")) ? "offhand" : s, score: v.score ?? null, worn: pinned?.[s]?.name ?? null });
   }
   if (v && item && v.slot && !v.uncut && !/^Unique$/i.test(item.rarity)) { hands(v, item, build, lvl, pinned ?? {}, lang); against(v, item, build, lvl, pinned ?? {}, lang); }
-  if (v && item && v.slot) { v.text = item.text; if (HAND.test(v.slot)) { const h = handsFor(build, item, lvl); if (h.length > 1) v.hands = h; } }
+  if (v && item && v.slot) { v.text = item.text; if (HAND.test(v.slot)) { const h = handsMay(build, item, lvl, v.slot); if (h.length > 1) v.hands = h; } }
   if (v && item && /^(take|ok)$/.test(v.tone)) { const l = runesFor(v, item, build, lvl, lang); if (l) v.lines.push(l); }
   return v;
 }

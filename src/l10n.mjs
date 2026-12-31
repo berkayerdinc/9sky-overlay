@@ -35,6 +35,8 @@ function stat(d, line) {
   let body = line, tag = null;
   const m = line.match(/^(.*?)\s*\(([^()]+)\)$/);
   if (m && !d.stats[key(line)]) { body = m[1]; tag = m[2]; }
+  // "… — Unscalable Value" ends a line in the detailed copy, in the game's language.
+  if (!d.stats[key(body)] && body.includes(" — ")) body = body.replace(/ — [^—]+$/, "");
   const e = d.stats[key(body)];
   if (!e) return null;
   const [tpl, ord] = e, nums = plain(body).match(NUM) ?? [], val = {};
@@ -47,12 +49,24 @@ function stat(d, line) {
   return { out, tag };
 }
 
+/** The detailed copy (what 1.0 writes on Ctrl+C) in any language: rolls lose their ranges, "{ … }" headers say their kind in English. */
+const detailed = (text, words) => String(text).replace(/\r/g, "").split("\n").map((l) => {
+  const h = l.trim().match(/^\{\s*(.+?)\s*\}$/);
+  if (h) return `{ ${words.find(([w]) => h[1].includes(w))?.[1] ?? "Modifier"} }`;
+  return l.replace(/(\d+(?:[.,]\d+)?)\(-?\d+(?:[.,]\d+)?(?:-\d+(?:[.,]\d+)?)?\)/g, "$1");
+}).join("\n");
+
 /** The English Ctrl+C text for an item copied in game language `code`. */
 export function toEnglish(text, code) {
   const d = data(code);
   // Labels in the tables carry the game's markup ("[Physical|Physischer] Schaden"), the copy doesn't:
   // both sides plain, so "Physischer Schaden: 20-40" → "Physical Damage: 20-40".
   const H = (d.hPlain ??= Object.fromEntries(Object.entries(d.h).flatMap(([k, v]) => [[k, plain(v)], [plain(k), plain(v)]])));
+  // The first line's label comes from the index: in Korean, Japanese, Thai and Chinese the same word is also the game's "item
+  // classes", which won in the table, so no item of theirs was ever read (a Korean player, 30 Dec 2026).
+  const cls = (index().itemClass[code] ?? "").replace(/[:：]\s*$/, "").trim(); if (cls) H[cls] = "Item Class";
+  const modWords = Object.entries(H).filter(([, en]) => /^(Implicit|Unique|Prefix|Suffix|Rune|Augment|Fractured|Desecrated|Crafted|Corruption|Enchant)\w* Modifier$/.test(en)).sort((a, b) => b[0].length - a[0].length);
+  text = detailed(text, modWords);
   const levelWords = Object.entries(H).filter(([, en]) => en === "Level").map(([loc]) => loc);
   const reqWords = Object.entries(H).filter(([, en]) => en.trim() === "Requires:").map(([loc]) => loc.trim());
   const blocks = String(text).replace(/\r/g, "").split(/\n-{4,}\n/).map((b) => b.split("\n"));
@@ -80,6 +94,7 @@ export function toEnglish(text, code) {
     let mods = 0;
     for (const raw of b) {
       const l = raw.trim(); if (!l) continue;
+      if (/^\{ .+ \}$/.test(l)) { o.push(l); continue; }
       if (H[l]) { o.push(H[l]); continue; }
       const s = stat(d, l);
       if (s) { mods++; const t = s.tag ? (H[s.tag] ?? s.tag).toLowerCase() : null; o.push({ line: s.out, tag: t && TAGS.has(t) ? t : s.tag ? "?" : null }); continue; }

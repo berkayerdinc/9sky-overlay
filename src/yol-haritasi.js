@@ -40,7 +40,8 @@ class Yol {
 const yhSt = () => ({ ...S.state, act: actOf() });
 const yhGem = (b, l) => YOL.yhGem(b, l), yhKeys = (g) => YOL.yhKeys(g), eTr = (n) => YOL.eTr(n), yhDurak = (b) => YOL.yhDurak(b), yhEsya = (b, l) => YOL.yhEsya(b, l, S.state.pinned), yhFark = (b, a, c) => YOL.yhFark(b, a, c, S.state.pinned), giyili = (u) => YOL.giyili(u, S.state.pinned);
 // The tasks with their texts ready for the page.
-const yhIsler = (b, l) => YOL.yhIsler(b, l, yhSt(), T).map((x) => ({ ...x, ad: esc(x.ad), ...(x.alt ? { alt: esc(x.alt) } : {}) }));
+const gecDg = (s) => `<button class="dg yalin" data-gec="${esc(s.gec)}" data-ip="${T("Yapıldı sayılmaz, istediğinde geri getirirsin")}">${I("skip-forward-line", 18)}${T("Geç")}</button>`;
+const yhIsler = (b, l) => YOL.yhIsler(b, l, yhSt(), T).map((x) => ({ ...x, gec: YOL.gecK(x) })).map((x) => ({ ...x, ad: esc(x.ad), ...(x.alt ? { alt: esc(x.alt) } : {}) }));
 const gemR = (n, s = 24) => { const u = S.build?.icons?.[n]; return u ? `<img class="sk" src="${esc(u)}" alt="" width="${s}" height="${s}" data-ys="vip-diamond-line" draggable="false">` : `<span class="gyok" style="width:${s}px;height:${s}px">${I("vip-diamond-line", Math.round(s * 0.55))}</span>`; };
 const OKK = (s = 22) => `<span class="okk">${I("arrow-right-line", s)}</span>`;
 const unvan = () => `<span class="nad unique">${I("vip-diamond-fill", 14)}Unique</span>`;
@@ -58,8 +59,8 @@ function seritIs() {
   const b = S.build; if (!b) return { ad: T("Build seçilmedi"), ek: `<span class="y2">${T("Yolun build'inle başlar")}</span>`, dg: "" };
   if (S.state.capture) return { ad: T("Şimdi taktıklarını kopyala"), ek: `<span class="y2">${T("Taktığın her eşyada bir kez Ctrl+C")}</span>`, dg: `<button class="dg ana" data-id="capture">${T("Bitirdim")}</button>` };
   const s = yhIsler(b, S.state.level)[0]; if (!s) return { ad: T("Her şey tamam"), ek: `<span class="y2">${esc(T(S.state.areaName ?? "Bölge bekleniyor"))}</span>`, dg: "" };
-  if (s.id === "gem") { const x = s.ek[0]; return { ad: s.ad, ek: `<span class="iliski">${x.s[0] && !x.ana ? `<span class="kay">${gemR(x.s[0], 32)}<span class="ad2">${esc(x.s[0])}</span></span>${OKK(18)}` : ""}<span class="kay">${gemR(x.g.skill, 32)}<span class="ad2${x.ana ? "" : " y2"}">${esc(x.g.skill)}</span></span>${x.ana && x.s.length ? `<span class="y2 num">+ ${T("{n} destek", { n: x.s.length })}</span>` : ""}</span>`, dg: `<button class="dg ana" data-gemhep="${esc(x.g.skill)}">${T("Taktım")}</button>` }; }
-  return { ad: `<span class="uz1">${s.ad}</span>`, ek: "", dg: s.id === "tani" ? `<button class="dg${S.state.capture ? " ana" : ""}" data-id="capture">${T(S.state.capture ? "Bitirdim" : "Başlat")}</button>` : s.dg ? `<button class="dg ana" data-k="${esc(s.k)}">${T(s.dg)}</button>` : "" };
+  if (s.id === "gem") { const x = s.ek[0]; return { ad: s.ad, ek: `<span class="iliski">${x.s[0] && !x.ana ? `<span class="kay">${gemR(x.s[0], 32)}<span class="ad2">${esc(x.s[0])}</span></span>${OKK(18)}` : ""}<span class="kay">${gemR(x.g.skill, 32)}<span class="ad2${x.ana ? "" : " y2"}">${esc(x.g.skill)}</span></span>${x.ana && x.s.length ? `<span class="y2 num">+ ${T("{n} destek", { n: x.s.length })}</span>` : ""}</span>`, dg: `<button class="dg ana" data-gemhep="${esc(x.g.skill)}">${T("Taktım")}</button>${gecDg(s)}` }; }
+  return { ad: `<span class="uz1">${s.ad}</span>`, ek: "", dg: `${s.id === "tani" ? `<button class="dg${S.state.capture ? " ana" : ""}" data-id="capture">${T(S.state.capture ? "Bitirdim" : "Başlat")}</button>` : s.dg ? `<button class="dg ana" data-k="${esc(s.k)}">${T(s.dg)}</button>` : ""}${gecDg(s)}` };
 }
 const seritOran = () => (S.build ? YOL.yolOran(S.build, S.state.level) : 0);
 
@@ -85,7 +86,8 @@ function yhBlok(b) {
   if (YH.T !== l) return yhYolcu(b, YH.T);
   const is = yhIsler(b, l), s = is.find((x) => x.id === (st.capture ? "tani" : YH.cur)) ?? is[0], bas = yhYer(b) + (YH.logYok ? `<p class="odul uyari">${I("alert-fill", 18)}<span>${T("Oyunun kayıt dosyası bulunamadı")}</span><button class="dg yalin kck" data-id="pick">${T("Client.txt seç")}</button></p>` : "") + (fark ? `<p class="odul uyari">${I("alert-fill", 18)}<span>${T("Karakterin {c}, build {a} için.", { c: esc(cls), a: bad })}</span><button class="dg yalin kck" data-tab="pick">${T("Build değiştir")}</button></p>` : "");
   const geri = YH.geri?.length ? `<button class="dg yalin" data-id="gemgeri">${I("arrow-go-back-line", 18)}${T("Geri al")}</button>` : "";
-  if (!s) { const nx = setups(b).find((x) => x.level > l); return `${bas}<h1>${T("Her şey tamam")}</h1><p class="ack">${T("Bu seviye için yapılacak iş kalmadı.")} ${nx ? "" : T("Son kurulumdasın.")}</p><div class="sat">${nx ? `<button class="dg buyuk ana" data-gitsv="${nx.level}">${T("Sıradaki durağa bak")}</button>` : ""}${geri}</div>`; }
+  const gl = YOL.gecilen(b, l, yhSt(), T), gecD = gl.length ? `<p class="gcl"><button data-gecgeri="1">${I("arrow-go-back-line", 16)}<span>${T("Geçtiklerin: {n}. Geri getir", { n: gl.length })}</span></button></p>` : "";
+  if (!s) { const nx = setups(b).find((x) => x.level > l); return `${bas}<h1>${T("Her şey tamam")}</h1><p class="ack">${T("Bu seviye için yapılacak iş kalmadı.")} ${nx ? "" : T("Son kurulumdasın.")}</p><div class="sat">${nx ? `<button class="dg buyuk ana" data-gitsv="${nx.level}">${T("Sıradaki durağa bak")}</button>` : ""}${geri}</div>${gecD}`; }
   let ic, dg;
   if (s.id === "gem") {
     const yeni = s.ek.filter((x) => x.ana).length > 3;
@@ -95,9 +97,9 @@ function yhBlok(b) {
   } else {
     ic = s.alt ? `<p class="ack num">${s.alt}</p>` : "";
     dg = s.id === "tani" ? `<button class="dg buyuk ana" data-id="capture">${T(st.capture ? "Bitirdim" : "Başlat")}</button><kbd>Ctrl+Alt+G</kbd>` : s.id === "zayif" ? `<button class="dg buyuk ana" data-konu="esya" data-ks="${esc(s.zy[0].id)}">${T("Ne aramalıyım")}</button>`
-      : `<button class="dg buyuk ana" data-k="${esc(s.k)}">${T(s.dg)}</button>${s.url ? `<button class="dg yalin" data-open="${esc(s.url)}">${T("Ağacı aç")}${I("external-link-line", 18)}</button>` : ""}`;
+      : `<button class="dg buyuk ana" data-k="${esc(s.k)}">${T(s.dg)}</button>${s.url ? `<button class="dg yalin" data-open="${esc(s.url)}">${T("Ağacı aç")}${I("external-link-line", 18)}</button>` : ""}${s.url2 ? `<button class="dg yalin" data-open="${esc(s.url2)}">${T("Rehberi oku")}${I("external-link-line", 18)}</button>` : ""}`;
   }
-  return `${bas}<h1 class="${uzun(s.ad)}">${s.ad}</h1>${ic}<div class="sat">${dg}${geri}</div>${is.length > 1 ? `<ol class="son" aria-label="${T("Bu seviyedeki işler")}">${[...is.slice(is.indexOf(s) + 1), ...is.slice(0, is.indexOf(s))].map((x) => `<li><button data-is="${esc(x.id)}"><i>${is.indexOf(x) + 1}</i><span>${x.ad}</span></button></li>`).join("")}<li class="fz" hidden><button><i>${I("arrow-down-s-line", 18)}</i><span></span></button></li></ol>` : ""}`;
+  return `${bas}<h1 class="${uzun(s.ad)}">${s.ad}</h1>${ic}<div class="sat">${dg}${st.capture && s.id === "tani" ? "" : gecDg(s)}${geri}</div>${gecD}${is.length > 1 ? `<ol class="son" aria-label="${T("Bu seviyedeki işler")}">${[...is.slice(is.indexOf(s) + 1), ...is.slice(0, is.indexOf(s))].map((x) => `<li><button data-is="${esc(x.id)}"><i>${is.indexOf(x) + 1}</i><span>${x.ad}</span></button></li>`).join("")}<li class="fz" hidden><button><i>${I("arrow-down-s-line", 18)}</i><span></span></button></li></ol>` : ""}`;
 }
 /** Travelling: what changes by that level, and the tree of its stage. */
 function yhYolcu(b, t) {

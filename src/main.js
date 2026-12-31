@@ -26,7 +26,7 @@ const statePath = () => path.join(USER(), "state.json");
 const load = (p, d) => { try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch { return d; } };
 
 // No build until the player picks one (the welcome "Build seç" screen); it was Essence Drain Lich for everyone.
-let state = { build: null, logFile: null, char: null, cls: null, level: 1, areaId: null, areaName: null, areaLevel: null, done: {}, pinned: {}, bounds: null, clickThrough: false };
+let state = { build: null, logFile: null, char: null, cls: null, level: 1, areaId: null, areaName: null, areaLevel: null, done: {}, pinned: {}, bounds: null };
 const save = () => fs.writeFileSync(statePath(), JSON.stringify(state, null, 1));
 
 const areas = load(path.join(ROOT, "data/areas.json"), {});
@@ -615,7 +615,7 @@ function createWindow() {
   win.loadFile(path.join(__dirname, "ui.html"));
   const keep = () => { state.bounds = win.getBounds(); save(); };
   win.on("moved", keep); win.on("resized", keep);
-  if (state.clickThrough) win.setIgnoreMouseEvents(true, { forward: true });
+  delete state.clickThrough; // the mouse pass-through is gone (1.0.17): players turned it on by mistake and took the panel for broken
   if (state.collapsed) win.setMinimumSize(MIN_W, Math.max(28, b.height));
   win.setMovable(!state.pinnedWin);
 }
@@ -961,7 +961,6 @@ app.whenReady().then(async () => {
   });
   watchClipboard();
   globalShortcut.register("Control+Alt+H", () => (win.isVisible() ? win.hide() : win.showInactive()));
-  globalShortcut.register("Control+Alt+T", toggleClickThrough);
   globalShortcut.register("Control+Alt+E", () => pinLast());
   // Gear setup on/off from the game: Ctrl+C then saves worn items without searching the market.
   globalShortcut.register("Control+Alt+G", toggleCapture);
@@ -970,12 +969,6 @@ app.whenReady().then(async () => {
 });
 
 // Two rings: a second ring fills the other slot; a third replaces the weaker one.
-function toggleClickThrough() {
-  state.clickThrough = !state.clickThrough;
-  win.setIgnoreMouseEvents(state.clickThrough, { forward: true });
-  save(); send("state", snapshot());
-  flash(state.clickThrough ? L("Fare oyuna geçiyor: panele tıklanmaz. Geri almak için Ctrl+Alt+T.", "The mouse goes to the game: the panel ignores clicks. Ctrl+Alt+T to undo.") : L("Panel yeniden tıklanabilir.", "The panel takes clicks again."));
-}
 function pin(item, v) {
   // The item's own text is kept: its score is worked out again with the current reader and level (refreshPinned).
   const rec = { name: item.name || item.base, base: item.base, itemClass: item.itemClass, score: v.score, at: state.level, stats: item.stats, text: item.text, ...(/^Unique$/i.test(item.rarity) ? { unique: true, q: v.uniqueQ?.pct ?? null } : {}) };
@@ -986,6 +979,7 @@ function pin(item, v) {
     const same = (x) => x && x.text && x.text === rec.text;
     slot = same(a) ? "ring" : same(b) ? "ring2" : !a ? "ring" : !b ? "ring2" : a.name === rec.name ? "ring" : b.name === rec.name ? "ring2" : a.score <= b.score ? "ring" : "ring2";
   }
+  const yer = mod.item.makeRoom(item, state.pinned, slot); if (yer) { state.pinned[yer[1]] = state.pinned[yer[0]]; delete state.pinned[yer[0]]; }
   state.pinned[slot] = rec; v.savedTo = slot;
   save(); send("state", snapshot());
 }
@@ -1012,7 +1006,6 @@ function toggleCapture() {
   flash(state.capture ? L("Kayıt açık: karakter ekranında (I) taktığın her eşyada Ctrl+C yap, fiyat aranmaz. Bitince Ctrl+Alt+G.", "Gear setup ON: press Ctrl+C on every item you wear in the character screen (I); no price search. Ctrl+Alt+G when done.") : L("Kayıt kapandı: Ctrl+C yeniden fiyat arar.", "Gear setup is off: Ctrl+C prices items again."));
 }
 ipcMain.handle("capture", () => { toggleCapture(); return snapshot(); });
-ipcMain.handle("click-through", () => { toggleClickThrough(); return snapshot(); });
 // Each build keeps its own ticks, socketed gems and worn items; switching back restores them.
 function switchBuild(id) {
   state.byBuild = state.byBuild ?? {};

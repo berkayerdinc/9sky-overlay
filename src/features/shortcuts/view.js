@@ -17,7 +17,6 @@
       ["Oynarken", [
         { t: "wheel", ad: T("Hızlı menü"), keys: H?.key ?? S.state.wheel?.key ?? "Ctrl+Alt+W", what: T("Hızlı menüyü farenin etrafında açar."), when: T("Oyundan çıkmadan bir sayfaya geçmek için: dilime tıkla, panel o sayfada açılsın. Sayfaları ve kısayolu Hızlı menü sayfasından seçersin.") },
         { ik: "contract-up-down-line", keys: "Ctrl+Alt+H", what: T("Paneli gizler ya da gösterir."), when: T("Boss savaşında ekranı tamamen açmak için.") },
-        { ik: "cursor-line", keys: "Ctrl+Alt+T", what: T("Fareyi oyuna geçirir: panelin üstüne tıklayınca tıklama oyuna gider."), when: T("Paneli açık bırakıp altında oynamak istediğinde. Tekrar basınca panel yeniden tıklanabilir olur. Aynı düğme üst çubukta da var.") },
         ...ozel("cheatsheet"), ...ozel("speedrun")]],
       ["Ararken", ozel("regex")], ["Video ve yayında", ozel("art")], ["Sohbette", ozel("macros")],
       ["Diğer araçlar", Object.keys(FEATURES).filter((t) => !adli.includes(t)).flatMap(ozel)],
@@ -40,8 +39,6 @@
     "Son kopyaladığın eşyayı takılı eşya olarak kaydeder.": "Saves the last copied item as equipped.",
     "Yeni eşyayı taktıktan sonra bas: sonraki eşyalar bununla karşılaştırılır.": "Press it after equipping a new item: later items are compared with it.",
     "Paneli gizler ya da gösterir.": "Hides or shows the panel.", "Boss savaşında ekranı tamamen açmak için.": "To clear the screen in a boss fight.",
-    "Fareyi oyuna geçirir: panelin üstüne tıklayınca tıklama oyuna gider.": "Passes the mouse to the game: clicks on the panel go to the game.",
-    "Paneli açık bırakıp altında oynamak istediğinde. Tekrar basınca panel yeniden tıklanabilir olur. Aynı düğme üst çubukta da var.": "When you want to keep the panel open and play under it. Press again to make the panel clickable. The same button is in the top bar.",
     "Trade isteği gelince oyunun üstünde açılır. Her buton oyunun sohbetine tek bir komut yazar:": "Opens over the game when a trade request arrives. Each button types exactly one command into the game chat:",
     "Partiye davet eder.": "Invites to the party.", "Takas penceresini açar.": "Opens the trade window.", "Satıcının hideout'una gider.": "Travels to the seller's hideout.",
     "Partiden çıkarır.": "Kicks from the party.", "Partiden ayrılır.": "Leaves the party.", "Oyuncuya hazır bir mesaj fısıldar (Bekle, Teşekkür, Satıldı, Hâlâ satılık mı?).": "Whispers a ready-made message (Wait, Thanks, Sold, Still available?).",

@@ -46,7 +46,7 @@ const yuzde = (n) => (S.state.lang === "en" ? `${n}%` : `%${n}`);
 /* ---------- title bar ---------- */
 const DUGME = () => {
   const st = S.state, b = (id, ik, ad, alt = "", on = null) => `<button class="yv" data-id="${id}" aria-label="${T(ad)}" data-ip="${esc(T(ad))}${alt ? `|${esc(T(alt))}` : ""}"${on == null ? "" : ` aria-pressed="${on}"`}>${I(ik, 18)}</button>`;
-  return { ct: b("ct", "cursor-line", "Fareyi oyuna geçir", "Ctrl+Alt+T", !!st.clickThrough), sab: b("pinwin", "pushpin-line", "Sol üst köşeye sabitle", st.pinnedWin !== false ? "Sabit: yerinden kaymaz" : "Serbest: başlıktan sürükle", st.pinnedWin !== false), dar: b("fold", "contract-up-down-line", "Daralt", "Yalnızca sıradaki iş kalır"), gen: b("fold", "expand-up-down-line", "Genişlet"), min: b("min", "subtract-line", "Görev çubuğuna küçült"), x: b("x", "close-line", "Kapat"), dsc: `<button class="yv" data-open="${DISCORD}" data-dsc aria-label="9SKY Discord" data-ip="9SKY Discord|${esc(T("Soru, öneri ve duyurular"))}">${I("discord-fill", 18)}</button>` };
+  return { sab: b("pinwin", "pushpin-line", "Sol üst köşeye sabitle", st.pinnedWin !== false ? "Sabit: yerinden kaymaz" : "Serbest: başlıktan sürükle", st.pinnedWin !== false), dar: b("fold", "contract-up-down-line", "Daralt", "Yalnızca sıradaki iş kalır"), gen: b("fold", "expand-up-down-line", "Genişlet"), min: b("min", "subtract-line", "Görev çubuğuna küçült"), x: b("x", "close-line", "Kapat"), dsc: `<button class="yv" data-open="${DISCORD}" data-dsc aria-label="9SKY Discord" data-ip="9SKY Discord|${esc(T("Soru, öneri ve duyurular"))}">${I("discord-fill", 18)}</button>` };
 };
 /** The update button that stays in the bar after its notice is closed. */
 const gncDugme = () => { const u = INFO?.update ?? {}; return u.state === "ready" ? `<button class="gnp" data-id="updinstall">${I("download-line", 16)}${T("Güncelle")}</button>` : u.state === "available" ? `<button class="gnp" data-id="upddl">${I("download-line", 16)}${T("Güncelle")}</button>` : u.state === "downloading" ? `<span class="gnp num">${I("download-line", 16)}${yuzde(u.percent ?? 0)}</span>` : ""; };
@@ -54,7 +54,7 @@ const yaz = (el, html) => { if (el && el._h !== html) { el._h = html; el.innerHT
 function ustCiz() {
   const st = S.state, d = DUGME(), akt = gruplar().findIndex(([, l]) => l.includes(tab === "pick" ? "build" : tab)), ac = $("#ust [aria-expanded=true]")?.dataset, w = S.build ? dunya().id : kimlik(st.cls);
   const sinif = st.cls || (S.build ? S.build.ascendancy || S.build.class : "");
-  const html = `<span class="logo">9SKY</span>${gruplar().map(([g], i) => `<button class="gr${i === akt ? " on" : ""}" data-gr="${i}" aria-haspopup="true" aria-expanded="false">${i === akt ? esc(sayfaAd(tab)) : T(g)}${i === akt ? I("arrow-down-s-line", 18) : ""}</button>`).join("")}<span class="bos"></span>${haberKapali ? gncDugme() : ""}<button class="kr" id="charbtn" aria-haspopup="true" aria-expanded="false" title="${T("Karakteri değiştir")}">${portre(w)}<b>${esc(st.char ?? T("Yeni karakter"))}</b>${sinif ? `<span class="snad">${esc(sinif)}</span>` : ""}<span class="num">${T("Sv {l}", { l: st.level })}</span></button>${d.dsc}${d.ct}${d.sab}${d.dar}${d.min}${d.x}`;
+  const html = `<span class="logo">9SKY</span>${gruplar().map(([g], i) => `<button class="gr${i === akt ? " on" : ""}" data-gr="${i}" aria-haspopup="true" aria-expanded="false">${i === akt ? esc(sayfaAd(tab)) : T(g)}${i === akt ? I("arrow-down-s-line", 18) : ""}</button>`).join("")}<span class="bos"></span>${haberKapali ? gncDugme() : ""}<button class="kr" id="charbtn" aria-haspopup="true" aria-expanded="false" title="${T("Karakteri değiştir")}">${portre(w)}<b>${esc(st.char ?? T("Yeni karakter"))}</b>${sinif ? `<span class="snad">${esc(sinif)}</span>` : ""}<span class="num">${T("Sv {l}", { l: st.level })}</span></button>${d.dsc}${d.sab}${d.dar}${d.min}${d.x}`;
   if (yaz($("#ust"), html) && ac) { const x = ac.gr != null ? $(`#ust [data-gr="${ac.gr}"]`) : $("#charbtn"); x?.setAttribute("aria-expanded", "true"); }
 }
 
@@ -120,11 +120,10 @@ function seritCiz() {
   const st = S.state, d = DUGME(), e = $("#serit"); e.hidden = !st.collapsed; if (!st.collapsed) return;
   const u = INFO?.update ?? {}, r = alemResim(), is = st.charAsk ? null : seritIs();
   const orta = seritNot ? `<b class="uz1">${esc(seritNot)}</b><span class="bos"></span>` : st.charAsk ? `<b>${T("Hangi karakterle girdin?")}</b><span class="bos"></span>${st.charAsk.options.slice(0, 3).map((n) => `<button class="dg" data-char="${esc(n)}">${esc(n)}</button>`).join("")}<button class="yv" id="charaskx" aria-label="${T("Kapat")}">${I("close-line", 18)}</button>`
-    : st.clickThrough ? `<b>${T("Fare oyunda")}</b><span class="y2">${T("Panele tıklamak için")}</span><kbd>Ctrl+Alt+T</kbd><span class="bos"></span>`
     : u.state === "ready" && !haberKapali ? `<b>${T("{v} hazır", { v: esc(u.version ?? "") })}</b><span class="y2">${T("Ayarların ve build'lerin korunur.")}</span><span class="bos"></span><button class="dg ana" data-id="updinstall">${T("Güncelle")}</button>`
     : `<b>${is.ad}</b>${is.ek}<span class="bos"></span>${is.dg}`;
-  const gn = !seritNot && !st.charAsk && !st.clickThrough && u.state === "ready" && !haberKapali;
-  yaz(e, `<div class="srt${gn ? " gnc" : ""}">${r ? `<img class="rs" src="${r}" alt="">` : ""}<span class="n" title="${esc([st.char, st.areaName ? T(st.areaName) : "", S.build?.name].filter(Boolean).join(" · "))}">${st.level}</span>${orta}${d.dsc}${d.ct}${d.sab}${d.gen}${d.min}${d.x}<span class="cz"><i style="width:${seritOran()}%"></i><u style="left:${seritOran()}%"></u></span></div>`);
+  const gn = !seritNot && !st.charAsk && u.state === "ready" && !haberKapali;
+  yaz(e, `<div class="srt${gn ? " gnc" : ""}">${r ? `<img class="rs" src="${r}" alt="">` : ""}<span class="n" title="${esc([st.char, st.areaName ? T(st.areaName) : "", S.build?.name].filter(Boolean).join(" · "))}">${st.level}</span>${orta}${d.dsc}${d.sab}${d.gen}${d.min}${d.x}<span class="cz"><i style="width:${seritOran()}%"></i><u style="left:${seritOran()}%"></u></span></div>`);
 }
 
 function kabukCiz() { boya(); ustCiz(); if (!$("#nav").hidden) menuCiz(); haberCiz(); soruCiz(); seritCiz(); document.body.classList.toggle("folded", !!S.state.collapsed); }

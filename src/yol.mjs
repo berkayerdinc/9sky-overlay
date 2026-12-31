@@ -145,6 +145,20 @@ export const yhSay = (ek, T) => { const a = ek.filter((x) => x.ana).length, b = 
  * of yhEsya), tani (tell what is worn), act… (a campaign choice).
  */
 export function yhIsler(b, l, state, T) {
+  const done = state.done ?? {};
+  let n = 0; // two campaign steps at a time
+  return isler(b, l, state, T).filter((x) => !done[gecK(x)] && (!x.id.startsWith("act") || n++ < 2));
+}
+/**
+ * A task put off with "Geç" is kept among the ticks as "skip:<task>", apart from what is really done. What it was about is in
+ * the key: gems skipped at one setup come back with the next one, a weak slot when another one is weak too.
+ */
+export const gecK = (x) => `skip:${x.k ?? (x.ek ? `gem:${Math.max(...x.ek.map((e) => e.g.from ?? 1))}` : x.zy ? `zayif:${x.zy.map((y) => y.id).join("+")}` : x.id)}`;
+/** The tasks of this level that were put off. */
+export const gecilen = (b, l, state, T) => isler(b, l, state, T).filter((x) => state.done?.[gecK(x)]);
+/** The Atlas tree is followed on the site: its planner, and the guide on earning and spending the points. */
+export const atlasUrl = (lang) => (lang === "en" ? { agac: "https://ninthskygames.com/en/poe2/atlas-tree", rehber: "https://ninthskygames.com/en/poe2/guides/poe2-how-to-get-atlas-points" } : { agac: "https://ninthskygames.com/tr/poe2/atlas-agaci", rehber: "https://ninthskygames.com/tr/poe2/rehberler/poe2-atlas-puani-nasil-kazanilir" });
+function isler(b, l, state, T) {
   const out = [], ek = eksikGem(b, l, state.socketed), done = state.done ?? {}, tr = state.lang !== "en";
   if (ek.length) out.push({ id: "gem", ad: T("Gem'leri tamamla"), ek });
   const ti = (b.ascendancyOrder ?? []).findIndex((a, i) => !done[`asc:${i}`] && l >= (TRIALS[i]?.lv ?? 99) - 4);
@@ -157,7 +171,8 @@ export function yhIsler(b, l, state, T) {
     out.push({ id: "zayif", ad: t[0].toLocaleUpperCase(tr ? "tr" : "en") + t.slice(1), alt: `${T("Bu seviye için zayıf:")} ${zy.map((y) => T(y.ad)).join(", ")}`, zy });
   }
   if (bl) out.push({ id: "tani", ad: state.capture ? T("Şimdi taktıklarını kopyala") : T("Taktıklarını kaydet"), alt: `${T("{n} slot bilinmiyor.", { n: bl })} ${T("Oyunda I ile karakter ekranını aç, taktığın her eşyada bir kez Ctrl+C. Uygulama oyunun envanterini kendisi okuyamaz.")}` });
-  const act = state.act; if (act && b.acts?.[act]) b.acts[act].map((x, i) => [x, `act${act}:${i}`]).filter(([, k]) => !done[k]).slice(0, 2).forEach(([x, k]) => out.push({ id: k, ad: x, k, dg: "Yaptım" }));
+  const act = state.act; if (act && b.acts?.[act]) b.acts[act].map((x, i) => [x, `act${act}:${i}`]).filter(([, k]) => !done[k]).forEach(([x, k]) => out.push({ id: k, ad: x, k, dg: "Yaptım" }));
+  if (act >= 7 && !done.atlas) { const u = atlasUrl(state.lang); out.push({ id: "atlas", ad: T("Atlas ağacını planla"), alt: T("Atlas puanını nereden kazanacağını ve önce neye harcayacağını sitedeki rehberde bul, ağacını planlayıcıda kur."), k: "atlas", dg: "Planladım", url: u.agac, url2: u.rehber }); }
   return out;
 }
 
@@ -184,6 +199,8 @@ export function yhKonu(b, t, state, T, { dar = false } = {}) {
 
 /** Every text this file gives T(), and the slot names a build carries, in English (Turkish is the key, as in i18n.js). */
 export const YOL_EN = {
+  "Atlas ağacını planla": "Plan your Atlas tree",
+  "Atlas puanını nereden kazanacağını ve önce neye harcayacağını sitedeki rehberde bul, ağacını planlayıcıda kur.": "The guide on our site shows where Atlas points come from and what to spend them on first. Build your tree in the planner.",
   "Jewel ve flask": "Jewels & flasks",
   "{n} bilinmiyor": "{n} unknown",
   "{n} jewel": "{n} jewels",

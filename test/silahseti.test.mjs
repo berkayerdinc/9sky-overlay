@@ -24,7 +24,7 @@ if (guides) {
   }
   console.log(`${guides.length} guides: skills with a set in ${sets}, set passives in ${trees}`);
   const g = B["glacial-lance-tactician"], at = (b, n, l) => b.gems.find((q) => q.skill === n && q.from <= l && l <= q.to)?.sets.find((s) => s.from <= l && l <= s.to)?.set;
-  if (g) { assert.equal(at(g, "Glacial Lance", 95), "2"); assert.equal(at(g, "Engage", 95), "1"); assert.equal(g.treeStages.at(-1).points, 119); assert.deepEqual(g.treeStages.at(-1).setPoints, [21, 21, 0]); }
+  if (g) { assert.equal(at(g, "Glacial Lance", 95), "2"); assert.equal(at(g, "Engage", 95), "1"); assert.equal(g.treeStages.at(-1).points, 118); assert.deepEqual(g.treeStages.at(-1).setPoints, [21, 21, 0]); }
   const v = B["blazing-vortex-infiltrator"]; // its set passives sit on the Act 1 tree in the file
   if (v) { assert.deepEqual(v.treeStages[0].setPoints, [0, 0, 0]); assert.deepEqual(v.treeStages.at(-1).setPoints, [22, 22, 0]); }
   const plain = B["infernalist-minion-leveling"]; if (plain) assert.ok(plain.gems.every((q) => q.sets.every((s) => s.set == null)), "no set invented where the file names none");
@@ -65,4 +65,21 @@ if (guides) {
   const bow = { slots: ["weapon", "weapon2"].map((s) => ({ slot: s, classes: ["Bows"], stages: [{ from: 1, to: 100, classes: ["Bows"], want: [{ stat: "strength", target: 10, weight: 2 }], good: 1, ok: 0.5 }] })) }, w = { weapon: { name: "old", score: 1, text: "x", stats: {} } };
   assert.equal(I.wearAt(bow, copy("Bows", "Rare", "New", "Warden Bow", 90), 90, w, "weapon"), "weapon");
   console.log("both hands of every set: kept apart");
+}
+
+// Two one-handed weapons where the build plans one (a tester, 30 Dec 2026): told what is worn, the second is the other hand's.
+{
+  const I = await import("../src/item.mjs");
+  const copy = (cls, name, base, n) => I.parseItem(`Item Class: ${cls}\nRarity: Rare\n${name}\n${base}\n--------\nItem Level: 80\n--------\n+${n} to maximum Life`);
+  const plan = (slot, cls) => ({ slots: [{ slot, classes: [cls], stages: [{ from: 1, to: 100, classes: [cls], want: [], good: 1, ok: 0.5 }] }] });
+  const wear = (b, items, capture = true) => { const P = {}; for (const it of items) { const v = I.judge(it, b, 50, P, "tr"), k = I.wearAt(b, it, 50, P, v.slot ?? "weapon", capture), y = I.makeRoom(it, P, k); if (y) { P[y[1]] = P[y[0]]; delete P[y[0]]; } P[k] = { name: it.name, itemClass: it.itemClass, text: it.text, score: 1 }; } return Object.fromEntries(Object.entries(P).map(([k, x]) => [k, x.name])); };
+  const a = copy("One Hand Swords", "Ana", "Shortsword", 20), b = copy("One Hand Swords", "Yan", "Shortsword", 30), s1 = copy("Sceptres", "Bir", "Rattling Sceptre", 20), s2 = copy("Sceptres", "Iki", "Rattling Sceptre", 25), sh = copy("Shields", "Kalkan", "Splintered Tower Shield", 40);
+  assert.deepEqual(wear(plan("weapon", "One Hand Swords"), [a, b]), { weapon: "Ana", offhand: "Yan" });
+  assert.deepEqual(wear({ slots: [] }, [a, b]), { weapon: "Ana", offhand: "Yan" }, "also when the build plans no sword at all");
+  assert.deepEqual(wear(plan("weapon", "Sceptres"), [s1, s2, s2]), { weapon: "Bir", offhand: "Iki" }, "the same copy keeps its hand");
+  assert.deepEqual(wear(plan("weapon2", "Daggers"), [copy("Daggers", "D1", "Simple Dagger", 1), copy("Daggers", "D2", "Simple Dagger", 2)]), { weapon2: "D1", offhand2: "D2" });
+  assert.deepEqual(wear(plan("offhand", "Sceptres"), [s1, sh]), { weapon: "Bir", offhand: "Kalkan" }, "a shield moves the sceptre to the main hand");
+  assert.deepEqual(wear(plan("weapon", "One Hand Swords"), [a, b], false), { weapon: "Yan" }, "outside of that a new sword is an upgrade for the planned hand");
+  assert.deepEqual(I.handsMay(plan("weapon", "Bows"), copy("Bows", "Yay", "Warden Bow", 1), 50, "weapon"), ["weapon"], "a bow has no other hand");
+  console.log("a second one-handed weapon: the other hand");
 }

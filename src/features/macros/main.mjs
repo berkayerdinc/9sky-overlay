@@ -6,7 +6,7 @@
 const HOLD_MS = 800;
 const MAX_LEN = 240;
 // The overlay's own fixed hotkeys (src/main.js) and the game keys a macro must never take.
-const TAKEN = ["Control+Alt+H", "Control+Alt+T", "Control+Alt+E", "Control+Alt+G", "Control+Alt+D"];
+const TAKEN = ["Control+Alt+H", "Control+Alt+E", "Control+Alt+G", "Control+Alt+D"];
 const GAME = ["Control+C", "Control+Alt+C", "Control+V", "Control+A", "Control+F", "Control+Enter", "Alt+Enter", "Alt+F4", "Escape", "Enter", "Tab", "Space"];
 const PRESETS = ["/hideout", "/kingsmarch", "/exit", "/reloaditemfilter", "@last thanks!", "/leave"];
 

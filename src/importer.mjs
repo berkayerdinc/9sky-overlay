@@ -282,7 +282,7 @@ function nativeSkills(all, own, [from, to]) {
 }
 
 /** Raised when built builds change shape: installed guide builds are rebuilt once (main.js refreshGuideBuilds). 2: stage ranges. 3: two ring slots. 5: gear (slots planned as uniques). 6: weapon DPS and attack stats as targets, item classes per stage. 7: weapon sets (skills, passives). 8: passives named by the class's own nodes. 9: game files show the stage's gems at any level. 10: uniques start at the level they ask for. */
-const SOCKETS = load("jewel-sockets.json");
+const SOCKETS = load("jewel-sockets.json"), FREE = new Set(SOCKETS.free);
 /*
  * What a stage plans outside the slots: the jewels of its tree (each with the big passive its socket is near), its flasks
  * and its charms → [{ from, to, jewel, flask, charm }], stages in a row with the same set as one. A jewel in a socket the
@@ -389,10 +389,11 @@ export function makeBuild({ id, name, source, link, className, ascendancyId, sta
     const fresh = all.filter((x) => !prev.has(x)), before = prev;
     prev = new Set(all);
     // Passives of the weapon sets (three for a Master at Arms): one point buys one in each, so they cost the longest list.
+    const paid = (L) => L.filter((x) => !FREE.has(String(x)) && NODES[x][1] !== "class"); // quest and item gifts cost nothing ("140 of 123 points")
     const W = (s.setNodes ?? [[], [], []]).map((w) => w.filter((x) => NODES[x] && !NODES[x][2])), named = (w) => w.filter((x) => ["notable", "keystone"].includes(NODES[x][1])).map((x) => NODES[x][0]);
     // from/to: the stage's real level range (the guide's, else up to the next stage), so the Roadmap shows the
     // stage the player's level is in; level stays the stage's first level for its "≈ lv" label.
-    return { part: i + 1, name: shown(i), level: ranges[i][0], from: ranges[i][0], to: ranges[i][1], points: main.length - W.flat().length + Math.max(...W.map((w) => w.length)), setPoints: W.map((w) => w.length), ...(W.flat().some((x) => before.has(x) && !stages[i - 1]?.setNodes?.flat().includes(x)) ? { respec: true } : {}), newCount: fresh.filter((x) => !NODES[x][2]).length,
+    return { part: i + 1, name: shown(i), level: ranges[i][0], from: ranges[i][0], to: ranges[i][1], points: paid(main).length - paid(W.flat()).length + Math.max(...W.map((w) => paid(w).length)), setPoints: W.map((w) => paid(w).length), ...(W.flat().some((x) => before.has(x) && !stages[i - 1]?.setNodes?.flat().includes(x)) ? { respec: true } : {}), newCount: fresh.filter((x) => !NODES[x][2]).length,
       notables: fresh.filter((x) => ["notable", "keystone"].includes(NODES[x][1]) && !NODES[x][2]).map((x) => NODES[x][0]), set1Notables: named(W[0]), set2Notables: named(W[1]), set3Notables: named(W[2]),
       url: cls ? `${SITE}/tr/poe2/pasif-agaci#${cls.index}/${asc?.id ?? "-"}/${enc(all)}/${enc(fresh.filter((x) => !NODES[x][2]))}` : null };
   });

@@ -2,13 +2,22 @@
 
 Every version of 9SKY Overlay, newest first. The app updates itself; the [download page](https://ninthskygames.com/en/poe2/overlay) always has the newest installer.
 
-## 1.0.16
+## 1.0.17
 *2026-12-31*
 
-- Your build's jewels, flasks and charms are now in the Overlay: look for "Jewels & flasks" on the Build page and the Roadmap. The list follows your level.
+Everything new since 1.0.15 (1.0.16 came out the same day).
+
+- New "Jewels & flasks" section: see your build's jewels, flasks and charms on the Build page and the Roadmap. The list follows your level.
 - Under every jewel you see which socket of the passive tree it goes in. Search for the unique ones on the market with one click.
-- PoBs you added yourself refresh on their own after the update.
-- The passive tree of Maxroll builds now comes in full, and their "Act 5 - 6" stage starts at the right level. If you added a build from Maxroll, add the link once more.
+- New "Skip" button: put off a task you don't want to do. It isn't marked as done, and "Skipped" brings it back. It's on the folded strip too.
+- Once you reach maps, a "Plan your Atlas tree" step opens the planner and the Atlas points guide on our site with one click.
+- Fixed: Ctrl+C did nothing when the game ran in Korean, Japanese, Thai or Traditional Chinese. Your items are read now.
+- The Kakao Games client's log file is recognised, so your level and zone are read from it.
+- Fixed: saving a second one-handed sword or sceptre overwrote the first. While you save your gear, the second one now goes to the other hand.
+- Fixed: the passive tree counter included free nodes from quests and showed impossible totals like "140 points".
+- The passive tree of Maxroll builds comes in full, and their "Act 5 - 6" stage starts at the right level.
+- The "Pass the mouse to the game" button and its hotkey are gone. Turned on by accident, it made the panel look broken.
+- PoBs you added yourself refresh on their own after the update. If you added a build from Maxroll, add the link once more.
 
 ## 1.0.15
 *2026-12-31*

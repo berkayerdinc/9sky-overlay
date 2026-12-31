@@ -116,8 +116,8 @@ function yhYolcu(b, t) {
 
 /* ---------- the four doors and what opens under them ---------- */
 function yhKonu(b) {
-  const res = (r) => (r.gem ? gemR(r.gem, 44) : r.esya ? yhImg(yhRes(r.esya, r.simdi)) : r.unique ? yhImg(r.unique.art) : `<span class="yk">${I(r.icon, r.icon === "sword-line" ? 28 : 26)}</span>`);
-  return YOL.yhKonu(b, YH.T, yhSt(), T, { dar: innerWidth < 900 }).map((x) => [x.key, x.title, x.answer, res(x.res)]);
+  const res = (r) => (r.gem ? gemR(r.gem, 44) : r.esya ? yhImg(yhRes(r.esya, r.simdi)) : r.unique ? yhImg(r.unique.art) : r.ek?.art ? yhImg(r.ek.art) : `<span class="yk">${I(r.icon, r.icon === "sword-line" ? 28 : 26)}</span>`);
+  return YOL.yhKonu(b, YH.T, yhSt(), T, { dar: innerWidth < (b.extras?.length ? 1400 : 900) }).map((x) => [x.key, x.title, x.answer, res(x.res)]);
 }
 const TKK = `<span class="tk">${I("check-line", 14)}</span>`;
 const yhMarket = (a, ad, ana) => `<button class="dg${ana ? " ana" : ""}" ${a}>${I("search-line", 18)}${T("Markette ara")}</button><button class="yv" ${a} data-site="1" aria-label="${esc(ad)}: ${T("Sitede aç (tarayıcı)")}" data-ip="${T("Sitede aç (tarayıcı)")}">${I("external-link-line", 18)}</button>`;
@@ -145,6 +145,7 @@ const YHI = {
     const k = (u) => { const w = giyili(u), to = u.to ?? 100; return `<li><div class="im">${u.art ? yhImg(u.art) : `<span class="gyok" style="width:96px;height:96px">${I("vip-diamond-line", 44)}</span>`}</div><h3>${esc(u.name)}</h3>${unvan()}<div class="mini"><div class="cz"><i style="left:${u.from}%;width:${Math.max(2, Math.min(100, to) - u.from)}%"></i><u style="left:${t}%"></u></div><p class="num">${u.from > t ? T("sv {l}{ek}", { l: u.from, ek: atTr(u.from) }) : T("sv {a}–{b}", { a: u.from, b: to })}</p></div>${u.why ? `<p>${esc(whyT(u.why))}</p>` : ""}${u.runes?.length ? `<p class="rn1"><b>${T("Rünler")}</b> ${esc(runeTxt(u.runes))}</p>` : ""}<div class="sat">${w ? `<span class="drm iyi num">${I("checkbox-circle-fill", 18)}${T("Takılı")}${w.q != null ? `, ${T("roll %{q}", { q: w.q })}` : ""}</span>` : ""}${yhMarket(`data-trade-unique="${esc(u.name)}"`, u.name)}</div></li>`; };
     return now.length + son.length ? `${now.length ? "" : `<p class="ack">${T("Bu seviye için şart unique yok; rare eşyayla devam.")}</p>`}<ul class="un">${[...now, ...son].map(k).join("")}</ul>` : `<p class="t26">${T("Bu seviye için şart unique yok; rare eşyayla devam.")}</p>`;
   },
+  ek(b) { return ekListe(b, YH.T); },
   not(b) {
     const t = YH.T, ad = [...new Set([...b.gems.map((g) => g.skill), ...b.gems.flatMap((g) => g.supports)])].filter((n) => n.length > 3).sort((a, c) => c.length - a.length), R = b.reminders.filter((r) => inR(r, t));
     const rs = [...b.slots.map((s) => { const x = s.stages.find((y) => inR(y, t)); return x?.runes?.length ? [T(s.label), x.runes] : null; }), ...(b.uniques ?? []).filter((u) => inR(u, t) && u.runes?.length).map((u) => [u.name, u.runes])].filter(Boolean);
@@ -229,6 +230,7 @@ async function yhTikla(t) {
   if (id === "ort") { yhKonuAc(YH.konu ? null : "gem"); return true; }
   if (d.slot && t.closest(".raf")) { YH.slot = d.slot; yhCiz(true); return true; }
   if (d.is) { YH.cur = d.is; yhCiz(true); $(".is .dg")?.focus({ focusVisible: false }); return true; }
+  if (d.ekgit) { YH.yol?.git(+d.ekgit); return true; }
   if (d.gitsv) { YH.yol?.git(+d.gitsv); return true; }
   if (id === "simdi") { YH.yol.git(S.state.level); YH.yol.isk.focus({ focusVisible: false }); return true; }
   if (d.svayar) { S = await sky.call("set-level", d.svayar); render(); return true; }

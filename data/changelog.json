@@ -1,6 +1,24 @@
 {
   "versions": [
     {
+      "version": "1.0.16",
+      "date": "2026-12-31",
+      "notes": {
+        "tr": [
+          "Build'inin jewel'ları, flask'ları ve charm'ları artık Overlay'de: Build sayfasında ve Yol Haritası'nda \"Jewel ve flask\" bölümüne bak. Liste seviyene göre değişir.",
+          "Her jewel'ın altında pasif ağaçta hangi yuvaya takılacağı yazar. Unique olanları tek tıkla markette ararsın.",
+          "Kendi eklediğin PoB'lar güncellemeden sonra kendiliğinden yenilenir.",
+          "Maxroll build'lerinin pasif ağacı artık eksiksiz gelir, \"Act 5 - 6\" aşaması da doğru seviyede başlar. Maxroll'dan eklediğin build için linki bir kez daha ekle."
+        ],
+        "en": [
+          "Your build's jewels, flasks and charms are now in the Overlay: look for \"Jewels & flasks\" on the Build page and the Roadmap. The list follows your level.",
+          "Under every jewel you see which socket of the passive tree it goes in. Search for the unique ones on the market with one click.",
+          "PoBs you added yourself refresh on their own after the update.",
+          "The passive tree of Maxroll builds now comes in full, and their \"Act 5 - 6\" stage starts at the right level. If you added a build from Maxroll, add the link once more."
+        ]
+      }
+    },
+    {
       "version": "1.0.15",
       "date": "2026-12-31",
       "notes": {

@@ -94,7 +94,18 @@ function bpKurulum(b) {
   };
   return L.length ? `<section class="blm"><h3>${T("Gem kurulumları")}</h3><ul class="sira kur">${L.map(sat).join("")}</ul></section>` : "";
 }
+/** The jewels of the tree, the flasks and the charms a level plans (the Build page's tab and the Roadmap's drawer). */
+function ekListe(b, t) {
+  const { s, sonra } = YOL.ekler(b, t), AD = { jewel: "Jewel'lar", flask: "Flask'lar", charm: "Charm'lar" };
+  const yer = (x) => (x.at ?? []).map(([n, y]) => (y ? T("{x} yakınındaki yuva", { x: esc(n) }) : esc(n))).join(", ");
+  const sat = (x) => { const uq = /unique/i.test(x.rarity), alt = [x.name !== x.base ? esc(x.base) : "", x.lv > t ? T("{l}. seviyeden", { l: x.lv }) : ""].filter(Boolean).join(" · ");
+    return `<li><span class="im">${x.art ? `<img src="${esc(x.art)}" alt="" draggable="false">` : I("vip-diamond-line", 28)}</span><div><h4>${esc(uq ? x.name : x.base || x.name)}${x.n > 1 ? ` <span class="y2 num">×${x.n}</span>` : ""}</h4>${uq ? unvan() : ""}${uq && alt ? `<p class="y2">${alt}</p>` : ""}${x.at?.length ? `<p class="eky">${I("map-pin-line", 16)}<span>${yer(x)}</span></p>` : ""}${x.mods.length ? `<ul class="ekm">${x.mods.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}${uq ? `<div class="sat">${yhMarket(`data-trade-unique="${esc(x.name)}"`, x.name)}</div>` : ""}</div></li>`; };
+  const git = sonra ? `<button class="dg" data-ekgit="${sonra.from}">${T("Seviye {l} planına bak", { l: sonra.from })}</button>` : "";
+  if (!s) return `<p class="t26">${T("Bu seviyede jewel, flask ya da charm planı yok")}</p>${git ? `<div class="sat">${git}</div>` : ""}`;
+  return `<div class="ekl">${YOL.EK_TUR.filter((k) => s[k].length).map((k) => `<section><h3>${T(AD[k])}</h3><ul class="eku">${s[k].map(sat).join("")}</ul></section>`).join("")}</div>`;
+}
 const BPI = {
+  ek(b) { const git = BP.t !== S.state.level; return `<div class="baslik"><h2>${T("Jewel, flask ve charm")}</h2><span class="y2 num">${T("sv {l}", { l: BP.t })}</span><span class="bos"></span>${git ? simdiDg() : ""}</div>${ekListe(b, BP.t)}`; },
   gem(b) {
     const l = S.state.level, t = BP.t, git = t !== l, G = yhGem(b, t), f = t > l ? yhFark(b, l, t) : null, A = f ? yhGem(b, l) : [], ek = git ? [] : [...new Set(G.flatMap(yhKeys))].filter((k) => !sock()[k]);
     const n = Math.min(4, Math.max(3, G.length));
@@ -154,7 +165,7 @@ SAYFALAR_ALEM.build = {
     if (BP.bid !== b.id) { BP.tur = null; BP.dlv = 0; }
     const dis = /^https?:/.test(b.guide ?? ""), sinif = [b.class, b.ascendancy].filter((x, i, a) => x && a.indexOf(x) === i).map(esc).join(", ");
     sfYaz($("#main .adb"), `<h1 class="${uzun(esc(b.name))}">${esc(b.name)}</h1><p class="y2 num">${sinif}${b.patch ? ` · PoE2 ${esc(b.patch)}` : ""}</p><div class="sat"><button class="dg" data-tab="pick">${T("Build değiştir")}</button>${dis ? disDg(b.guide, T(/ninthskygames\.com/.test(b.guide) ? "Rehberi oku" : "Kaynağı aç"), "yalin") : ""}</div>`);
-    const SEK = [["gem", T("Gem'ler")], ["agac", T("Pasif ağaç")], ["asc", "Ascendancy"], ["uncut", "Uncut gem"], ["gonder", T("Oyuna gönder")]].filter(([k]) => k !== "asc" || b.ascendancyOrder?.length);
+    const SEK = [["gem", T("Gem'ler")], ["agac", T("Pasif ağaç")], ...(b.extras?.length ? [["ek", T("Jewel ve flask")]] : []), ["asc", "Ascendancy"], ["uncut", "Uncut gem"], ["gonder", T("Oyuna gönder")]].filter(([k]) => k !== "asc" || b.ascendancyOrder?.length);
     if (!SEK.some(([k]) => k === BP.sek)) BP.sek = "gem";
     sfYaz($("#main .sek"), sekmeler(SEK, BP.sek, "data-sfsek"));
     sfYol($("#main .yol"), b, BP, { y: 74, yuk: 26, cx: 0.5 }, () => bpGovde());
@@ -413,6 +424,7 @@ function yenilikler() {
 async function sfTikla(t) {
   const d = t.dataset ?? {};
   if (d.sfsek) { BP.sek = d.sfsek; if (d.sfsek === "gonder") refreshNative(); SAYFALAR_ALEM.build.ciz(); bpGovde(true); return true; }
+  if (d.ekgit) { SF.yol?.git(+d.ekgit); return true; }
   if (d.sfsv) { SF.yol?.git(+d.sfsv); $("#main .govde")?.scrollTo({ top: 0, behavior: "smooth" }); return true; }
   if (d.sfsimdi != null) { SF.yol?.git(S.state.level); return true; }
   if (d.sftur) { BP.tur = d.sftur; BP.dlv = 0; bpGovde(); return true; }

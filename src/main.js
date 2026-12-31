@@ -67,6 +67,7 @@ function withChoices(b) {
   if (b?.gemPicks?.length && mod?.item) b = { ...b, gemPicks: b.gemPicks.map((p) => ({ ...p, kind: mod.item.gemKind(p.gem, p.kind) })) };
   // A guide's or an imported build's uniques carry a name only: their pictures come from the app's own list.
   if (b?.uniques?.some((u) => !u.art)) b = { ...b, uniques: b.uniques.map((u) => { const art = u.art ?? artOf(u.name); return art ? { ...u, art } : u; }) };
+  if (b?.extras?.length) { const im = (x) => ({ ...x, art: artOf(x.name) ?? artOf(x.base) }); b = { ...b, extras: b.extras.map((s) => ({ ...s, jewel: s.jewel.map(im), flask: s.flask.map(im), charm: s.charm.map(im) })) }; }
   if (!b || b.choices) return b;
   const slug = String(b.id).replace(/^9sky-/, "");
   const s = siteList.find((x) => x.slug === slug || x.url === b.guide);
@@ -924,6 +925,7 @@ app.whenReady().then(async () => {
     };
     mod.mods.setModData({ tiers: load(path.join(ROOT, "data", "mod-tiers.json"), {}), uniques: load(path.join(ROOT, "data", "unique-rolls.json"), {}), bases: load(path.join(ROOT, "data", "unique-bases.json"), {}), guides: profiles(siteList) });
     // The site's list has the guides published since this version: their profiles replace the shipped ones.
+    refreshOwnBuilds();
     mod.importer.siteBuilds().then((list) => { if (list?.length) { mod.mods.setModData({ guides: profiles(list) }); refreshGuideBuilds(list); } }, () => {});
   } catch (e) { console.error("mods data", e?.message); }
   try { mod.item.setGemTags(load(path.join(ROOT, "data", "gem-tags.json"), {}), load(path.join(ROOT, "data", "gems.json"), {})); } catch {}
@@ -1055,6 +1057,20 @@ async function refreshGuideBuilds(list) {
     } catch (e) { console.error("guide refresh", x.slug, e?.message); }
   }
   if (n) { send("state", snapshot()); flash(L(`${n} rehber build'i güncellendi: act act yapılacaklar, gem seçimleri ve unique önerileri.`, `${n} guide builds updated: act-by-act steps, gem picks and unique advice.`)); }
+}
+/** The player's own PoBs, read again after an importer change (their code is kept in the file): in place, ticks and worn items stay. */
+async function refreshOwnBuilds() {
+  let n = 0;
+  for (const f of fs.existsSync(userBuilds()) ? fs.readdirSync(userBuilds()) : []) {
+    const file = path.join(userBuilds(), f);
+    try {
+      const old = JSON.parse(fs.readFileSync(file, "utf8"));
+      if (!old.pob || old.guideRev || String(old.id).startsWith("9sky-") || old.importerRev === mod.importer.IMPORTER_REV || f !== `${safeId(old.id)}.json`) continue;
+      const { build } = await mod.importer.fromPob(old.pob, { id: old.id, name: old.name, source: old.source, link: old.guide });
+      fs.writeFileSync(file, JSON.stringify({ ...build, ...(old.choices ? { choices: old.choices } : {}), native: old.native }, null, 1)); n++;
+    } catch (e) { console.error("own build refresh", f, e?.message); }
+  }
+  if (n) send("state", snapshot());
 }
 function saveImported({ build, native }) {
   if (!safeId(build.id)) throw new Error("bad build id");

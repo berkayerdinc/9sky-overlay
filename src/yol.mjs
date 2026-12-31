@@ -126,6 +126,16 @@ export function yhFark(b, a, c, pinned) {
   return { yeni: B.filter((g) => !A.some((x) => x.skill === g.skill)), gunc: B.filter((g) => A.some((x) => x.skill === g.skill) && !A.some((x) => x.skill === g.skill && x.supports.join() === g.supports.join())), giden: A.filter((g) => !B.some((x) => x.skill === g.skill)), uniq: (b.uniques ?? []).filter((u) => u.from > a && u.from <= c && (u.to ?? 100) >= c), slot: Object.values(hc).filter((x) => ha[x.key] && JSON.stringify(ha[x.key].st?.want) !== JSON.stringify(x.st?.want)) };
 }
 
+/* ---------- jewels, flasks, charms ---------- */
+
+export const EK_TUR = ["jewel", "flask", "charm"];
+/** What a level plans outside the slots → { s: its stage (null: none), sonra: the next stage that has any }. */
+export function ekler(b, l) {
+  const dolu = (b?.extras ?? []).filter((x) => EK_TUR.some((k) => x[k].length));
+  return { s: dolu.find((x) => inR(x, l)) ?? null, sonra: dolu.find((x) => x.from > l) ?? null };
+}
+const ekSay = (s, T) => EK_TUR.map((k) => { const n = s[k].reduce((a, x) => a + x.n, 0); return n ? T(`{n} ${k}`, { n }) : ""; }).filter(Boolean).slice(0, 2).join(", "); // two kinds: the door has room for no more
+
 /* ---------- the tasks, in order ---------- */
 
 export const yhSay = (ek, T) => { const a = ek.filter((x) => x.ana).length, b = ek.reduce((t, x) => t + x.s.length, 0); return [a ? T("{n} gem", { n: a }) : "", b ? T("{n} destek", { n: b }) : ""].filter(Boolean).join(", "); };
@@ -163,8 +173,9 @@ export function yhKonu(b, t, state, T, { dar = false } = {}) {
   const U = b.uniques ?? [], un = U.filter((u) => inR(u, t)), uy = U.filter((u) => u.from > t && u.from <= t + 12), eks = un.filter((u) => !giyili(u, state.pinned)), rem = b.reminders.filter((r) => inR(r, t)), r1 = E.find((x) => ["body", "helmet", "gloves"].includes(x.key)) ?? E[0], uq = eks[0] ?? un[0] ?? uy[0];
   return [
     { key: "gem", title: T("Gem'ler"), answer: git ? T("{n} gem", { n: G.length }) : !G.length ? T("Bu seviyede plan yok") : ek.length ? T("{x} eksik", { x: dar ? T("{n} parça", { n: ek.reduce((a, x) => a + x.s.length + (x.ana ? 1 : 0), 0) }) : yhSay(ek, T) }) : T("Hepsi takılı"), res: G[0] ? { gem: G[0].skill } : { icon: "vip-diamond-line" } },
-    { key: "esya", title: T("Ne takmalıyım"), answer: !E.length ? T("Hedef yok") : git ? T("Sv {l} hedefleri", { l: t }) : zy.length ? T("{x} zayıf", { x: dar ? T("{n} slot", { n: zy.length }) : zy.slice(0, 2).map((x) => T(x.ad)).join(", ") }) : bl ? T("{n} slot bilinmiyor", { n: bl }) : T("Hepsi yerinde"), res: r1 ? { esya: r1, simdi: !git } : { icon: "t-shirt-line" } },
+    { key: "esya", title: T("Ne takmalıyım"), answer: !E.length ? T("Hedef yok") : git ? T("Sv {l} hedefleri", { l: t }) : zy.length ? T("{x} zayıf", { x: dar ? T("{n} slot", { n: zy.length }) : zy.slice(0, 2).map((x) => T(x.ad)).join(", ") }) : bl ? T(dar ? "{n} bilinmiyor" : "{n} slot bilinmiyor", { n: bl }) : T("Hepsi yerinde"), res: r1 ? { esya: r1, simdi: !git } : { icon: "t-shirt-line" } },
     { key: "uniq", title: T("Unique'ler"), answer: un.length && !eks.length && !git ? T("Hepsi takılı") : [eks.length ? T("{n} şimdi", { n: eks.length }) : "", uy.length ? T("{n} yakında", { n: uy.length }) : ""].filter(Boolean).join(", ") || T("Bu seviyede yok"), res: uq?.art ? { unique: uq } : { icon: "vip-diamond-line" } },
+    ...(b.extras?.length ? [((x) => ({ key: "ek", title: T("Jewel ve flask"), answer: x.s ? ekSay(x.s, T) : T("Bu seviyede yok"), res: { icon: "flask-line", ek: x.s?.jewel[0] ?? x.s?.flask[0] ?? x.s?.charm[0] } }))(ekler(b, t))] : []),
     { key: "not", title: T("Unutma"), answer: rem.length ? T("{n} savaş notu", { n: rem.length }) : T("Not yok"), res: { icon: "sword-line" } },
   ];
 }
@@ -173,6 +184,11 @@ export function yhKonu(b, t, state, T, { dar = false } = {}) {
 
 /** Every text this file gives T(), and the slot names a build carries, in English (Turkish is the key, as in i18n.js). */
 export const YOL_EN = {
+  "Jewel ve flask": "Jewels & flasks",
+  "{n} bilinmiyor": "{n} unknown",
+  "{n} jewel": "{n} jewels",
+  "{n} flask": "{n} flasks",
+  "{n} charm": "{n} charms",
   "Fire direnç": "Fire res",
   "Cold direnç": "Cold res",
   "Lightning direnç": "Lightning res",

@@ -2,6 +2,14 @@
 
 Every version of 9SKY Overlay, newest first. The app updates itself; the [download page](https://ninthskygames.com/en/poe2/overlay) always has the newest installer.
 
+## 1.0.16
+*2026-12-31*
+
+- Your build's jewels, flasks and charms are now in the Overlay: look for "Jewels & flasks" on the Build page and the Roadmap. The list follows your level.
+- Under every jewel you see which socket of the passive tree it goes in. Search for the unique ones on the market with one click.
+- PoBs you added yourself refresh on their own after the update.
+- The passive tree of Maxroll builds now comes in full, and their "Act 5 - 6" stage starts at the right level. If you added a build from Maxroll, add the link once more.
+
 ## 1.0.15
 *2026-12-31*
 

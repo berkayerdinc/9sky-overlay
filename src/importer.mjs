@@ -9,6 +9,7 @@ import { WIELD, weaponsOf } from "./mods.mjs";
 
 const DATA = new URL("../data/", import.meta.url);
 const load = (f) => JSON.parse(readFileSync(new URL(f, DATA), "utf8"));
+const MX = load("maxroll-ids.json"); // the game's ids → names and lines: a maxroll planner's items have only ids (scripts/maxroll-ids.mjs)
 const TREE = load("tree.json"); // { nodes: {id: [name, kind, asc?]}, swap, classes } (scripts/tree-data.mjs)
 const NODE_IDS = load("node-ids.json"); // node number → game passive id
 const GEMS = load("gems.json"); // BaseItemTypes id → { n: name, i: icon, k: kind } (from 9SKY's 1.0 game data)
@@ -76,7 +77,7 @@ const num = (v) => (v == null || v === "nil" || v === "" ? null : Number(v));
 
 /** "Act 3", "Level 12-28", "Lv 40", "Endgame", "Maps" → a starting level. */
 function levelOf(title, i, n) {
-  const t = String(title).toLowerCase();
+  const t = String(title).toLowerCase().replace(/\bact\s*(\d+)\s*[-–&+]\s*\d+\b/, "act $1"); // "Act 5 - 6" starts at Act 5, not at level 5
   let m = t.match(/(?:lv\.?|level|lvl|seviye|sv)\s*(\d+)/);
   if (m) return Number(m[1]);
   m = t.match(/(\d+)\s*[-–]\s*\d+/);
@@ -157,6 +158,7 @@ export function parsePob(xml) {
       nodes: (sp?.getAttribute("nodes") ?? "").split(",").filter(Boolean),
       setNodes: [1, 2, 3].map((k) => kids(sp, `WeaponSet${k}`).flatMap((w) => (w.getAttribute("nodes") ?? "").split(",").filter(Boolean))),
       gems: groupsOf(ss), slots: slotsOf(is),
+      jewels: kids(kids(sp, "Sockets")[0], "Socket").map((x) => ({ node: x.getAttribute("nodeId"), item: items.get(x.getAttribute("itemId") ?? "") })).filter((x) => x.item?.name),
     };
   });
   // Twelve of our guides carry the final setup's set passives on their Act 1 tree. A set that isn't inside its own stage goes to
@@ -280,7 +282,36 @@ function nativeSkills(all, own, [from, to]) {
 }
 
 /** Raised when built builds change shape: installed guide builds are rebuilt once (main.js refreshGuideBuilds). 2: stage ranges. 3: two ring slots. 5: gear (slots planned as uniques). 6: weapon DPS and attack stats as targets, item classes per stage. 7: weapon sets (skills, passives). 8: passives named by the class's own nodes. 9: game files show the stage's gems at any level. 10: uniques start at the level they ask for. */
-export const IMPORTER_REV = 12; // 11: a slot keeps its planned item's own lines (guideQueries in trade.mjs). 12: the weapons of a Master at Arms' third set, right and left hand per set
+const SOCKETS = load("jewel-sockets.json");
+/*
+ * What a stage plans outside the slots: the jewels of its tree (each with the big passive its socket is near), its flasks
+ * and its charms → [{ from, to, jewel, flask, charm }], stages in a row with the same set as one. A jewel in a socket the
+ * stage hasn't reached is left out: PoB keeps them filled on every tree.
+ */
+const EXTRA_BASES = Object.entries(MX.b).filter(([k]) => /^(Flasks|Jewels)\//.test(k)).map(([, n]) => n).sort((a, b) => b.length - a.length);
+/** The base of a magic flask or jewel sits inside its name ("Full-bodied Ultimate Life Flask of the Plentiful"). */
+const baseIn = (item) => EXTRA_BASES.find((b) => b === item.base) ?? EXTRA_BASES.find((b) => `${item.base || item.name}`.includes(b)) ?? item.base ?? "";
+/** Its lines, with what an enchant gives (Megalomaniac's passives); a unique's flavour text, pasted in by some planners, isn't one. */
+const linesOf = (item) => planned({ ...item, mods: [...item.mods, ...(item.runes ?? [])] }).mods.filter((l) => !MX.f.includes(l) && !/^(Requires|Limited to|Radius)\b/i.test(l));
+function extrasOf(stages, ranges) {
+  const out = [];
+  stages.forEach((s, i) => {
+    const row = { jewel: [], flask: [], charm: [] }, held = new Set(s.nodes);
+    const add = (kind, item, node) => {
+      const it = { name: item.name || item.base, base: baseIn(item), rarity: item.rarity, mods: linesOf(item), ...(ULEVEL[item.name] > 1 && /unique/i.test(item.rarity) ? { lv: ULEVEL[item.name] } : {}) };
+      const same = row[kind].find((x) => x.name === it.name && x.base === it.base && x.mods.join() === it.mods.join()), t = same ?? it;
+      t.n = (t.n ?? 0) + 1; if (node && SOCKETS[node]) (t.at ??= []).push(SOCKETS[node]);
+      if (!same) row[kind].push(it);
+    };
+    for (const j of s.jewels ?? []) if (held.has(String(j.node))) add("jewel", j.item, j.node);
+    for (const { slot, item } of s.slots) { const k = SLOT_BY_POB[slot]; if (k === "flask" || k === "charm") add(k, item); }
+    const [from, to] = ranges[i], last = out.at(-1), key = JSON.stringify(row);
+    if (last && last.key === key) last.to = to; else out.push({ key, from, to, ...row });
+  });
+  for (const x of out) delete x.key;
+  return out.some((x) => x.jewel.length || x.flask.length || x.charm.length) ? out : [];
+}
+export const IMPORTER_REV = 13; // 13: the jewels, flasks and charms of each stage (extras). 11: a slot keeps its planned item's own lines (guideQueries in trade.mjs). 12: the weapons of a Master at Arms' third set, right and left hand per set
 export function makeBuild({ id, name, source, link, className, ascendancyId, stages, guide = null }) {
   const cls = TREE.classes.find((c) => c.name === className) ?? TREE.classes.find((c) => c.ascendancies.some((a) => a.id === ascendancyId)) ?? null;
   const asc = cls?.ascendancies.find((a) => a.id === ascendancyId) ?? (stages[0]?.ascendClassId ? cls?.ascendancies[stages[0].ascendClassId - 1] : null) ?? null;
@@ -370,6 +401,7 @@ export function makeBuild({ id, name, source, link, className, ascendancyId, sta
     id, name, class: cls?.name ?? className ?? "", ascendancy: asc?.name ?? "", patch: "1.0", source, guide: link ?? "", imported: true, importerRev: IMPORTER_REV,
     reminders: [], gemPicks: [], gems, uniques, slots: [...slotMap.values()], gear, wields: [...wields], bases, tree: [], treeStages, icons,
     ascendancyOrder: ascNotables.map((n, k) => ({ trial: k + 1, name: n })), acts: {},
+    extras: extrasOf(stages, ranges),
     art: asc ? { ascendancy: `${SITE}/img/poe2/ascendancy/${asc.name.toLowerCase().replace(/[^a-z]+/g, "-")}.webp` } : {},
   };
   if (guide) applyGuide(build, guide);
@@ -440,8 +472,6 @@ export async function fromPob(input, { id, name, source, link, guide = null } = 
 // A maxroll guide page (maxroll.gg/poe2/build-guides/…) or planner link (…/poe2/planner/<id>): the
 // planner's own profile data is read, since maxroll's PoB export fails for many guides.
 const MX_SLOT = { Weapon: "Weapon 1", Offhand: "Weapon 2", Weapon2: "Weapon 1 Swap", Offhand2: "Weapon 2 Swap", Helm: "Helmet", BodyArmour: "Body Armour", Gloves: "Gloves", Boots: "Boots", Amulet: "Amulet", Ring: "Ring 1", Ring2: "Ring 2", Belt: "Belt", Flask1: "Flask 1", Flask2: "Flask 2", Charm1: "Charm 1", Charm2: "Charm 2", Charm3: "Charm 3" };
-// Its items carry the game's ids, not names (a unique never came through, 31 Dec 2026): scripts/maxroll-ids.mjs.
-const MX = load("maxroll-ids.json");
 /** { stat id: value } → the lines a player reads. A stat the game gives no line of its own is left out. */
 function mxLines(stats) {
   const left = new Map(Object.entries(stats ?? {})), out = [];
@@ -468,15 +498,16 @@ const mxVariant = (o, step) => {
   return V.filter((v) => low(v.name) && low(step).startsWith(low(v.name))).sort((a, b) => b.name.length - a.name.length)[0] ?? V[o?.active ?? 0] ?? V[0];
 };
 export const isMaxroll = (s) => /maxroll\.gg\/poe2\/(build-guides|planner)\//i.test(s);
-/** Allocation history (ids and { remove: [...] } steps) → the nodes held after the first `n` steps. */
+/** Allocation history (ids and { add: [...], remove: [...] } respec steps) → the nodes held once `n` of them are taken. */
 function treeAt(history, n = Infinity) {
-  const held = new Set(); let k = 0;
+  const held = new Set();
   for (const h of history) {
-    if (typeof h === "number") { if (k++ >= n) break; held.add(String(h)); }
-    else for (const x of h?.remove ?? []) held.delete(String(x));
+    if (typeof h === "number") { if (held.size >= n) break; held.add(String(h)); }
+    else { for (const x of h?.remove ?? []) held.delete(String(x)); for (const x of h?.add ?? []) held.add(String(x)); }
   }
   return [...held];
 }
+const LEVELLED = /\bact\s*\d|(?:lv\.?|level|lvl)\s*\d|\d+\s*[-–]\s*\d+/i;
 export async function fromMaxroll(url, { id } = {}) {
   let pid = /maxroll\.gg\/poe2\/planner\/([A-Za-z0-9]+)/i.exec(url)?.[1];
   if (!pid) {
@@ -499,16 +530,18 @@ export async function fromMaxroll(url, { id } = {}) {
   const slotsOf = (p, step) => Object.entries(mxVariant(p.equipment, step)?.items ?? {}).map(([slot, ix]) => ({ slot: MX_SLOT[slot], item: mxItem(d.items?.[ix]) })).filter((x) => x.slot && x.item);
   const stages = [];
   for (const p of d.profiles ?? []) {
+    const jewelsOf = (step) => Object.entries(mxVariant(p.passives, step)?.jewels ?? {}).map(([node, ix]) => ({ node, item: mxItem(d.items?.[ix]) })).filter((x) => x.item);
     const histOf = (step) => mxVariant(p.passives, step)?.history ?? [];
     const steps = p.skills?.steps ?? [];
     if (steps.length > 1) {
-      // Campaign profiles: one stage per act step, the tree cut to the points held at that level.
+      // Campaign profiles: one stage per act step, the tree cut to the points held at that level. Steps that name no act or
+      // level ("Late Greater Leadership") are later gear, not earlier points: their tree stays whole (it was cut to 2 passives).
       steps.forEach((st, k) => {
         const level = levelOf(st.name, stages.length, 8);
         const next = k + 1 < steps.length ? levelOf(steps[k + 1].name, 0, 8) : p.level ?? 90;
-        stages.push({ name: `${p.name} · ${st.name}`, level, asc: p.ascendancy, nodes: treeAt(histOf(st.name), k + 1 < steps.length ? Math.max(1, next + 1) : Infinity), gems: gemsOf(st), slots: slotsOf(p, st.name) });
+        stages.push({ name: `${p.name} · ${st.name}`, level, asc: p.ascendancy, nodes: treeAt(histOf(st.name), k + 1 < steps.length && LEVELLED.test(steps[k + 1].name) ? Math.max(1, next + 1) : Infinity), gems: gemsOf(st), slots: slotsOf(p, st.name), jewels: jewelsOf(st.name) });
       });
-    } else stages.push({ name: p.name, level: levelOf(p.name, stages.length, 8), asc: p.ascendancy, nodes: treeAt(histOf(steps[0]?.name)), gems: gemsOf(steps[0]), slots: slotsOf(p, steps[0]?.name) });
+    } else stages.push({ name: p.name, level: levelOf(p.name, stages.length, 8), asc: p.ascendancy, nodes: treeAt(histOf(steps[0]?.name)), gems: gemsOf(steps[0]), slots: slotsOf(p, steps[0]?.name), jewels: jewelsOf(steps[0]?.name) });
   }
   if (!stages.length) throw new Error(LT("Maxroll planında profil yok.", "The maxroll planner has no profiles."));
   for (let i = 1; i < stages.length; i++) if (stages[i].level <= stages[i - 1].level) stages[i].level = stages[i - 1].level + 1;
@@ -549,6 +582,6 @@ export async function siteBuilds() {
   // deploy is still offered from the copy shipped with the app, and the other way round.
   const by = new Map();
   // Same date: the copy with the guide's coaching wins (one deploy may be behind the other).
-  for (const x of [...local, ...site]) { const p = by.get(x.slug); const u = x.updated ?? "", v = p?.updated ?? ""; if (!p || u > v || (u === v && (x.guide || !p.guide))) by.set(x.slug, x); }
+  for (const x of [...local, ...site]) { const p = by.get(x.slug); const u = x.updated ?? "", v = p?.updated ?? ""; if (!p || u > v || (u === v && (x.gen ?? 0) >= (p.gen ?? 0) && (x.guide || !p.guide))) by.set(x.slug, x); }
   return [...by.values()].sort((a, b) => (b.updated ?? "").localeCompare(a.updated ?? ""));
 }

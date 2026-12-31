@@ -88,7 +88,7 @@ const EN = {
   "+tüm Spell": "+all Spells", "+Chaos beceri": "+Chaos skills", "direnç": "res", "tüm direnç": "all res", "Chaos direnç": "Chaos res", "hareket": "move speed",
   "Kill'de Mana": "Mana on Kill", "Süre": "Duration", "az şarj": "fewer charges", "süre": "duration", "Spell krit": "Spell crit",
   "Asa": "Wand", "Gövde": "Body", "Gövde zırhı": "Body Armour", "Kask": "Helmet", "Eldiven": "Gloves", "Bot": "Boots", "Yüzük": "Ring", "Yüzük 1": "Ring 1", "Yüzük 2": "Ring 2",
-  "Kolye": "Amulet", "Kemer": "Belt", "Silah": "Weapon", "Sol el": "Off-hand", "2. set silah": "Weapon (set 2)", "2. set sol el": "Off-hand (set 2)",
+  "Kolye": "Amulet", "Kemer": "Belt", "Silah": "Weapon", "Sol el": "Off-hand", "Sağ el": "Main hand", "Nereye taktın?": "Which hand is it in?", "2. set sağ el": "Main hand (set 2)", "2. set sol el": "Off-hand (set 2)", "3. set sağ el": "Main hand (set 3)", "3. set sol el": "Off-hand (set 3)",
   "{slot}: build'in planladığı unique.": "{slot}: a unique the build plans for.", "9SKY rehberi": "9SKY guide", ".build dosyası": ".build file",
   // gems
   "Takılı ✓": "Socketed ✓", "Taktıysan tıkla": "Click once socketed", "YENİ": "NEW", "ŞİMDİ": "NOW",

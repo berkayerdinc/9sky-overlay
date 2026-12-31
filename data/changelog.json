@@ -1,6 +1,38 @@
 {
   "versions": [
     {
+      "version": "1.0.15",
+      "date": "2026-12-31",
+      "notes": {
+        "tr": [
+          "Maxroll linkiyle eklediğin build artık bütün ekipmanıyla gelir: unique'ler, rare'lerin özellikleri ve takılacak rünler.",
+          "Maxroll build'lerinin son aşamaları artık 100. seviyeyi geçmez, hepsi sırası gelince açılır.",
+          "Maxroll'dan daha önce build eklediysen linki bir kez daha ekle, eksik ekipman gelsin."
+        ],
+        "en": [
+          "A build added with a Maxroll link now brings all its gear: the uniques, the rares with their stats, and the runes to socket.",
+          "The last stages of a Maxroll build no longer sit past level 100, so each one opens when you get there.",
+          "Already added a build from Maxroll? Add the link once more to get the missing gear."
+        ]
+      }
+    },
+    {
+      "version": "1.0.14",
+      "date": "2026-12-29",
+      "notes": {
+        "tr": [
+          "Master at Arms'ın üçüncü silah seti artık görünür: rehberde ya da kendi PoB'unda Set III varsa Eşyalar ve Yol Haritası'nda yerini alır.",
+          "Çift silah doğru tanınır: her setin sağ ve sol eli ayrı. İkinci kılıcı kaydedince birincinin üstüne yazılmaz.",
+          "Silah yanlış ele düştüyse Eşyalar sayfasında \"Nereye taktın?\" satırından tek tıkla değiştir."
+        ],
+        "en": [
+          "A Master at Arms' third weapon set now shows: if your guide or your own PoB has a set III, it appears on Items and the Roadmap.",
+          "Two weapons are told apart: every set has its own main hand and off-hand, so saving a second sword no longer overwrites the first.",
+          "Saved in the wrong hand? Change it with one click on the Items page, under \"Which hand is it in?\"."
+        ]
+      }
+    },
+    {
       "version": "1.0.13",
       "date": "2026-12-28",
       "notes": {

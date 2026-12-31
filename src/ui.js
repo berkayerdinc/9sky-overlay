@@ -272,6 +272,7 @@ document.addEventListener("click", async (e) => {
   if (t.dataset.open) sky.call("open", t.dataset.open);
   if (t.dataset.tradeSlot || t.dataset.tradeUnique) { const site = !!t.dataset.site; const r = await busy(t, () => (t.dataset.tradeSlot ? sky.call("trade-slot", t.dataset.tradeSlot, site, t.dataset.title) : sky.call("trade-unique", t.dataset.tradeUnique, site))); if (r) flash(r.msg); }
   if (tid === "poelogin") sky.call("poe-login");
+  if (t.dataset.pinhand) { S = await sky.call("pin-hand", t.dataset.pinhand); render(); }
   if (tid === "pin") { S = await sky.call("pin-last"); render(); }
   if (tid === "capture") { S = await sky.call("capture"); render(); }
   if (tid === "native") { const r = await sky.call("install-native"); flash(r.msg); refreshNative(); }

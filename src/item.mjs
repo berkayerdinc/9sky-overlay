@@ -240,6 +240,42 @@ function slotOf(build, item) {
   const rule = (build?.slots ?? []).find((r) => r.classes.some((c) => c.toLowerCase() === String(item.itemClass).toLowerCase()));
   return rule?.slot ?? CLASS_SLOT.find(([re]) => re.test(item.itemClass ?? ""))?.[1] ?? null;
 }
+/*
+ * The two hands of each weapon set. Path of Exile 2 lets a character hold a weapon in each hand, in two sets (three for a
+ * Master at Arms): a second copied sword used to be saved over the first one, and every weapon landed in set I.
+ */
+const HANDS = ["weapon", "offhand", "weapon2", "offhand2", "weapon3", "offhand3"], setNo = (slot) => String(slot).match(/[23]$/)?.[0] ?? "1", lc = (x) => String(x ?? "").toLowerCase();
+/** The hands the build plans this item for at this level: a unique by its name, anything else by its class. */
+export function handsFor(build, item, lvl) {
+  const cls = lc(item?.itemClass), gear = (build?.gear ?? []).filter((g) => HANDS.includes(g.slot)), out = new Set();
+  if (/^Unique$/i.test(item?.rarity ?? "")) {
+    const mine = gear.filter((g) => lc(g.name) === lc(item.name)), now = mine.filter((g) => inRange(g, lvl));
+    for (const g of now.length ? now : mine) out.add(g.slot);
+  }
+  if (!out.size) {
+    for (const r of build?.slots ?? []) if (HANDS.includes(r.slot) && (r.stages ?? []).some((s) => inRange(s, lvl) && (s.classes ?? r.classes).some((c) => lc(c) === cls))) out.add(r.slot);
+    // A hand the guide fills with a unique of the same class: a rare one holds its place until it drops.
+    for (const g of gear) if (inRange(g, lvl) && lc(g.cls) === cls) out.add(g.slot);
+  }
+  return HANDS.filter((h) => out.has(h));
+}
+/**
+ * The hand a weapon is saved to, from the slot it was judged for: the same copy keeps its hand, then an empty hand (of the
+ * judged set; of any set for a unique the guide names there and while the player introduces what they wear), then the hand
+ * that holds the weakest item. Everything that isn't held keeps its slot.
+ */
+export function wearAt(build, item, lvl, pinned, slot, capture = false) {
+  if (!HANDS.includes(slot)) return slot;
+  const c = handsFor(build, item, lvl), P = pinned ?? {};
+  if (!c.length) return slot;
+  const again = c.find((h) => P[h]?.text && P[h].text === item.text);
+  if (again) return again;
+  const near = c.filter((h) => setNo(h) === setNo(slot)), home = near.length ? near : c.filter((h) => setNo(h) === setNo(c[0])), all = [...home, ...c.filter((h) => !home.includes(h))];
+  const uq = /^Unique$/i.test(item.rarity ?? ""), pool = uq || capture ? all : home, free = pool.find((h) => !P[h]);
+  if (free) return free;
+  const worth = (h) => (lc(P[h].name) === lc(item.name) ? 1e6 : 0) + (P[h].score ?? P[h].q ?? 0);
+  return pool.reduce((a, h) => (worth(h) < worth(a) ? h : a));
+}
 export function buildProfile(build, lvl) {
   const gems = (build.gems ?? []).filter((g) => inRange(g, lvl) && !g.spirit);
   const tags = new Set(), weapons = new Set(), names = [];
@@ -354,8 +390,9 @@ function judgeUncut(item, kindName, build, lvl, done, t) {
   return { tone: fits.length ? "take" : "info", title: `Uncut ${kindName} Gem${lv ? t(` (seviye ${lv})`, ` (level ${lv})`) : ""}`, lines: lines.slice(0, 5), uncut: { act: fits.length ? "cut" : miss.length ? "miss" : kind === "support" ? "none" : "up", gem: fits[0]?.gem ?? null, level: lv, kind } };
 }
 
-export function judge(item, build, lvl, pinned = {}, lang = "tr", done = {}) {
-  const v = judgeItem(item, build, lvl, pinned, lang, done);
+/** at: score the item for this slot (a worn weapon keeps the hand it was saved to). */
+export function judge(item, build, lvl, pinned = {}, lang = "tr", done = {}, at = null) {
+  const v = judgeItem(item, build, lvl, pinned, lang, done, at);
   // Whatever the guide plans, the player can say "I'm wearing this": boots with no target at this level and a sceptre where the
   // guide has a shield had no slot, so no button and "Unknown" on the Roadmap (two players, 23 Dec 2026).
   if (v && !v.slot && item && !/^Unique$/i.test(item.rarity)) {
@@ -363,6 +400,7 @@ export function judge(item, build, lvl, pinned = {}, lang = "tr", done = {}) {
     if (s && s !== "charm" && s !== "flask") Object.assign(v, { slot: s === "weapon" && /^Sceptres$/i.test(item.itemClass) && (pinned?.weapon ? !/^Sceptres$/i.test(pinned.weapon.itemClass ?? "") : (build?.slots ?? []).some((r) => r.slot === "offhand")) ? "offhand" : s, score: v.score ?? null, worn: pinned?.[s]?.name ?? null });
   }
   if (v && item && v.slot && !v.uncut && !/^Unique$/i.test(item.rarity)) { hands(v, item, build, lvl, pinned ?? {}, lang); against(v, item, build, lvl, pinned ?? {}, lang); }
+  if (v && item && v.slot) { v.text = item.text; if (HAND.test(v.slot)) { const h = handsFor(build, item, lvl); if (h.length > 1) v.hands = h; } }
   if (v && item && /^(take|ok)$/.test(v.tone)) { const l = runesFor(v, item, build, lvl, lang); if (l) v.lines.push(l); }
   return v;
 }
@@ -396,8 +434,8 @@ function hands(v, item, build, lvl, pinned, lang) {
   const P = buildProfile(build, lvl), mains = now.length ? now.filter((x) => x.slot.startsWith("weapon")).flatMap((x) => x.classes) : (build.wields ?? []).filter((c) => WIELD[c] && !/^(Quivers|Sceptres)$/i.test(c));
   const second = /^(Foci|Shields|Bucklers|Tower Shields|Targes|Crest Shields|Sceptres)$/i.test(item.itemClass);
   const twoMain = mains.length > 0 && mains.every((c) => TWO_HANDS.test(c)) && ![...now.filter((x) => x.slot.startsWith("offhand")).flatMap((x) => x.classes), ...(now.length ? [] : build.wields ?? [])].some((c) => /^(Foci|Shields|Bucklers|Tower Shields|Targes|Crest Shields)$/i.test(c));
-  const two = TWO_HANDS.test(item.itemClass), hand = v.slot.replace(/2$/, "");
-  const sceptre = !isSc(cls) && [...now.filter((x) => x.classes.some(isSc)).map((x) => x.slot), ...Object.keys(pinned).filter((k) => HAND.test(k) && isSc(pinned[k]?.itemClass))].some((s) => two || s.replace(/2$/, "") === hand);
+  const two = TWO_HANDS.test(item.itemClass), hand = v.slot.replace(/[23]$/, "");
+  const sceptre = !isSc(cls) && [...now.filter((x) => x.classes.some(isSc)).map((x) => x.slot), ...Object.keys(pinned).filter((k) => HAND.test(k) && isSc(pinned[k]?.itemClass))].some((s) => two || s.replace(/[23]$/, "") === hand);
   const add = [];
   if (sceptre) {
     lower(v, "skip", lang);
@@ -441,7 +479,7 @@ function against(v, item, build, lvl, pinned, lang) {
   const n = Math.min(...worn.map((p) => { try { return jewelFit(parseItem(p.text), build, lvl, t, p.itemClass)?.fitN ?? 0; } catch { return 0; } }));
   if (n >= v.fitN) { lower(v, "ok", lang); v.lines.unshift(t(`Taktığından daha iyi olduğu kesin değil: onda da build'ine uyan ${n} mod var, bunda ${v.fitN}.`, `Not clearly better than what you wear: that has ${n} mods that fit your build, this has ${v.fitN}.`)); }
 }
-function judgeItem(item, build, lvl, pinned, lang, done) {
+function judgeItem(item, build, lvl, pinned, lang, done, at) {
   const lines = [], t = say(lang), lbl = (k) => (lang === "en" ? STAT_EN : STAT_TR)[k] ?? k;
   if (!item) return null;
   build = build ?? {}; // no build picked yet: price and item info only
@@ -455,7 +493,7 @@ function judgeItem(item, build, lvl, pinned, lang, done) {
   // Uniques the guide names. Every wearable unique carries its slot, so "Bunu giyiyorum" saves it as worn
   // like a rare (it was missing: uniques had no slot and the button never showed).
   if (/^Unique$/i.test(item.rarity)) {
-    const slot = slotOf(build, item);
+    const slot = handsFor(build, item, lvl)[0] ?? slotOf(build, item);
     const q = uniqueQuality(item);
     const extra = { slot, score: null, rarity: item.rarity, name: item.name, base: item.base, itemClass: item.itemClass, uniqueQ: q ? { pct: q.pct } : null };
     // Two copies of the same unique: which one to wear, by their rolls (testers: "aynı unique'ten 2 tane var, hangisini takayım").
@@ -488,7 +526,11 @@ function judgeItem(item, build, lvl, pinned, lang, done) {
   const fits = (r) => { const s = stageOf(r); return s ? score(item, s).s / (s.good || 6) : -1; };
   if (ring2 && !pinned.ring && !pinned.ring2) { const r1 = (build.slots ?? []).find((r) => r.slot === "ring"); rule = fits(ring2) > fits(r1) ? ring2 : r1; }
   if (rule && /^(weapon|offhand)/.test(rule.slot)) {
-    rule = (build.slots ?? []).filter((r) => /^(weapon|offhand)/.test(r.slot) && r.classes.some((c) => c.toLowerCase() === item.itemClass.toLowerCase()) && (!r.base || new RegExp(r.base, "i").test(item.base))).reduce((a, r) => (fits(r) > fits(a) ? r : a), rule);
+    const mine = (build.slots ?? []).filter((r) => /^(weapon|offhand)/.test(r.slot) && r.classes.some((c) => c.toLowerCase() === item.itemClass.toLowerCase()) && (!r.base || new RegExp(r.base, "i").test(item.base)));
+    rule = mine.reduce((a, r) => (fits(r) > fits(a) ? r : a), rule);
+    // The same class in both hands of a set: compared with the copy it is, else with the weaker of the two it could replace.
+    const worn = mine.filter((r) => setNo(r.slot) === setNo(rule.slot) && stageOf(r) && pinned?.[r.slot]);
+    rule = mine.find((r) => r.slot === at) ?? mine.find((r) => pinned?.[r.slot]?.text && pinned[r.slot].text === item.text) ?? (worn.length ? worn.reduce((a, r) => ((pinned[r.slot].score ?? 0) < (pinned[a.slot].score ?? 0) ? r : a)) : rule);
   }
   const stage = stageOf(rule);
   if (!stage) rule = null;
@@ -521,9 +563,9 @@ function judgeItem(item, build, lvl, pinned, lang, done) {
   if (lowDps) tone = "skip";
   // The guide's own base with poor mods is the right item to wear until a better copy drops, not one to throw away: 1,805 of the
   // 1,819 bases our guides plan up to level 65 read "Don't wear it" with a weak roll (measured 24 Dec 2026).
-  const plan = (build.bases ?? []).find((x) => inRange(x, lvl) && String(item.base).endsWith(x.base) && x.slot.replace(/2$/, "") === rule.slot.replace(/2$/, "")) ?? (build.bases ?? []).find((x) => inRange(x, lvl) && String(item.base).endsWith(x.base));
+  const plan = (build.bases ?? []).find((x) => inRange(x, lvl) && String(item.base).endsWith(x.base) && x.slot.replace(/[23]$/, "") === rule.slot.replace(/[23]$/, "")) ?? (build.bases ?? []).find((x) => inRange(x, lvl) && String(item.base).endsWith(x.base));
   const rightBase = tone === "skip" && !!plan && !(lowDps && lvl > 65); // in maps a weapon far under the DPS stays refused
-  if (rightBase) { tone = "ok"; const two = /2$/.test(plan.slot); lines.push(t(`✓ Rehberin bu aşamada${two ? " 2. silah setinde" : ""} istediği taban bu. Mod'ları zayıf: daha iyisini bulana kadar tak.`, `✓ This is the base your guide wants${two ? " in weapon set 2" : ""} at this stage. Its mods are weak: wear it until you find a better one.`)); }
+  if (rightBase) { tone = "ok"; const two = HANDS.includes(plan.slot) ? plan.slot.match(/[23]$/)?.[0] : null; lines.push(t(`✓ Rehberin bu aşamada${two ? ` ${two}. silah setinde` : ""} istediği taban bu. Mod'ları zayıf: daha iyisini bulana kadar tak.`, `✓ This is the base your guide wants${two ? ` in weapon set ${two}` : ""} at this stage. Its mods are weak: wear it until you find a better one.`)); }
   for (const h of hits) lines.push(`${h === lowDps ? "✗" : "✓"} ${lbl(h.stat)}: ${h.value}${h.target ? t(` (hedef ${h.target})`, ` (target ${h.target})`) : ""}`);
   for (const group of lacks) lines.push(`✗ ${t("Şart", "Required")}: ${group.map(lbl).join(t(" ya da ", " or "))}`);
   const top = miss.sort((a, b) => b.weight - a.weight).slice(0, 2);

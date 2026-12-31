@@ -29,3 +29,40 @@ if (guides) {
   if (v) { assert.deepEqual(v.treeStages[0].setPoints, [0, 0, 0]); assert.deepEqual(v.treeStages.at(-1).setPoints, [22, 22, 0]); }
   const plain = B["infernalist-minion-leveling"]; if (plain) assert.ok(plain.gems.every((q) => q.sets.every((s) => s.set == null)), "no set invented where the file names none");
 }
+
+// A Master at Arms' third weapon set ("Weapon 1 Set 3" in Path of Building) was dropped on import until 1.0.14 (29 Dec 2026).
+{
+  const { deflateSync } = await import("node:zlib"), Y = await import("../src/yol.mjs");
+  const uq = (id, n, b) => `<Item id="${id}">\nRarity: UNIQUE\n${n}\n${b}\nImplicits: 0\n+10 to Dexterity\n</Item>`;
+  const xml = `<PathOfBuilding2><Build level="90" className="Duelist" ascendClassName="Master at Arms"/><Tree activeSpec="1"><Spec title="Endgame" classId="3" ascendClassId="1" nodes=""/></Tree><Skills activeSkillSet="1"><SkillSet id="1"/></Skills><Items activeItemSet="1">${uq(1, "Sable Edge", "Covetous Blade")}${uq(2, "Greentusk", "Sanctuary Sword")}${uq(3, "Greentusk", "Sanctuary Sword")}<ItemSet id="1"><Slot name="Weapon 1" itemId="1"/><Slot name="Weapon 1 Set 3" itemId="2"/><Slot name="Weapon 2 Set 3" itemId="3"/></ItemSet></Items></PathOfBuilding2>`;
+  const { build: b } = await P.fromPob(deflateSync(Buffer.from(xml)).toString("base64url"), { id: "set3", name: "set3" });
+  assert.deepEqual(Y.yhEsya(b, 90, {}).map((x) => [x.key, x.name]), [["weapon", "Sable Edge"], ["weapon3", "Greentusk"], ["offhand3", "Greentusk"]]);
+  console.log("third weapon set: kept");
+}
+
+// Two weapons in one set (29 Dec 2026): each copy goes to its own hand, in every set.
+{
+  const I = await import("../src/item.mjs"), { deflateSync } = await import("node:zlib");
+  const rare = (id, n, b, d) => `<Item id="${id}">\nRarity: RARE\n${n}\n${b}\nImplicits: 0\n${d}% increased Physical Damage\n+20 to Strength\n</Item>`, uq = (id, n, b) => `<Item id="${id}">\nRarity: UNIQUE\n${n}\n${b}\nImplicits: 0\n+10 to Dexterity\n</Item>`;
+  const slot = (n, id) => `<Slot name="${n}" itemId="${id}"/>`;
+  const xml = `<PathOfBuilding2><Build level="90" className="Duelist" ascendClassName="Master at Arms"/><Tree activeSpec="1"><Spec title="Endgame" classId="3" ascendClassId="1" nodes=""/></Tree><Skills activeSkillSet="1"><SkillSet id="1"/></Skills><Items activeItemSet="1">${rare(1, "A", "Greatsword", 150)}${rare(2, "B", "Greatsword", 150)}${rare(3, "C", "Simple Dagger", 100)}${rare(4, "D", "Simple Dagger", 100)}${uq(5, "Greentusk", "Sanctuary Sword")}${uq(6, "Greentusk", "Sanctuary Sword")}<ItemSet id="1">${slot("Weapon 1", 1)}${slot("Weapon 2", 2)}${slot("Weapon 1 Swap", 3)}${slot("Weapon 2 Swap", 4)}${slot("Weapon 1 Set 3", 5)}${slot("Weapon 2 Set 3", 6)}</ItemSet></Items></PathOfBuilding2>`;
+  const { build: b } = await P.fromPob(deflateSync(Buffer.from(xml)).toString("base64url"), { id: "el", name: "el" });
+  const copy = (cls, rar, name, base, dmg, str = 20) => I.parseItem(`Item Class: ${cls}\nRarity: ${rar}\n${name}\n${base}\n--------\nItem Level: 80\n--------\n${dmg}% increased Physical Damage\n+${str} to Strength`);
+  for (const capture of [true, false]) {
+    const worn = {}, wear = (it) => { const v = I.judge(it, b, 90, worn, "tr"), k = I.wearAt(b, it, 90, worn, v.slot, capture); worn[k] = { name: it.name, itemClass: it.itemClass, score: v.score, text: it.text, stats: it.stats }; return k; };
+    const s1 = copy("Two Hand Swords", "Rare", "Loath Edge", "Greatsword", 150), s2 = copy("Two Hand Swords", "Rare", "Gale Sever", "Greatsword", 90, 6);
+    assert.deepEqual([wear(s1), wear(s2)].sort(), ["offhand", "weapon"]);
+    const at = Object.keys(worn).find((k) => worn[k].name === "Gale Sever");
+    assert.equal(wear(s2), at, "the same copy keeps its hand");
+    assert.deepEqual([wear(copy("Daggers", "Rare", "Kraken Fang", "Simple Dagger", 100)), wear(copy("Daggers", "Rare", "Rage Thirst", "Simple Dagger", 90))].sort(), ["offhand2", "weapon2"]);
+    assert.deepEqual([wear(copy("One Hand Swords", "Unique", "Greentusk", "Sanctuary Sword", 11)), wear(copy("One Hand Swords", "Unique", "Greentusk", "Sanctuary Sword", 12))].sort(), ["offhand3", "weapon3"]);
+    assert.equal(Object.keys(worn).length, 6);
+    // A better sword is held against the weaker of the two, and takes its hand.
+    const s3 = copy("Two Hand Swords", "Rare", "Doom Bite", "Greatsword", 170), v3 = I.judge(s3, b, 90, worn, "tr");
+    assert.equal(v3.worn, "Gale Sever"); assert.deepEqual(v3.hands, ["weapon", "offhand"]); assert.equal(I.wearAt(b, s3, 90, worn, v3.slot, capture), at);
+  }
+  // One bow planned in both sets: an upgrade replaces the worn one, it doesn't wander to set II.
+  const bow = { slots: ["weapon", "weapon2"].map((s) => ({ slot: s, classes: ["Bows"], stages: [{ from: 1, to: 100, classes: ["Bows"], want: [{ stat: "strength", target: 10, weight: 2 }], good: 1, ok: 0.5 }] })) }, w = { weapon: { name: "old", score: 1, text: "x", stats: {} } };
+  assert.equal(I.wearAt(bow, copy("Bows", "Rare", "New", "Warden Bow", 90), 90, w, "weapon"), "weapon");
+  console.log("both hands of every set: kept apart");
+}

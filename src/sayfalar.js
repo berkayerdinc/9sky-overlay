@@ -224,7 +224,7 @@ async function buildSil(id) {
 
 /* ====================================================== Eşya ====================================================== */
 const EP = { t: null, lv: null, bid: null, im: null, sec: null, kay: null, son: null };
-const KSIRA = ["wand", "weapon", "focus", "offhand", "staff", "weapon2", "offhand2", "gloves", "ring", "ring2", "charm", "flask", "helmet", "amulet", "body", "belt", "boots", "jewel"];
+const KSIRA = ["wand", "weapon", "focus", "offhand", "staff", "weapon2", "offhand2", "weapon3", "offhand3", "gloves", "ring", "ring2", "charm", "flask", "helmet", "amulet", "body", "belt", "boots", "jewel"];
 /** The slots around the painting: the build's targets, then anything worn it has no target for. */
 function epSlot() {
   const b = S.build, simdi = !b || EP.t === S.state.level, E = b ? yhEsya(b, EP.t) : [], P = S.state.pinned ?? {}, v = new Set(E.map((x) => x.key));
@@ -271,11 +271,12 @@ function epGecmis() {
 function epSon() {
   const v = last;
   if (!v) return `<div class="huk"><h2 class="krb">${T("Son eşya")}</h2><p class="ack">${T("Oyunda bir eşyanın üstüne gel ve Ctrl+C yap. Takmalı mısın, kaç eder ve takılı eşyandan farkı burada görünür.")}</p>${epGecmis()}</div>`;
-  const [k, uzun, r = ""] = KART.karar(v, T), P = S.state.pinned ?? {}, ad = v.name && v.name !== v.base ? v.name : v.base ?? v.title, kayitli = Object.values(P).some((w) => w && w.name === (v.name || v.base)), eski = v.worn ? S.arts?.[v.worn] : null, rr = /^(Rare|Unique|Magic)$/.test(v.rarity ?? "") ? `<span class="nad ${v.rarity.toLowerCase()}">${I("vip-diamond-fill", 14)}${v.rarity}</span>` : "", kr = v.compare ?? [];
+  const [k, uzun, r = ""] = KART.karar(v, T), P = S.state.pinned ?? {}, ad = v.name && v.name !== v.base ? v.name : v.base ?? v.title, yer = Object.keys(P).find((q) => P[q] && (P[q].text && v.text ? P[q].text === v.text : P[q].name === (v.name || v.base))), kayitli = !!yer, eski = v.worn ? S.arts?.[v.worn] : null, rr = /^(Rare|Unique|Magic)$/.test(v.rarity ?? "") ? `<span class="nad ${v.rarity.toLowerCase()}">${I("vip-diamond-fill", 14)}${v.rarity}</span>` : "", kr = v.compare ?? [];
   return `<div class="huk"><div class="ust1">${v.art ? `<span class="im">${yhImg(v.art)}</span>` : ""}<span><b>${esc(ad)}</b>${v.base && v.base !== ad ? `<span class="y2">${esc(v.base)}</span><br>` : ""}${rr}</span></div>${k ? `<p class="karar k-${r}${uzun || k.length > 8 ? " uz" : ""}">${esc(k)}</p>` : `<p class="t18 krt">${esc(v.title)}</p>`}
     ${v.worn ? `<div class="iliski eyy">${eski ? `<span class="kay"><img class="k44" src="${esc(eski)}" alt="" data-ys="t-shirt-line"></span>${OKK()}${v.art ? `<span class="kay"><img class="k44" src="${esc(v.art)}" alt="" data-ys="t-shirt-line"></span>` : ""}` : ""}<span class="y2">${T("{x} yerine", { x: esc(v.worn) })}</span></div>` : ""}
     <ul class="nd">${(v.lines ?? []).map(epSatir).join("")}</ul>
     <div class="sat">${v.slot ? (kayitli ? `<span class="drm iyi">${I("checkbox-circle-fill", 20)}${T("Kaydedildi")}</span>` : `<button class="dg buyuk ana" id="pin">${T("Bunu giyiyorum")}</button>`) : ""}<button class="dg" data-epmarket>${I("search-line", 18)}${T("Markette ara")}</button>${v.craftable ? `<button class="dg yalin" data-epcraft>Craft</button>` : ""}</div>
+    ${kayitli && v.hands?.length > 1 ? `<div class="sat elsc" role="group" aria-label="${T("Nereye taktın?")}"><span class="y2">${T("Nereye taktın?")}</span>${v.hands.map((h) => `<button class="dg${h === yer ? " ana" : " yalin"}" data-pinhand="${h}" aria-pressed="${h === yer}">${T(YOL.SLOT_TR[h])}</button>`).join("")}</div>` : ""}
     ${kr.length ? `<section class="blk"><table class="krt1 num"><thead><tr><th>${T("Fark")}</th><th>${T("Takılı")}</th><th>${T("Bu")}</th><th></th></tr></thead><tbody>${kr.map((c) => `<tr><td>${esc(c.label)}</td><td>${c.worn}</td><td>${c.now}</td><td><span class="yn1 ${c.diff > 0 ? "u" : c.diff < 0 ? "a" : ""}">${c.diff ? I(c.diff > 0 ? "arrow-up-line" : "arrow-down-line", 16) : ""}${c.diff > 0 ? "+" : ""}${c.diff}</span></td></tr>`).join("")}</tbody></table></section>` : ""}
     ${epFiyat(v)}${v.price?.url ? `<div class="sat">${disDg(v.price.url, T("Trade'de aç"), "yalin sola")}</div>` : ""}
     ${v.advice?.length || v.potential?.length ? `<ul class="nd">${(v.advice ?? []).map((x) => `<li><span class="not">${I("arrow-right-line")}</span><span>${esc(x)}</span></li>`).join("")}${(v.potential ?? []).map((x) => `<li><span class="not">${I("sparkling-line")}</span><span>${esc(x)}</span></li>`).join("")}</ul>` : ""}${epGecmis()}</div>`;
@@ -309,7 +310,7 @@ function epIzle(v) {
     if (EP.t !== S.state.level && SF.yol && $("#main [data-sf=items]")) SF.yol.git(S.state.level, 1);
   }
   if (!v?.slot) return;
-  const P = S.state.pinned ?? {}, ad = v.name || v.base, halka = ["ring", "ring2"].filter((k) => P[k]?.name === ad), k = v.slot === "ring" ? halka.find((x) => !EP.kay.has(x)) ?? halka[0] : v.slot;
+  const P = S.state.pinned ?? {}, ad = v.name || v.base, halka = ["ring", "ring2"].filter((k) => P[k]?.name === ad), k = P[v.savedTo] ? v.savedTo : v.slot === "ring" ? halka.find((x) => !EP.kay.has(x)) ?? halka[0] : v.slot;
   if (k && P[k]) { EP.kay.add(k); EP.son = k; }
 }
 SAYFALAR_ALEM.items = {

@@ -2,6 +2,20 @@
 
 Every version of 9SKY Overlay, newest first. The app updates itself; the [download page](https://ninthskygames.com/en/poe2/overlay) always has the newest installer.
 
+## 1.0.15
+*2026-12-31*
+
+- A build added with a Maxroll link now brings all its gear: the uniques, the rares with their stats, and the runes to socket.
+- The last stages of a Maxroll build no longer sit past level 100, so each one opens when you get there.
+- Already added a build from Maxroll? Add the link once more to get the missing gear.
+
+## 1.0.14
+*2026-12-29*
+
+- A Master at Arms' third weapon set now shows: if your guide or your own PoB has a set III, it appears on Items and the Roadmap.
+- Two weapons are told apart: every set has its own main hand and off-hand, so saving a second sword no longer overwrites the first.
+- Saved in the wrong hand? Change it with one click on the Items page, under "Which hand is it in?".
+
 ## 1.0.13
 *2026-12-28*
 

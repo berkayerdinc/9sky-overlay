@@ -82,7 +82,7 @@ function refreshPinned() {
   for (const [slot, rec] of Object.entries(state.pinned ?? {})) {
     if (rec.text) {
       const item = mod.item.parseItem(rec.text);
-      const v = item && mod.item.judge(item, b, state.level, {}, state.lang, { ...state.done, ...state.socketed });
+      const v = item && mod.item.judge(item, b, state.level, {}, state.lang, { ...state.done, ...state.socketed }, slot);
       if (v?.slot) { rec.score = v.score; rec.stats = item.stats; rec.name = item.name || item.base; }
       rec.stale = false;
     } else rec.stale = true;
@@ -346,7 +346,7 @@ function watchClipboard() {
     advise(item, v);
     if (state.capture && v.slot) {
       pin(item, v); v.kayit = true; // introducing what is worn: the card confirms it instead of judging it
-      v.lines.unshift(L(`✔ Takılı olarak kaydedildi (${v.slot === "ring" || v.slot === "ring2" ? "yüzük" : v.slot}).`, `✔ Saved as worn (${v.slot === "ring2" ? "ring" : v.slot}).`));
+      v.lines.unshift(L(`✔ Takılı olarak kaydedildi (${yerAdi(v)}).`, `✔ Saved as worn (${yerAdi(v)}).`));
     }
     // Gear setup copies every worn item in a row: no market search for those, so introducing a whole
     // character never runs into the trade site's request limit ("Markette ara" still searches by hand).
@@ -902,7 +902,7 @@ ipcMain.handle("send-feedback", async (_e, f) => {
 if (process.env.SKY_NOGPU) app.disableHardwareAcceleration();
 app.whenReady().then(async () => {
   const imp = (f) => import(pathToFileURL(path.join(__dirname, f)).href);
-  mod = { trades: await imp("trades.mjs"), chat: await imp("chat.mjs"), item: await imp("item.mjs"), l10n: await imp("l10n.mjs"), log: await imp("log.mjs"), trade: await imp("trade.mjs"), importer: await imp("importer.mjs"), mods: await imp("mods.mjs"), kart: await imp("kart.mjs"), seri: await imp("seri.mjs") };
+  mod = { trades: await imp("trades.mjs"), chat: await imp("chat.mjs"), item: await imp("item.mjs"), l10n: await imp("l10n.mjs"), log: await imp("log.mjs"), trade: await imp("trade.mjs"), importer: await imp("importer.mjs"), mods: await imp("mods.mjs"), kart: await imp("kart.mjs"), yol: await imp("yol.mjs"), seri: await imp("seri.mjs") };
   mod.importer.setSiteCache(path.join(USER(), "overlay-builds.json"));
   // Mod tiers, unique roll ranges, unique bases and the 9SKY guide builds' skill profiles (for "a set for …").
   try {
@@ -977,16 +977,26 @@ function toggleClickThrough() {
 function pin(item, v) {
   // The item's own text is kept: its score is worked out again with the current reader and level (refreshPinned).
   const rec = { name: item.name || item.base, base: item.base, itemClass: item.itemClass, score: v.score, at: state.level, stats: item.stats, text: item.text, ...(/^Unique$/i.test(item.rarity) ? { unique: true, q: v.uniqueQ?.pct ?? null } : {}) };
-  let slot = v.slot;
+  let slot = mod.item.wearAt(builds()[state.build], item, state.level, state.pinned, v.slot, !!state.capture);
   if (slot === "ring") {
     const [a, b] = [state.pinned.ring, state.pinned.ring2];
     // The same copy again (same text) keeps its ring; a second copy of the same ring (2× Cracklecreep) goes to the free one.
     const same = (x) => x && x.text && x.text === rec.text;
     slot = same(a) ? "ring" : same(b) ? "ring2" : !a ? "ring" : !b ? "ring2" : a.name === rec.name ? "ring" : b.name === rec.name ? "ring2" : a.score <= b.score ? "ring" : "ring2";
   }
-  state.pinned[slot] = rec;
+  state.pinned[slot] = rec; v.savedTo = slot;
   save(); send("state", snapshot());
 }
+/** The place an item was saved to, in words. */
+const yerAdi = (v) => { const k = v.savedTo ?? v.slot, tr = mod.yol?.SLOT_TR?.[k] ?? k; return /^ring/.test(k) ? L("yüzük", "ring") : L(tr, mod.yol?.YOL_EN?.[tr] ?? k); };
+/** The player says which hand the last item is in: what was there takes the hand it leaves. */
+ipcMain.handle("pin-hand", (_e, to) => {
+  const j = lastJudged, from = j?.v?.savedTo;
+  if (!from || !j.v.hands?.includes(to) || !state.pinned[from] || state.pinned[from].text !== j.item.text || from === to) return snapshot();
+  const was = state.pinned[to]; state.pinned[to] = state.pinned[from];
+  if (was) state.pinned[from] = was; else delete state.pinned[from];
+  j.v.savedTo = to; save(); return snapshot();
+});
 function pinLast() {
   if (!lastJudged?.v?.slot) return flash(L("Önce eşyanın üstünde Ctrl+C yap.", "Press Ctrl+C on an item first."));
   pin(lastJudged.item, lastJudged.v);

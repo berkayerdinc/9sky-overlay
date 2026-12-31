@@ -14,9 +14,9 @@ export const eTr = (n) => `'${n % 10 ? ["", "e", "ye", "e", "e", "e", "ya", "ye"
 /** The Turkish "at" ending: 34'te, 40'ta, 45'te (the same as i18n.js, which every window has). */
 export const atTr = (n) => `'${n % 10 ? ["", "de", "de", "te", "te", "te", "da", "de", "de", "da"][n % 10] : { 10: "da", 30: "da", 40: "ta", 60: "ta", 70: "te", 90: "da" }[n % 100] ?? "de"}`;
 /** A slot's name as the object of a Turkish sentence. */
-export const BEL = { Eldiven: "eldiveni", Kemer: "kemeri", Kask: "kaskı", Bot: "botu", Asa: "asayı", Focus: "focus'u", "Gövde zırhı": "gövde zırhını", "Gövde": "gövde zırhını", "Yüzük": "yüzüğü", "Yüzük 1": "birinci yüzüğü", "Yüzük 2": "ikinci yüzüğü", Kolye: "kolyeyi", Charm: "charm'ı", Silah: "silahı", "Sol el": "sol elini" };
-export const SLOT_TR = { wand: "Asa", focus: "Focus", staff: "Chiming Staff", body: "Gövde", helmet: "Kask", gloves: "Eldiven", boots: "Bot", ring: "Yüzük 1", ring2: "Yüzük 2", amulet: "Kolye", belt: "Kemer", jewel: "Jewel", flask: "Mana Flask", charm: "Charm" };
-export const SLOT_ORDER = ["weapon", "offhand", "weapon2", "offhand2", "helmet", "body", "gloves", "boots", "belt", "amulet", "ring", "ring2", "flask", "charm"];
+export const BEL = { Eldiven: "eldiveni", Kemer: "kemeri", Kask: "kaskı", Bot: "botu", Asa: "asayı", Focus: "focus'u", "Gövde zırhı": "gövde zırhını", "Gövde": "gövde zırhını", "Yüzük": "yüzüğü", "Yüzük 1": "birinci yüzüğü", "Yüzük 2": "ikinci yüzüğü", Kolye: "kolyeyi", Charm: "charm'ı", Silah: "silahı", "Sağ el": "sağ elini", "Sol el": "sol elini", "2. set sağ el": "2. setin sağ elini", "2. set sol el": "2. setin sol elini", "3. set sağ el": "3. setin sağ elini", "3. set sol el": "3. setin sol elini" };
+export const SLOT_TR = { weapon: "Sağ el", offhand: "Sol el", weapon2: "2. set sağ el", offhand2: "2. set sol el", weapon3: "3. set sağ el", offhand3: "3. set sol el", wand: "Asa", focus: "Focus", staff: "Chiming Staff", body: "Gövde", helmet: "Kask", gloves: "Eldiven", boots: "Bot", ring: "Yüzük 1", ring2: "Yüzük 2", amulet: "Kolye", belt: "Kemer", jewel: "Jewel", flask: "Mana Flask", charm: "Charm" };
+export const SLOT_ORDER = ["weapon", "offhand", "weapon2", "offhand2", "weapon3", "offhand3", "helmet", "body", "gloves", "boots", "belt", "amulet", "ring", "ring2", "flask", "charm"];
 /** Short names of the stats a slot asks for (item.mjs STAT_TR has the longer ones, with the same keys). */
 export const STAT_LBL = { dps: "DPS", attackAdds: "Attack Dmg", attackLevels: "+Attack / Melee", projectileLevels: "+Projectile", minionLevels: "+Minion", fireSpellLevels: "+Fire Spell", coldSpellLevels: "+Cold Spell", lightningSpellLevels: "+Lightning Spell", physSpellLevels: "+Physical Spell", fireDamage: "Fire Dmg", coldDamage: "Cold Dmg", lightningDamage: "Lightning Dmg", attackSpeed: "Attack Speed", critChance: "Crit", critDamage: "Crit Dmg", strength: "Str", dexterity: "Dex", chaosSpellLevels: "+Chaos Spell", spellLevels: "+tüm Spell", chaosLevels: "+Chaos beceri", moreSpellDamage: "more Spell Dmg", spellDamage: "Spell Dmg", chaosDamage: "Chaos Dmg", castSpeed: "Cast Speed", es: "ES", esFlat: "ES", esInc: "%ES", life: "Life", mana: "Mana", res: "direnç", allRes: "tüm direnç", chaosRes: "Chaos direnç", spirit: "Spirit", movementSpeed: "hareket", manaOnKill: "Kill'de Mana", decay: "Decay", intelligence: "Int", manaRegen: "Mana regen", witheredMagnitude: "Withered", skillDuration: "Süre", focusEs: "Focus ES", recovery: "Recovery", chargesUsed: "az şarj", charmDuration: "süre", critSpell: "Spell krit", fireRes: "Fire direnç", coldRes: "Cold direnç", lightningRes: "Lightning direnç", rarity: "Rarity" };
 /** Ascendancy trials by order (the usual campaign point for each). */
@@ -114,7 +114,7 @@ export function yhEsya(b, l, pinned) {
 export const giyili = (u, pinned) => Object.values(pinned ?? {}).find((p) => p?.name?.toLowerCase() === u.name.toLowerCase());
 const SINIF_RES = { Staves: "staff", Staff: "staff", Quarterstaves: "quarterstaff", Wands: "wand", Wand: "wand", Bows: "bow", Crossbows: "crossbow", Spears: "spear", Sceptres: "sceptre", "One Hand Maces": "mace", "Two Hand Maces": "mace2", "One Hand Swords": "sword", "Two Hand Swords": "sword2", "One Hand Axes": "axe", "Two Hand Axes": "axe2", Daggers: "dagger", Claws: "claw", Flails: "flail", Talismans: "talisman", Quivers: "quiver", Foci: "focus", Focus: "focus", Shields: "shield", Bucklers: "buckler" };
 /** The plain picture of a row's slot, by name (the panel: img/slot/<name>.webp). */
-export const slotRes = (x) => x.s?.classes?.map((k) => SINIF_RES[k]).find(Boolean) ?? { ring2: "ring", weapon: "mace", offhand: "shield", weapon2: "mace", offhand2: "shield" }[x.key] ?? x.key;
+export const slotRes = (x) => x.s?.classes?.map((k) => SINIF_RES[k]).find(Boolean) ?? { ring2: "ring", weapon: "mace", offhand: "shield", weapon2: "mace", offhand2: "shield", weapon3: "mace", offhand3: "shield" }[x.key] ?? x.key;
 /** The art address of a row: what is worn (when simdi), the planned unique, the base its stage names; null → slotRes. arts: name → address. */
 export function esyaRes(x, b, simdi, arts = {}) {
   const taban = x.st?.note?.match(/: ([^:]+)$/)?.[1], un = (n) => (b?.uniques ?? []).find((u) => u.name === n)?.art;
@@ -239,6 +239,9 @@ export const YOL_EN = {
   "Silah": "Weapon",
   "Sol el": "Off-hand",
   "Gövde zırhı": "Body Armour",
-  "2. set silah": "Weapon (set 2)",
+  "Sağ el": "Main hand",
+  "2. set sağ el": "Main hand (set 2)",
   "2. set sol el": "Off-hand (set 2)",
+  "3. set sağ el": "Main hand (set 3)",
+  "3. set sol el": "Off-hand (set 3)",
 };

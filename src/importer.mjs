@@ -212,10 +212,10 @@ export function parseNative(files) {
 }
 
 /* ---------- shared: stages → overlay build + game files ---------- */
-const SLOT_BY_POB = { "Weapon 1": "weapon", "Weapon 2": "offhand", "Weapon 1 Swap": "weapon2", "Weapon 2 Swap": "offhand2", Helmet: "helmet", "Body Armour": "body", Gloves: "gloves", Boots: "boots", Amulet: "amulet", "Ring 1": "ring", "Ring 2": "ring2", Belt: "belt", "Flask 1": "flask", "Flask 2": "flask", "Charm 1": "charm", "Charm 2": "charm", "Charm 3": "charm",
+const SLOT_BY_POB = { "Weapon 1": "weapon", "Weapon 2": "offhand", "Weapon 1 Swap": "weapon2", "Weapon 2 Swap": "offhand2", "Weapon 1 Set 3": "weapon3", "Weapon 2 Set 3": "offhand3", Helmet: "helmet", "Body Armour": "body", Gloves: "gloves", Boots: "boots", Amulet: "amulet", "Ring 1": "ring", "Ring 2": "ring2", Belt: "belt", "Flask 1": "flask", "Flask 2": "flask", "Charm 1": "charm", "Charm 2": "charm", "Charm 3": "charm",
   Weapon1: "weapon", Offhand1: "offhand", Weapon2: "weapon2", Offhand2: "offhand2", Helm1: "helmet", BodyArmour1: "body", Gloves1: "gloves", Boots1: "boots", Amulet1: "amulet", Ring1: "ring", Ring2: "ring2", Belt1: "belt", Flask1: "flask", Charm1: "charm" };
 const NATIVE_SLOT = { weapon: "Weapon1", offhand: "Offhand1", weapon2: "Weapon2", helmet: "Helm1", body: "BodyArmour1", gloves: "Gloves1", boots: "Boots1", amulet: "Amulet1", ring: "Ring1", ring2: "Ring2", belt: "Belt1", flask: "Flask1", charm: "Charm1" };
-const SLOT_LABEL = { weapon: "Silah", offhand: "Sol el", weapon2: "2. set silah", offhand2: "2. set sol el", helmet: "Kask", body: "Gövde zırhı", gloves: "Eldiven", boots: "Bot", amulet: "Kolye", ring: "Yüzük 1", ring2: "Yüzük 2", belt: "Kemer", flask: "Flask", charm: "Charm" };
+const SLOT_LABEL = { weapon: "Sağ el", offhand: "Sol el", weapon2: "2. set sağ el", offhand2: "2. set sol el", weapon3: "3. set sağ el", offhand3: "3. set sol el", helmet: "Kask", body: "Gövde zırhı", gloves: "Eldiven", boots: "Bot", amulet: "Kolye", ring: "Yüzük 1", ring2: "Yüzük 2", belt: "Kemer", flask: "Flask", charm: "Charm" };
 const SLOT_CLASSES = { helmet: ["Helmets"], body: ["Body Armours"], gloves: ["Gloves"], boots: ["Boots"], amulet: ["Amulets"], ring: ["Rings"], ring2: ["Rings"], belt: ["Belts"], flask: ["Life Flasks", "Mana Flasks"], charm: ["Charms"] };
 // Every weapon and off-hand base → [item class, physical min, max, attacks per second] (game data; by name: "Gothic Maul" says no class).
 /** Level a unique asks for (9SKY's item data). A stage that wears it from its first level used to say "level 1–43" for a level 40 belt. */
@@ -280,7 +280,7 @@ function nativeSkills(all, own, [from, to]) {
 }
 
 /** Raised when built builds change shape: installed guide builds are rebuilt once (main.js refreshGuideBuilds). 2: stage ranges. 3: two ring slots. 5: gear (slots planned as uniques). 6: weapon DPS and attack stats as targets, item classes per stage. 7: weapon sets (skills, passives). 8: passives named by the class's own nodes. 9: game files show the stage's gems at any level. 10: uniques start at the level they ask for. */
-export const IMPORTER_REV = 11; // 11: a slot keeps its planned item's own lines (guideQueries in trade.mjs)
+export const IMPORTER_REV = 12; // 11: a slot keeps its planned item's own lines (guideQueries in trade.mjs). 12: the weapons of a Master at Arms' third set, right and left hand per set
 export function makeBuild({ id, name, source, link, className, ascendancyId, stages, guide = null }) {
   const cls = TREE.classes.find((c) => c.name === className) ?? TREE.classes.find((c) => c.ascendancies.some((a) => a.id === ascendancyId)) ?? null;
   const asc = cls?.ascendancies.find((a) => a.id === ascendancyId) ?? (stages[0]?.ascendClassId ? cls?.ascendancies[stages[0].ascendClassId - 1] : null) ?? null;
@@ -326,9 +326,9 @@ export function makeBuild({ id, name, source, link, className, ascendancyId, sta
       if (/unique/i.test(item.rarity)) {
         const u = uniques.find((x) => x.name === item.name);
         if (!u) uniques.push({ name: item.name, from: range[0], to: range[1], why: `${SLOT_LABEL[key]}: build'in planladığı unique.`, slot: key, item: planned(item), ...(item.socketed?.length ? { runes: item.socketed } : {}) });
-        else { u.to = Math.max(u.to, range[1]); u.item = planned(item); if (item.socketed?.length) u.runes = item.socketed; }
+        else { if (/^(weapon|offhand)/.test(key) && u.slot !== key) u.why = "Silah: build'in planladığı unique."; u.to = Math.max(u.to, range[1]); u.item = planned(item); if (item.socketed?.length) u.runes = item.socketed; }
         const g = gear.find((x) => x.slot === key && x.name === item.name && x.to >= range[0] - 1);
-        if (g) g.to = Math.max(g.to, range[1]); else gear.push({ slot: key, label: SLOT_LABEL[key], name: item.name, from: range[0], to: range[1] });
+        if (g) g.to = Math.max(g.to, range[1]); else gear.push({ slot: key, label: SLOT_LABEL[key], name: item.name, from: range[0], to: range[1], ...(wb ? { cls: wb[0] } : {}) });
         continue;
       }
       const bn = wb ? Object.keys(WBASES).filter((b) => String(item.base).includes(b)).sort((a, b) => b.length - a.length)[0] : item.base, pb = bases.find((x) => x.slot === key && x.base === bn && x.to >= range[0] - 1);
@@ -439,7 +439,34 @@ export async function fromPob(input, { id, name, source, link, guide = null } = 
 /* ---------- maxroll planner ---------- */
 // A maxroll guide page (maxroll.gg/poe2/build-guides/…) or planner link (…/poe2/planner/<id>): the
 // planner's own profile data is read, since maxroll's PoB export fails for many guides.
-const MX_SLOT = { Weapon: "Weapon 1", Offhand: "Weapon 2", Weapon2: "Weapon 1 Swap", Offhand2: "Weapon 2 Swap", Helm: "Helmet", BodyArmour: "Body Armour", Gloves: "Gloves", Boots: "Boots", Amulet: "Amulet", Ring: "Ring 1", Ring2: "Ring 2", Belt: "Belt" };
+const MX_SLOT = { Weapon: "Weapon 1", Offhand: "Weapon 2", Weapon2: "Weapon 1 Swap", Offhand2: "Weapon 2 Swap", Helm: "Helmet", BodyArmour: "Body Armour", Gloves: "Gloves", Boots: "Boots", Amulet: "Amulet", Ring: "Ring 1", Ring2: "Ring 2", Belt: "Belt", Flask1: "Flask 1", Flask2: "Flask 2", Charm1: "Charm 1", Charm2: "Charm 2", Charm3: "Charm 3" };
+// Its items carry the game's ids, not names (a unique never came through, 31 Dec 2026): scripts/maxroll-ids.mjs.
+const MX = load("maxroll-ids.json");
+/** { stat id: value } → the lines a player reads. A stat the game gives no line of its own is left out. */
+function mxLines(stats) {
+  const left = new Map(Object.entries(stats ?? {})), out = [];
+  const say = ([line, div = 1], vals) => {
+    let i = 0, l = line;
+    if (vals.length === 1 && vals[0] < 0 && /^#% (increased|reduced)/.test(l)) { vals = [-vals[0]]; l = l.replace(/increased|reduced/, (w) => (w === "increased" ? "reduced" : "increased")); }
+    out.push(l.replace(/\+?#/g, (h) => { const v = Math.round((vals[i++] / div) * 10) / 10; return (h[0] === "+" && v >= 0 ? "+" : "") + v; }).replace(/^(Has (?!1 )\d+ Charm Slot)$/, "$1s"));
+  };
+  for (const k of [...left.keys()]) for (const o of left.keys()) if (left.has(k) && k !== o && MX.s[`${k}|${o}`] && !MX.s[k]) { say(MX.s[`${k}|${o}`], [left.get(k), left.get(o)]); left.delete(k); left.delete(o); }
+  for (const [k, v] of left) if (MX.s[k] && typeof v === "number") say(MX.s[k], [v]);
+  return out;
+}
+function mxItem(it) {
+  const base = MX.b[String(it?.base).slice(15)] ?? "", unique = it?.rarity === "unique", name = unique ? it.name || MX.u[it.unique] : "";
+  if (unique ? !name : !base) return null;
+  const st = it.stats ?? {}, sum = {};
+  for (const k of ["implicit", "explicit", "fractured", "crafted", "desecrated"]) for (const [id, v] of Object.entries(st[k] ?? {})) if (typeof v === "number") sum[id] = (sum[id] ?? 0) + v;
+  const runes = mxLines(st.rune), socketed = (it.sockets ?? []).map((x) => MX.b[String(x).slice(15)]).filter(Boolean);
+  return { rarity: unique ? "Unique" : it.rarity === "magic" ? "Magic" : "Rare", name, base, mods: mxLines(sum), ...(it.quality ? { quality: it.quality } : {}), ...(runes.length ? { runes } : {}), ...(socketed.length ? { socketed } : {}) };
+}
+/** A profile's later steps can have a gear or tree variant of their own ("Min-Max +2 Belt" → "Min-Max"); else the open one. */
+const mxVariant = (o, step) => {
+  const V = o?.variants ?? [], low = (x) => String(x ?? "").trim().toLowerCase();
+  return V.filter((v) => low(v.name) && low(step).startsWith(low(v.name))).sort((a, b) => b.name.length - a.name.length)[0] ?? V[o?.active ?? 0] ?? V[0];
+};
 export const isMaxroll = (s) => /maxroll\.gg\/poe2\/(build-guides|planner)\//i.test(s);
 /** Allocation history (ids and { remove: [...] } steps) → the nodes held after the first `n` steps. */
 function treeAt(history, n = Infinity) {
@@ -469,27 +496,24 @@ export async function fromMaxroll(url, { id } = {}) {
     const sup = ids.filter((x) => x !== main && gem(x));
     return { skill: gem(main).n, skillId: canonGem(main), supports: sup.map((x) => gem(x).n), supportIds: sup.map(canonGem) };
   }).filter(Boolean);
-  const slotsOf = (p) => {
-    const v = p.equipment?.variants?.[p.equipment?.active ?? 0] ?? p.equipment?.variants?.[0];
-    return Object.entries(v?.items ?? {}).map(([slot, ix]) => [MX_SLOT[slot], d.items?.[ix]]).filter(([slot, it]) => slot && it?.rarity === "unique" && it.name)
-      .map(([slot, it]) => ({ slot, item: { rarity: "Unique", name: it.name, base: "", mods: [] } }));
-  };
+  const slotsOf = (p, step) => Object.entries(mxVariant(p.equipment, step)?.items ?? {}).map(([slot, ix]) => ({ slot: MX_SLOT[slot], item: mxItem(d.items?.[ix]) })).filter((x) => x.slot && x.item);
   const stages = [];
   for (const p of d.profiles ?? []) {
-    const pv = p.passives?.variants?.[p.passives?.active ?? 0] ?? p.passives?.variants?.[0];
-    const hist = pv?.history ?? [];
+    const histOf = (step) => mxVariant(p.passives, step)?.history ?? [];
     const steps = p.skills?.steps ?? [];
     if (steps.length > 1) {
       // Campaign profiles: one stage per act step, the tree cut to the points held at that level.
       steps.forEach((st, k) => {
         const level = levelOf(st.name, stages.length, 8);
         const next = k + 1 < steps.length ? levelOf(steps[k + 1].name, 0, 8) : p.level ?? 90;
-        stages.push({ name: `${p.name} · ${st.name}`, level, asc: p.ascendancy, nodes: treeAt(hist, k + 1 < steps.length ? Math.max(1, next + 1) : Infinity), gems: gemsOf(st), slots: slotsOf(p) });
+        stages.push({ name: `${p.name} · ${st.name}`, level, asc: p.ascendancy, nodes: treeAt(histOf(st.name), k + 1 < steps.length ? Math.max(1, next + 1) : Infinity), gems: gemsOf(st), slots: slotsOf(p, st.name) });
       });
-    } else stages.push({ name: p.name, level: levelOf(p.name, stages.length, 8), asc: p.ascendancy, nodes: treeAt(hist), gems: gemsOf(steps[0]), slots: slotsOf(p) });
+    } else stages.push({ name: p.name, level: levelOf(p.name, stages.length, 8), asc: p.ascendancy, nodes: treeAt(histOf(steps[0]?.name)), gems: gemsOf(steps[0]), slots: slotsOf(p, steps[0]?.name) });
   }
   if (!stages.length) throw new Error(LT("Maxroll planında profil yok.", "The maxroll planner has no profiles."));
   for (let i = 1; i < stages.length; i++) if (stages[i].level <= stages[i - 1].level) stages[i].level = stages[i - 1].level + 1;
+  // Late profiles ran past the game's last level ("Min-Max" at 125) and were never reached: kept in order up to 100.
+  for (let i = stages.length - 1, top = 100; i > 0 && stages[i].level > top; i--, top -= 2) stages[i].level = top;
   const asc = stages[0].asc;
   const out = makeBuild({ id: id || `maxroll-${pid}`, name: j.name || "Maxroll build", source: "maxroll.gg", link: url, className: "", ascendancyId: asc, stages });
   const ch = choicesFrom(JSON.stringify(d.globalNotes ?? "") + JSON.stringify(d.profiles?.map((p) => p.widgetNotes) ?? ""));

@@ -84,7 +84,6 @@ Updates arrive by themselves. Your settings and builds stay as they are.
 | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>F</kbd> | Find the last item in your loot filter |
 | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>W</kbd> | Quick menu: your pages around the mouse |
 | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>H</kbd> | Hide or show the panel |
-| <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>T</kbd> | Let the mouse through to the game |
 
 The quick menu and loot filter hotkeys can be changed in the app.
 
